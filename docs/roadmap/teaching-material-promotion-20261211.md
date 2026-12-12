@@ -47,9 +47,16 @@ LOEO 使 dotcom 20d 得救、逐折阈值脱离 0，但数据集对照的 releas
  **方向 A 真修法**：残留 normal 高估实为 **3 个小 std 特征 z-score
  爆炸**（sofr_effr std 0.0056 → z=107 把正常日推到 p=1）；`normalized_
  features` 加 **z-score clip ±5** 后 5d/60d 标定大改善（brier -74%/-45%）、
- 20d pw_lift 1.648 / ew_lift 0.676 过护栏更稳。所有者采纳 **T235755
- （K=5）为当前最佳配置**，瓶颈 #2 阶段性解决；20d 残留 normal_hit/
- precision 缺口（爆炸转移到大权重特征，根未除）记录在案，详见 §7.9。
+ 20d pw_lift 1.648 / ew_lift 0.676 过护栏更稳（§7.9）。
+  **20d 残留根治**：normal 高估的真凶是**大权重趋势特征饱和**
+  （us_federal_debt_gdp_change_8y / deficit_gdp_impulse_3y 无 20d bound，
+  normal 日 z p50≈2.9 把概率推饱和）；加对称 20d bound + 评估路径
+  z-score clip 后，**T022437** 20d 全面达标：pw_lift **4.706**、ew_lift
+  **1.719**（跨 1.5 护栏）、normal_hit 0.359→**0.173**、precision
+  0.008→**0.016**、brier 0.184→**0.052**、normal 双峰消失。所有者
+  启动 API 后**激活 T022437 为正式模型**（active 指针 20260606T112926
+  → T022437，guard 无回滚），瓶颈 #2 彻底解决；全树 commit `1582af0`，
+  详见 §7.10。
 
 ## 1. 为什么做这件事
 
@@ -639,10 +646,18 @@ probability_bundle/scoring.rs）**不 clip**，小 std 特征评估 z 到 12-24
 改善。20d 残留若需进一步压缩，杠杆在 pre_warning_buffer 口径或 curve
 inversion duration 类小 std 特征的评估 clip（当前 clip 已加，指标已达标）。
 
-**当前树状态**（未 git commit）：在 §7.9 基础上叠加 **constraints.rs 两个
-20d bound（debt_gdp_change_8y/deficit_gdp_impulse_3y）+ scoring.rs 评估
-z-score clip**。release 候选新增 T022200（只 bound）、**T022437（bound+clip，
-最佳）**；active 指针仍 = 20260606T112926（HOLD 完好）。
+**当前树状态**（已 git commit `1582af0`，2026-12-12）：在 §7.9 基础上叠加
+**constraints.rs 两个 20d bound（debt_gdp_change_8y/deficit_gdp_impulse_3y）
++ scoring.rs 评估 z-score clip**。release 候选新增 T022200（只 bound）、
+**T022437（bound+clip，最佳）**。
+
+**激活（2026-12-12，所有者决定）**：启动 API（127.0.0.1:18080）后，
+`research release activate --release-id us_formal_family_hybrid_20261212T022437
+--reload-api` 成功——**active 指针从 20260606T112926 切到 T022437**，API
+运行时已重载，operational guard 无回滚（timely_warning/actionable_precision
+0.0%→0.0%、longest_false_positive_episode_days 91→91）。瓶颈 #2 的最终模型
+正式在岗。全树 commit `1582af0`（所有者选定"全树一个 commit"，捆绑瓶颈 #2
+全链工作 + 多会话累积 WIP + tmp/ 工作脚本，非单一关注点 commit）。
 
 ## 8. 回退方式
 
