@@ -137,6 +137,13 @@ fn forward_crisis_20d_pairwise_prioritizes_positive_window_over_buffer() {
                 && target.right_regime == ProbabilityTrainingRegime::PostCrisisCooldown
         })
         .expect("positive_window vs cooldown target");
+    let positive_vs_buffer = targets
+        .iter()
+        .find(|target| {
+            target.left_regime == ProbabilityTrainingRegime::PositiveWindow
+                && target.right_regime == ProbabilityTrainingRegime::PreWarningBuffer
+        })
+        .expect("positive_window vs buffer target");
     let buffer_vs_normal = targets
         .iter()
         .find(|target| {
@@ -149,6 +156,12 @@ fn forward_crisis_20d_pairwise_prioritizes_positive_window_over_buffer() {
     assert!(positive_vs_normal.weight > buffer_vs_normal.weight);
     assert!(positive_vs_cooldown.margin > positive_vs_normal.margin);
     assert!(positive_vs_cooldown.weight > positive_vs_normal.weight);
+    assert!(positive_vs_cooldown.margin >= 1.75);
+    assert!(positive_vs_cooldown.weight >= 2.35);
+    assert!(positive_vs_buffer.margin >= 0.70);
+    assert!(positive_vs_buffer.weight >= 1.20);
+    assert!(buffer_vs_normal.margin <= 0.75);
+    assert!(buffer_vs_normal.weight <= 0.75);
 }
 
 #[test]

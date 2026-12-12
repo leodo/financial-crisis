@@ -112,10 +112,10 @@
     {
       "scenario_id": "us_dotcom_unwind_2000",
       "scenario_label": "2000-2001 科网泡沫出清",
-      "recommended_role": "protected_stress + extension_training",
+      "recommended_role": "main_training + protected_stress",
       "coverage_grade": "A-",
       "point_in_time_mode": "best_effort",
-      "usable_for_main_training": false,
+      "usable_for_main_training": true,
       "usable_for_extension_training": true,
       "usable_for_protected_stress": true,
       "usable_for_historical_analog": true,
@@ -131,10 +131,10 @@
         "HOUST",
         "DEXJPUS"
       ],
-      "current_status": "数据覆盖已接近主面板标准",
+      "current_status": "2026-12-11 起在 formal_label_v2_main 中为主正例，保留受保护压力窗口角色",
       "blocking_gaps": [
-        "不应直接混成银行危机主正例",
-        "需要 role/episode 约束"
+        "EDGAR 事件层历史尚未回填（2000-2001 为空）",
+        "银行危机类动作标签仍应以 2008/2023 为主要依据"
       ]
     },
     {
@@ -160,10 +160,10 @@
     {
       "scenario_id": "us_funding_stress_2011",
       "scenario_label": "2011 美欧融资压力",
-      "recommended_role": "protected_stress + extension_training",
+      "recommended_role": "main_training + protected_stress",
       "coverage_grade": "A-",
       "point_in_time_mode": "best_effort + partial strict",
-      "usable_for_main_training": false,
+      "usable_for_main_training": true,
       "usable_for_extension_training": true,
       "usable_for_protected_stress": true,
       "usable_for_historical_analog": true,
@@ -171,10 +171,60 @@
         "主面板核心因子",
         "SEC 事件层"
       ],
-      "current_status": "已适合 protected stress / extension",
+      "current_status": "2026-12-11 起在 formal_label_v2_main 中为主正例，保留受保护压力窗口角色",
       "blocking_gaps": [
         "需要明确定义何时允许 hedge",
-        "需要明确定义何时禁止 defend 主训练"
+        "需要明确定义何时禁止 defend 主训练",
+        "EDGAR 事件层历史尚未回填"
+      ]
+    },
+    {
+      "scenario_id": "us_repo_crisis_2019",
+      "scenario_label": "2019 回购市场流动性危机",
+      "recommended_role": "main_training",
+      "coverage_grade": "A",
+      "point_in_time_mode": "best_effort",
+      "usable_for_main_training": true,
+      "usable_for_extension_training": false,
+      "usable_for_protected_stress": false,
+      "usable_for_historical_analog": true,
+      "free_sources": [
+        "EFFR/DFF",
+        "SOFR",
+        "VIXCLS",
+        "Treasury curve",
+        "BAA10Y",
+        "NFCI"
+      ],
+      "current_status": "2026-12-11 新增主正例（formal_label_v2_main），短窗急性流动性样本",
+      "blocking_gaps": [
+        "EDGAR 事件层历史尚未回填（急性 5d/20d 场景不依赖事件层）"
+      ]
+    },
+    {
+      "scenario_id": "us_nov_2026_risk_off",
+      "scenario_label": "2026 年 11 月 risk-off 波动与信用利差走阔",
+      "recommended_role": "extension_training + historical_analog_only",
+      "coverage_grade": "A",
+      "point_in_time_mode": "best_effort",
+      "usable_for_main_training": false,
+      "usable_for_extension_training": true,
+      "usable_for_protected_stress": false,
+      "usable_for_historical_analog": true,
+      "free_sources": [
+        "VIXCLS",
+        "High-yield OAS (FRED)",
+        "STLFSI4",
+        "SOFR",
+        "EFFR/DFF",
+        "Treasury curve",
+        "NFCI",
+        "BAA10Y"
+      ],
+      "current_status": "2026-12-11 新增候选场景（candidate_optional，formal_label_v1_ext_acute）：股票波动率+HY 信用+STL 压力指数三维共振但局部（IG/NFCI/资金面/实体未共振）",
+      "blocking_gaps": [
+        "EDGAR 事件层止于 2026-06-30，11 月事件层需补跑 backfill sec-edgar 2026-07→12",
+        "60d 前瞻窗口在数据末端 2026-12-11 截断，故只取 5d/20d horizon"
       ]
     },
     {

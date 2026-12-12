@@ -241,15 +241,24 @@ fn formal_main_context_scenarios_include_protected_window_set() {
         .map(|scenario| scenario.scenario_id.as_str())
         .collect::<BTreeSet<_>>();
 
-    assert_eq!(positive_ids.len(), 3);
+    assert_eq!(positive_ids.len(), 6);
     assert!(positive_ids.contains("us_gfc_2008"));
     assert!(positive_ids.contains("us_covid_liquidity_2020"));
     assert!(positive_ids.contains("us_regional_banks_2023"));
+    // 2026-12-11 教材提升：2000 科网出清、2011 美欧融资压力、2019 回购危机
+    // 在 formal_label_v2_main 中提升为主正例。
+    assert!(positive_ids.contains("us_dotcom_unwind_2000"));
+    assert!(positive_ids.contains("us_funding_stress_2011"));
+    assert!(positive_ids.contains("us_repo_crisis_2019"));
 
     assert!(context_ids.len() > positive_ids.len());
+    // 提升后的场景通过 positive clone 仍保留 context（受保护压力）角色。
     assert!(context_ids.contains("us_dotcom_unwind_2000"));
     assert!(context_ids.contains("us_funding_stress_2011"));
+    // 纯受保护压力窗口场景继续作为 context 存在。
     assert!(context_ids.contains("us_rate_shock_2022"));
+    assert!(context_ids.contains("us_early_90s_banking_stress"));
+    assert!(context_ids.contains("us_bond_massacre_1994"));
 }
 
 #[test]

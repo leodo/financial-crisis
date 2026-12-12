@@ -711,7 +711,7 @@ fn formal_main_method_version_carries_runtime_policy_cache_key() {
 }
 
 #[test]
-fn formal_main_runtime_thresholds_preserve_fail_closed_bundle_cutoffs() {
+fn formal_main_runtime_thresholds_cap_repaired_bundle_cutoffs() {
     let mut serving_model = formal_serving_model_context();
     serving_model.probability_bundle.as_mut().unwrap().horizons = vec![
         probability_horizon_with_threshold(5, 0.99),
@@ -722,8 +722,30 @@ fn formal_main_runtime_thresholds_preserve_fail_closed_bundle_cutoffs() {
     let thresholds = runtime_threshold_diagnostics(Some(&serving_model));
 
     assert_eq!(thresholds.defend_p5d, 0.99);
-    assert_eq!(thresholds.hedge_p20d, 0.99);
-    assert_eq!(thresholds.prepare_p60d, 0.99);
+    assert_eq!(thresholds.hedge_p20d, 0.282);
+    assert_eq!(thresholds.prepare_p60d, 0.568);
+    let horizons = &serving_model.probability_bundle.as_ref().unwrap().horizons;
+    assert_eq!(horizons[1].decision_threshold, Some(0.99));
+    assert_eq!(horizons[2].decision_threshold, Some(0.99));
+}
+
+#[test]
+fn formal_main_runtime_thresholds_preserve_low_runtime_floors() {
+    let mut serving_model = formal_serving_model_context();
+    serving_model.probability_bundle.as_mut().unwrap().horizons = vec![
+        probability_horizon_with_threshold(5, 0.03),
+        probability_horizon_with_threshold(20, 0.696),
+        probability_horizon_with_threshold(60, 0.754),
+    ];
+
+    let thresholds = runtime_threshold_diagnostics(Some(&serving_model));
+
+    assert_eq!(thresholds.defend_p5d, 0.05);
+    assert_eq!(thresholds.hedge_p20d, 0.282);
+    assert_eq!(thresholds.prepare_p60d, 0.568);
+    assert!(thresholds
+        .history_runtime_policy_version
+        .starts_with("runtime_history_v13_20260704|class=formal_main"));
 }
 
 #[test]
@@ -757,8 +779,8 @@ fn formal_main_detection_accepts_trend_feature_set_variants() {
     let method_version = expected_prediction_snapshot_method_version(Some(&serving_model));
 
     assert_eq!(thresholds.defend_p5d, 0.99);
-    assert_eq!(thresholds.hedge_p20d, 0.99);
-    assert_eq!(thresholds.prepare_p60d, 0.99);
+    assert_eq!(thresholds.hedge_p20d, 0.282);
+    assert_eq!(thresholds.prepare_p60d, 0.568);
     assert!(!use_transitional_actionable_bridge(Some(&serving_model)));
     assert!(method_version.contains("class=formal_main"));
 }

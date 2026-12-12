@@ -444,6 +444,29 @@ fn sample_release_review_report() -> crate::ReleaseReviewEnvelope {
         }],
         historical_audit_attribution: Vec::new(),
         historical_audit_actions: Vec::new(),
+        trainability_assessment: crate::ReleaseReviewTrainabilityAssessment {
+            verdict: "no_go_current_data_does_not_yet_support_merge_grade_signal".to_string(),
+            merge_grade_signal_supported_by_current_data: false,
+            needs_label_or_feature_redesign: false,
+            no_go_reasons: vec![
+                "overall_guardrails_failed".to_string(),
+                "actionable_precision_material_regression".to_string(),
+                "false_positive_episode_length_regression".to_string(),
+            ],
+            evidence: vec![crate::ReleaseReviewTrainabilityEvidence {
+                signal: "actionable_precision".to_string(),
+                severity: "blocking".to_string(),
+                baseline: Some("29.6%".to_string()),
+                candidate: Some("20.6%".to_string()),
+                interpretation:
+                    "candidate admits more or different actionable points without preserving precision"
+                        .to_string(),
+            }],
+            next_actions: vec![
+                "separate structural risk scoring from actionable admission before the next candidate training run"
+                    .to_string(),
+            ],
+        },
         comparison: crate::ReleaseReviewComparisonSummary {
             timely_warning_rate: crate::ReleaseReviewScalarMetric {
                 baseline: 0.375,
@@ -550,6 +573,9 @@ fn render_release_review_markdown_keeps_runtime_separation_and_dual_counts() {
 
     assert!(markdown.contains("- History mode: strict_rebuild (limit 260)"));
     assert!(markdown.contains("## Runtime Separation Comparison"));
+    assert!(markdown.contains("## Trainability Assessment"));
+    assert!(markdown.contains("- Merge-grade signal supported by current data: no"));
+    assert!(markdown.contains("actionable_precision_material_regression"));
     assert!(markdown.contains("## Scenario Coverage Context"));
     assert!(markdown.contains("Focus scenarios covered: 1/1"));
     assert!(markdown.contains("Coverage context: role=main_training | grade=A"));

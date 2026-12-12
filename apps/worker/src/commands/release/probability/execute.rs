@@ -344,7 +344,7 @@ async fn load_release_probability_slice_points(
     Ok((run, points))
 }
 
-fn read_release_probability_bundle(
+pub(super) fn read_release_probability_bundle(
     release: &ModelReleaseRecord,
 ) -> anyhow::Result<ProbabilityBundle> {
     let bundle_path = release

@@ -7,6 +7,11 @@ use super::types::{
     ProbabilityHorizonScore, ProbabilityOverlayContribution,
 };
 
+/// Must match the training-time z-score clamp in apps/worker/src/model.rs
+/// (`Z_SCORE_CLIP`) so evaluation scoring uses the same normalized-feature
+/// scale the logistic model was fit against.
+const Z_SCORE_CLIP: f64 = 5.0;
+
 pub fn score_logistic_probability_model(
     model: &LogisticProbabilityModel,
     features: &BTreeMap<String, f64>,
@@ -34,7 +39,13 @@ pub fn score_logistic_probability_model_with_diagnostics(
             } else {
                 stat.std_dev
             };
-            (raw_value - stat.mean) / std_dev
+            // Match the training-time z-score clamp (apps/worker model.rs
+            // Z_SCORE_CLIP). Without this the evaluation path scores small-std
+            // features at unclipped z (e.g. banking_fragility z≈24, curve
+            // inversion duration z≈19) while training saw them clamped to ±5,
+            // inflating evaluation probability relative to what the model fit.
+            let z = (raw_value - stat.mean) / std_dev;
+            z.clamp(-Z_SCORE_CLIP, Z_SCORE_CLIP)
         });
         let contribution = normalized * coefficient.weight;
         linear += contribution;

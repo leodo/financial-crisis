@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://financial-crisis.local/schemas/ai-adjudication-proposals-v1.json",
+  "title": "AI adjudication proposal batch v1",
+  "type": "object",
+  "required": ["input_sha256", "model", "prompt_version", "generated_at", "proposals"],
+  "properties": {
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "model": { "type": "string", "minLength": 1 },
+    "prompt_version": { "type": "string", "minLength": 1 },
+    "generated_at": {
+      "type": "string",
+      "anyOf": [
+        { "format": "date" },
+        { "format": "date-time" }
+      ]
+    },
+    "proposals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/proposal" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["url", "publisher", "published_at", "retrieved_at", "tier", "quote"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://" },
+        "publisher": { "type": "string", "minLength": 1 },
+        "published_at": { "type": "string", "format": "date" },
+        "retrieved_at": { "type": "string", "format": "date" },
+        "tier": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "quote": { "type": "string", "minLength": 1 },
+        "contemporaneous": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "proposal": {
+      "type": "object",
+      "required": ["proposal_id", "cluster_id", "status"],
+      "properties": {
+        "proposal_id": { "type": "string", "minLength": 1 },
+        "cluster_id": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": ["proposed", "insufficient_evidence", "rejected"]
+        },
+        "proposed_class": {
+          "enum": [
+            "near_miss_prepare_positive",
+            "protected_context_positive",
+            "true_false_positive",
+            "post_crisis_cooldown",
+            "current_stress_watch",
+            "ignore_for_prepare_eval"
+          ]
+        },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "decision_basis": { "const": "external_evidence_only" },
+        "rejected_alternative": { "type": "string", "minLength": 1 },
+        "counterargument": { "type": "string", "minLength": 1 },
+        "counterargument_response": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/source" }
+        },
+        "counterevidence_urls": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^https://" }
+        },
+        "search_complete": { "type": "boolean" },
+        "search_scope": { "type": "string", "minLength": 1 },
+        "catalog_rule_id": { "type": "string", "minLength": 1 },
+        "forecast_window_open": { "type": "boolean" },
+        "forecast_window_end": { "type": "string", "format": "date" },
+        "data_issue_id": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "proposed" } } },
+          "then": {
+            "required": [
+              "proposed_class",
+              "confidence",
+              "decision_basis",
+              "rejected_alternative",
+              "counterargument",
+              "counterargument_response",
+              "rationale",
+              "sources"
+            ],
+            "properties": { "sources": { "minItems": 2 } }
+          }
+        },
+        {
+          "if": {
+            "required": ["proposed_class"],
+            "properties": { "proposed_class": { "const": "near_miss_prepare_positive" } }
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "contains": {
+                  "type": "object",
+                  "required": ["contemporaneous"],
+                  "properties": { "contemporaneous": { "const": true } }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["proposed_class"],
+            "properties": { "proposed_class": { "const": "true_false_positive" } }
+          },
+          "then": {
+            "required": ["search_complete", "search_scope"],
+            "properties": { "search_complete": { "const": true } }
+          }
+        },
+        {
+          "if": {
+            "required": ["proposed_class"],
+            "properties": { "proposed_class": { "const": "post_crisis_cooldown" } }
+          },
+          "then": { "required": ["catalog_rule_id"] }
+        },
+        {
+          "if": {
+            "required": ["proposed_class"],
+            "properties": { "proposed_class": { "const": "current_stress_watch" } }
+          },
+          "then": {
+            "required": ["forecast_window_open", "forecast_window_end"],
+            "properties": { "forecast_window_open": { "const": true } }
+          }
+        },
+        {
+          "if": {
+            "required": ["proposed_class"],
+            "properties": { "proposed_class": { "const": "ignore_for_prepare_eval" } }
+          },
+          "then": { "required": ["data_issue_id"] }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

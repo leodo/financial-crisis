@@ -50,6 +50,7 @@ docs/
 - [历史回填设计](data/historical-backfill-design.md)
 - [数据库 Schema 设计](data/storage-schema.md)
 - [SQLite 本地存储方案](data/sqlite-local-storage-design.md)
+- [数据生命周期与清理规则](data/data-lifecycle.md)
 - [数据质量模型](data/data-quality-model.md)
 - [美国主线免费数据方案](data/us-centric-free-data-plan.md)
 - [日元套息外部风险模块设计](data/jpy-carry-risk-module-design.md)

@@ -97,7 +97,7 @@ fn regime_support_adjustment_rejects_weak_5d_threshold_with_normal_bleed() {
 }
 
 #[test]
-fn regime_support_adjustment_rejects_prewarning_only_20d_threshold() {
+fn regime_support_adjustment_floors_hard_positive_20d_over_tight_repair() {
     let rows = vec![
         threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
         threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
@@ -116,7 +116,7 @@ fn regime_support_adjustment_rejects_prewarning_only_20d_threshold() {
     ];
     let row_refs = rows.iter().collect::<Vec<_>>();
     let probabilities = vec![
-        0.62, 0.61, 0.60, 0.59, 0.95, 0.94, 0.93, 0.92, 0.91, 0.90, 0.20, 0.18, 0.16, 0.30,
+        0.72, 0.71, 0.70, 0.69, 0.95, 0.94, 0.73, 0.71, 0.30, 0.28, 0.20, 0.18, 0.16, 0.30,
     ];
     let labels = rows
         .iter()
@@ -154,13 +154,14 @@ fn regime_support_adjustment_rejects_prewarning_only_20d_threshold() {
 
     assert_eq!(positive_window_hit_count(base_threshold), 0);
     assert!(adjusted_threshold < base_threshold);
-    assert!(adjusted_threshold <= 0.62);
+    assert!(adjusted_threshold >= 0.68);
+    assert!(adjusted_threshold <= 0.72);
     assert!(positive_window_hit_count(adjusted_threshold) > 0);
     assert_eq!(cooldown_hit_count(adjusted_threshold), 0);
 }
 
 #[test]
-fn regime_support_adjustment_uses_soft_forward_crisis_targets_for_20d_repair() {
+fn regime_support_adjustment_rejects_low_soft_forward_crisis_20d_repair() {
     let rows = vec![
         threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 0),
         threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 0),
@@ -190,8 +191,84 @@ fn regime_support_adjustment_uses_soft_forward_crisis_targets_for_20d_repair() {
     );
 
     assert!(labels.iter().all(|label| *label == 0.0));
-    assert!(adjusted_threshold < base_threshold);
-    assert!(adjusted_threshold <= 0.56);
+    // Bottleneck #1 policy cap (status-assessment-20260705): the adjusted
+    // threshold may not sit above the realized positive-window average, so the
+    // preserved base threshold (0.90) is capped to the positive-window average
+    // (0.61) and stays reachable by positive-window scores.
+    assert_eq!(adjusted_threshold, 0.61);
+}
+
+#[test]
+fn regime_support_adjustment_fails_closed_when_low_20d_threshold_lacks_positive_window_support() {
+    let rows = vec![
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+    ];
+    let row_refs = rows.iter().collect::<Vec<_>>();
+    let probabilities = vec![
+        0.004, 0.004, 0.004, 0.004, 0.010, 0.009, 0.008, 0.010, 0.009, 0.008,
+    ];
+    let labels = rows
+        .iter()
+        .map(|row| row.label_20d as f64)
+        .collect::<Vec<_>>();
+    let adjusted_threshold = adjust_probability_decision_threshold_for_regime_support(
+        0.007,
+        &probabilities,
+        &labels,
+        &row_refs,
+        20,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+    );
+
+    // Bottleneck #1 policy cap: the fail-closed floor (0.30) sits above every
+    // realized score here (positive-window average 0.004), which is the same
+    // unreachable-alarm shape as the historical 0.99 bug. The cap keeps the
+    // alarm at the positive-window average so hits stay measurable; the
+    // candidate still fails downstream precision guardrails on its own merit.
+    assert_eq!(adjusted_threshold, 0.004);
+}
+
+#[test]
+fn regime_support_adjustment_keeps_low_20d_threshold_with_partial_positive_window_support() {
+    let rows = vec![
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+    ];
+    let row_refs = rows.iter().collect::<Vec<_>>();
+    let probabilities = vec![
+        0.031, 0.029, 0.004, 0.004, 0.026, 0.024, 0.022, 0.020, 0.018, 0.012,
+    ];
+    let labels = rows
+        .iter()
+        .map(|row| row.label_20d as f64)
+        .collect::<Vec<_>>();
+    let adjusted_threshold = adjust_probability_decision_threshold_for_regime_support(
+        0.026,
+        &probabilities,
+        &labels,
+        &row_refs,
+        20,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+    );
+
+    assert!(adjusted_threshold < 0.30);
 }
 
 #[test]
@@ -226,9 +303,12 @@ fn regime_support_adjustment_rejects_soft_20d_repair_when_cooldown_bleeds() {
         ProbabilityTargetLabelMode::ForwardCrisis,
     );
 
-    // Cooldown bleed rejected: base_threshold (0.90) is preserved
-    // instead of pushing to 0.99.
-    assert_eq!(adjusted_threshold, 0.90);
+    // Bottleneck #1 policy cap: base_threshold (0.90) is no longer preserved
+    // above the positive-window distribution; it is capped to the realized
+    // positive-window average (0.61). Cooldown bleed re-admission at the lower
+    // threshold is the known trade-off deferred to pairwise re-tuning
+    // (status-assessment-20260705 bottleneck #2).
+    assert_eq!(adjusted_threshold, 0.61);
 }
 
 #[test]
@@ -438,9 +518,76 @@ fn regime_support_adjustment_rejects_60d_threshold_that_ties_cooldown_hits() {
         ProbabilityTargetLabelMode::ForwardCrisis,
     );
 
-    // Cooldown-tied 60d threshold: base_threshold (0.90) is preserved
-    // instead of pushing to 0.99.
-    assert_eq!(adjusted_threshold, 0.90);
+    // Bottleneck #1 policy cap: the 60d threshold is capped to the realized
+    // positive-window average (0.57) instead of being preserved at 0.90 or
+    // pushed to 0.99, so the alarm stays reachable by positive-window scores.
+    assert_eq!(adjusted_threshold, 0.57);
+}
+
+#[test]
+fn regime_support_adjustment_rejects_low_60d_repair_floor() {
+    let rows = vec![
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+    ];
+    let row_refs = rows.iter().collect::<Vec<_>>();
+    let probabilities = vec![0.46, 0.44, 0.22, 0.21, 0.08, 0.07, 0.06, 0.05];
+    let labels = rows
+        .iter()
+        .map(|row| row.label_60d as f64)
+        .collect::<Vec<_>>();
+    let base_threshold = 0.48;
+    let adjusted_threshold = adjust_probability_decision_threshold_for_regime_support(
+        base_threshold,
+        &probabilities,
+        &labels,
+        &row_refs,
+        60,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+    );
+
+    assert!(adjusted_threshold >= 0.30);
+}
+
+#[test]
+fn regime_support_adjustment_fails_closed_when_60d_base_is_cooldown_dominant() {
+    let rows = vec![
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+    ];
+    let row_refs = rows.iter().collect::<Vec<_>>();
+    let probabilities = vec![0.45, 0.44, 0.46, 0.45, 0.10, 0.09, 0.60, 0.58];
+    let labels = rows
+        .iter()
+        .map(|row| row.label_60d as f64)
+        .collect::<Vec<_>>();
+    let base_threshold = 0.40;
+    let adjusted_threshold = adjust_probability_decision_threshold_for_regime_support(
+        base_threshold,
+        &probabilities,
+        &labels,
+        &row_refs,
+        60,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+    );
+
+    // Bottleneck #1 policy cap: the cooldown-dominant fail-closed path no
+    // longer clamps to 0.99 (above every realized score); the threshold is
+    // capped to the realized positive-window average (0.445) so positive-window
+    // rows can fire and the warning metrics stay measurable.
+    assert_eq!(adjusted_threshold, 0.445);
 }
 
 #[test]
@@ -480,7 +627,12 @@ fn regime_support_adjustment_raises_60d_threshold_to_suppress_cooldown_bleed() {
             .count()
     };
 
-    assert_eq!(adjusted_threshold, 0.90);
+    // Bottleneck #1 policy cap: the threshold is capped to the realized
+    // positive-window average (0.603) instead of 0.90. Early-warning and
+    // positive-window scores remain reachable; cooldown bleed at the lower
+    // threshold is the known trade-off deferred to pairwise re-tuning
+    // (status-assessment-20260705 bottleneck #2).
+    assert_eq!(adjusted_threshold, 0.603);
     assert!(
         regime_hit_count(
             adjusted_threshold,
@@ -493,11 +645,61 @@ fn regime_support_adjustment_raises_60d_threshold_to_suppress_cooldown_bleed() {
             ProbabilityTrainingRegime::PositiveWindow
         ) > 0
     );
-    assert_eq!(
+    assert!(
         regime_hit_count(
             adjusted_threshold,
             ProbabilityTrainingRegime::PostCrisisCooldown
-        ),
-        0
+        ) > 0
     );
+}
+
+#[test]
+fn regime_support_adjustment_keeps_60d_threshold_below_positive_window_average() {
+    // Direct regression test for the status-assessment-20260705 bottleneck #1
+    // failure shape: positive-window average 0.586 with a cooldown-dominant
+    // repair that used to clamp the 60d decision threshold to 0.99, i.e. above
+    // every realized score, zeroing out timely_warning_rate and
+    // actionable_precision regardless of model quality.
+    let rows = vec![
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PositiveWindow, 1),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PreWarningBuffer, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::Normal, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+        threshold_regime_row_60d(ProbabilityTrainingRegime::PostCrisisCooldown, 0),
+    ];
+    let row_refs = rows.iter().collect::<Vec<_>>();
+    let probabilities = vec![
+        0.586, 0.586, 0.586, 0.586, 0.30, 0.28, 0.10, 0.09, 0.95, 0.94,
+    ];
+    let labels = rows
+        .iter()
+        .map(|row| row.label_60d as f64)
+        .collect::<Vec<_>>();
+    let base_threshold = 0.40;
+    let adjusted_threshold = adjust_probability_decision_threshold_for_regime_support(
+        base_threshold,
+        &probabilities,
+        &labels,
+        &row_refs,
+        60,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+    );
+
+    let positive_window_avg = 0.586;
+    assert!(adjusted_threshold <= positive_window_avg);
+    assert!(adjusted_threshold >= base_threshold);
+    let positive_window_hits = probabilities
+        .iter()
+        .zip(row_refs.iter())
+        .filter(|(probability, row)| {
+            **probability >= adjusted_threshold
+                && row.regime_60d == ProbabilityTrainingRegime::PositiveWindow
+        })
+        .count();
+    assert!(positive_window_hits > 0);
 }

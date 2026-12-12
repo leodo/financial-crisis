@@ -186,10 +186,7 @@ mod tests {
         let desc = SourceDescriptor {
             source_id: "test".to_string(),
             display_name: "Test Source".to_string(),
-            capabilities: vec![
-                ConnectorCapability::Backfill,
-                ConnectorCapability::ParseRaw,
-            ],
+            capabilities: vec![ConnectorCapability::Backfill, ConnectorCapability::ParseRaw],
             production_allowed: false,
             license_note: "MIT".to_string(),
         };

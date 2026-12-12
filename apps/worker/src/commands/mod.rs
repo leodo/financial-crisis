@@ -120,6 +120,9 @@ fn print_help() {
   cargo run -p fc-worker -- research release formal-probability-compare --baseline-release-id ID --candidate-release-id ID [--market-scope SCOPE] [--dataset-id ID] [--dataset-version VERSION] [--dataset-key KEY] [--scenario-id ID] --from YYYY-MM-DD --to YYYY-MM-DD [--output-dir DIR]
       Compare two releases on the same persisted formal dataset window offline and export per-day probability deltas, threshold-hit deltas, and top base-model feature contribution deltas as JSON + CSV.
 
+  cargo run -p fc-worker -- research release eval-report [--release-id ID] [--market-scope SCOPE] [--dataset-id ID] [--dataset-version VERSION] [--dataset-key KEY] [--output-dir DIR]
+      Score the persisted formal dataset evaluation split only with one release bundle offline and export an evaluation-only report card (hits at decision threshold, precision, timely warnings, FP episode length, scenario lead times) as JSON + Markdown. Defaults to the active release for the market scope; unlike release review, metrics never mix train+calibration rows.
+
   cargo run -p fc-worker -- research snapshot list [--market-scope SCOPE] [--release-id ID] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--limit N]
       List persisted prediction snapshots stored in SQLite for audit and release-review work.
 
@@ -152,6 +155,9 @@ fn print_help() {
 
   cargo run -p fc-worker -- research pipeline bootstrap-formal-release [--dataset-source formal] [--model-shape linear_v1|interaction_tail_v1|family_conditional_v1|family_hybrid_v1] [--dataset-id ID] [--dataset-version VERSION] [--dataset-key KEY] [--aux-dataset-key KEY ...] [--market-scope SCOPE] [--release-id ID] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--output-dir DIR] [--manifest-dir DIR] [--release-prefix PREFIX] [--no-activate] [--no-reload-api] [--skip-operational-guard] [--api-reload-url URL] [--updated-by NAME]
       Train a formal bundle from persisted formal datasets only, generate an approved/healthy manifest, publish it into SQLite as a model release, optionally activate it, and optionally reload the API runtime. Snapshot-backed transitional datasets are rejected here so release publishing cannot fall back to prediction snapshots.
+
+  cargo run -p fc-worker -- research pipeline loeo [--dataset-id ID] [--dataset-version VERSION] [--dataset-key KEY] [--market-scope SCOPE] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--min-rows-per-fold N] [--horizons 20,60] [--output-dir DIR]
+      Leave-one-episode-out (LOEO) generalization test on a persisted formal dataset. Each distinct primary_scenario_id with at least --min-rows-per-fold rows becomes a fold: all of that scenario's rows are held out, the remaining rows are refit per horizon (forward_crisis labels, same caliber as train-probability), and the report says whether the refit model warned before the scenario's crisis_start. Writes JSON + Markdown to --output-dir (default artifacts/research/loeo).
 
   cargo run -p fc-worker -- refresh latest-free [--fast-lookback-days N] [--slow-lookback-years N] [--fred-chunk-days N] [--skip-world-bank] [--include-gdelt] [--mvp-key-only] [--no-reload-api] [--api-reload-url URL]
       Refresh the latest free-source data set for the dashboard, then optionally POST /api/system/reload. Use --mvp-key-only for the fast daily path that refreshes only key FRED series before Treasury/BOJ/SEC.

@@ -11,6 +11,8 @@ apps/web/dist/
 apps/web/node_modules/
 apps/web/tsconfig.tsbuildinfo
 artifacts/
+retained-artifacts/objects/
+retained-artifacts/.tmp/
 .run/
 logs/
 .playwright-cli/
@@ -22,6 +24,8 @@ Thumbs.db
 *.log
 *.tmp
 
+# Local data can be large, but it is not disposable. See data/README.md and
+# docs/data/data-lifecycle.md before any cleanup or replacement.
 data/raw/
 data/*.sqlite
 data/*.sqlite-*

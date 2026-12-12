@@ -52,6 +52,33 @@ fn forward_crisis_sign_projection_clips_wrong_direction_coefficients() {
 }
 
 #[test]
+fn action_episode_sign_projection_clips_base_pressure_but_allows_timing_tails() {
+    let feature_names = vec![
+        "us_vix_level".to_string(),
+        "us_stlfsi_level".to_string(),
+        "us_baa_10y_spread_level".to_string(),
+        "us_curve_10y2y_level".to_string(),
+        "tail_pos__us_vix_level__24".to_string(),
+        "interaction__trigger_score__us_vix_level".to_string(),
+    ];
+    let mut weights = vec![-1.3, -1.9, -0.5, 0.4, -0.2, -0.7];
+
+    crate::project_forward_crisis_sign_constraints(
+        &mut weights,
+        &feature_names,
+        5,
+        ProbabilityTargetLabelMode::ActionEpisode,
+    );
+
+    assert_eq!(weights[0], 0.0);
+    assert_eq!(weights[1], 0.0);
+    assert_eq!(weights[2], 0.0);
+    assert_eq!(weights[3], 0.0);
+    assert_eq!(weights[4], -0.2);
+    assert_eq!(weights[5], -0.7);
+}
+
+#[test]
 fn forward_crisis_sign_projection_clips_wrong_direction_monotonic_interactions() {
     let feature_names = vec![
         "interaction__overall_score__us_vix_level".to_string(),

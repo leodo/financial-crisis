@@ -251,7 +251,12 @@ pub(in super::super) fn probability_prediction_count_ceiling_from_actual_positiv
 ) -> u32 {
     let multiple = match horizon_days {
         5 => 4_u32,
-        20 => 4_u32,
+        // Bottleneck #2 retuning: the 4x ceiling let the 20d decision threshold
+        // collapse to ~0.01 (firing on ~78% of days) because the overprediction
+        // penalty is orders of magnitude smaller than the F-beta score and the
+        // capped selection therefore accepted the broad threshold. Tightening to
+        // 2x forces the capped selection onto a more selective threshold.
+        20 => 2_u32,
         60 => 5_u32,
         _ => 5_u32,
     };

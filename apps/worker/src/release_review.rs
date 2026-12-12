@@ -235,6 +235,25 @@ pub(crate) struct ReleaseReviewComparisonSummary {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub(crate) struct ReleaseReviewTrainabilityEvidence {
+    pub(crate) signal: String,
+    pub(crate) severity: String,
+    pub(crate) baseline: Option<String>,
+    pub(crate) candidate: Option<String>,
+    pub(crate) interpretation: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub(crate) struct ReleaseReviewTrainabilityAssessment {
+    pub(crate) verdict: String,
+    pub(crate) merge_grade_signal_supported_by_current_data: bool,
+    pub(crate) needs_label_or_feature_redesign: bool,
+    pub(crate) no_go_reasons: Vec<String>,
+    pub(crate) evidence: Vec<ReleaseReviewTrainabilityEvidence>,
+    pub(crate) next_actions: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub(crate) struct ReleaseReviewRuntimeSeparationComparison {
     pub(crate) horizon_days: u32,
     pub(crate) baseline_diagnosis: String,
@@ -446,6 +465,7 @@ pub(crate) struct ReleaseReviewEnvelope {
     pub(crate) historical_audit_priorities: Vec<ReleaseReviewHistoricalAuditPriority>,
     pub(crate) historical_audit_attribution: Vec<ReleaseReviewHistoricalAuditAttributionSummary>,
     pub(crate) historical_audit_actions: Vec<ReleaseReviewHistoricalAuditActionSummary>,
+    pub(crate) trainability_assessment: ReleaseReviewTrainabilityAssessment,
     pub(crate) comparison: ReleaseReviewComparisonSummary,
     pub(crate) probability_guard_regressions: Vec<String>,
     pub(crate) probability_guard_passed: bool,
@@ -458,6 +478,230 @@ pub(crate) struct ReleaseReviewEnvelope {
     pub(crate) overall_guard_regressions: Vec<String>,
     pub(crate) overall_guard_passed: bool,
     pub(crate) recommendation: String,
+}
+
+pub(crate) fn build_release_review_trainability_assessment(
+    comparison: &ReleaseReviewComparisonSummary,
+    candidate_actionability_review: &ReleaseActionabilityReview,
+    historical_audit_workstreams: &[ReleaseReviewHistoricalAuditWorkstreamSummary],
+    historical_audit_actions: &[ReleaseReviewHistoricalAuditActionSummary],
+    scenario_coverage_catalog: &ReleaseReviewScenarioCoverageCatalogSummary,
+    overall_guard_regressions: &[String],
+) -> ReleaseReviewTrainabilityAssessment {
+    let mut evidence = Vec::new();
+    let mut no_go_reasons = Vec::new();
+    let mut next_actions = Vec::new();
+
+    if !overall_guard_regressions.is_empty() {
+        no_go_reasons.push("overall_guardrails_failed".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "overall_guardrails".to_string(),
+            severity: "blocking".to_string(),
+            baseline: None,
+            candidate: Some(format!("{} regression(s)", overall_guard_regressions.len())),
+            interpretation:
+                "candidate did not pass the combined probability, runtime, and actionability gates"
+                    .to_string(),
+        });
+    }
+
+    if comparison.actionable_precision.delta <= -0.05 {
+        no_go_reasons.push("actionable_precision_material_regression".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "actionable_precision".to_string(),
+            severity: "blocking".to_string(),
+            baseline: Some(crate::format_pct(comparison.actionable_precision.baseline)),
+            candidate: Some(crate::format_pct(comparison.actionable_precision.candidate)),
+            interpretation:
+                "candidate admits more or different actionable points without preserving precision"
+                    .to_string(),
+        });
+    } else if comparison.actionable_precision.candidate < 0.75 {
+        no_go_reasons.push("actionable_precision_below_merge_floor".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "actionable_precision".to_string(),
+            severity: "warning".to_string(),
+            baseline: Some(crate::format_pct(comparison.actionable_precision.baseline)),
+            candidate: Some(crate::format_pct(comparison.actionable_precision.candidate)),
+            interpretation:
+                "candidate precision remains below the merge-grade review floor used for formal main"
+                    .to_string(),
+        });
+    }
+
+    if comparison.longest_false_positive_episode_days.delta > 0
+        && comparison.longest_false_positive_episode_days.candidate >= 10
+    {
+        no_go_reasons.push("false_positive_episode_length_regression".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "longest_false_positive_episode_days".to_string(),
+            severity: "blocking".to_string(),
+            baseline: Some(comparison.longest_false_positive_episode_days.baseline.to_string()),
+            candidate: Some(comparison.longest_false_positive_episode_days.candidate.to_string()),
+            interpretation:
+                "candidate extends the longest false-positive run, so the signal is less actionably precise"
+                    .to_string(),
+        });
+    }
+
+    if comparison.runtime_floor_hit_count.candidate
+        > comparison.strict_actionable_point_count.candidate
+    {
+        no_go_reasons.push("runtime_floor_hits_exceed_strict_actionable_points".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "runtime_floor_vs_strict_actionable".to_string(),
+            severity: "warning".to_string(),
+            baseline: Some(format!(
+                "{} floor / {} strict",
+                comparison.runtime_floor_hit_count.baseline,
+                comparison.strict_actionable_point_count.baseline
+            )),
+            candidate: Some(format!(
+                "{} floor / {} strict",
+                comparison.runtime_floor_hit_count.candidate,
+                comparison.strict_actionable_point_count.candidate
+            )),
+            interpretation:
+                "probability floors still produce more raw risk hits than the strict actionable layer accepts"
+                    .to_string(),
+        });
+    }
+
+    if !candidate_actionability_review.enabled {
+        no_go_reasons.push("independent_actionability_head_absent".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "candidate_actionability_head".to_string(),
+            severity: "blocking".to_string(),
+            baseline: None,
+            candidate: Some(candidate_actionability_review.note.clone()),
+            interpretation:
+                "candidate bundle omitted the independent actionability head, so current data does not yet support merge-grade actionability signals"
+                    .to_string(),
+        });
+    }
+
+    let structural_workstreams = historical_audit_workstreams
+        .iter()
+        .filter(|row| {
+            matches!(
+                row.workstream.as_str(),
+                "prewarning_signal_gap" | "weak_signal_continuity"
+            )
+        })
+        .map(|row| row.workstream.as_str())
+        .collect::<Vec<_>>();
+    if !structural_workstreams.is_empty() {
+        no_go_reasons.push("historical_audit_points_to_label_or_feature_gap".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "historical_audit_workstreams".to_string(),
+            severity: "blocking".to_string(),
+            baseline: None,
+            candidate: Some(structural_workstreams.join(", ")),
+            interpretation:
+                "remaining misses are concentrated in pre-warning or weak-continuity workstreams"
+                    .to_string(),
+        });
+    }
+
+    let redesign_actions = historical_audit_actions
+        .iter()
+        .filter(|row| {
+            matches!(
+                row.action_type.as_str(),
+                "baseline_research_fix"
+                    | "shared_blocker_fix_before_promotion"
+                    | "next_blocker_fix_before_promotion"
+            )
+        })
+        .count();
+    let needs_label_or_feature_redesign = !candidate_actionability_review.enabled
+        || !structural_workstreams.is_empty()
+        || redesign_actions > 0;
+
+    if scenario_coverage_catalog.covered_focus_scenario_count
+        < scenario_coverage_catalog.focus_scenario_count
+    {
+        no_go_reasons.push("focus_scenario_coverage_incomplete".to_string());
+        evidence.push(ReleaseReviewTrainabilityEvidence {
+            signal: "scenario_coverage".to_string(),
+            severity: "blocking".to_string(),
+            baseline: None,
+            candidate: Some(format!(
+                "{}/{} focus covered",
+                scenario_coverage_catalog.covered_focus_scenario_count,
+                scenario_coverage_catalog.focus_scenario_count
+            )),
+            interpretation:
+                "focus review still depends on scenarios that are not fully backed by the coverage catalog"
+                    .to_string(),
+        });
+    }
+
+    let merge_grade_signal_supported_by_current_data = overall_guard_regressions.is_empty()
+        && !needs_label_or_feature_redesign
+        && !no_go_reasons.iter().any(|reason| {
+            matches!(
+                reason.as_str(),
+                "actionable_precision_material_regression"
+                    | "false_positive_episode_length_regression"
+                    | "focus_scenario_coverage_incomplete"
+            )
+        });
+
+    if needs_label_or_feature_redesign {
+        next_actions.push(
+            "redesign labels/features around pre-warning timing, weak-signal continuity, and actionability episodes"
+                .to_string(),
+        );
+    }
+    if !candidate_actionability_review.enabled {
+        next_actions.push(
+            "rerun formal family-hybrid training and use actionability trainability top_demoted_contributors to prioritize scenario label/window redesign"
+                .to_string(),
+        );
+    }
+    if no_go_reasons
+        .iter()
+        .any(|reason| reason.contains("precision") || reason.contains("false_positive"))
+    {
+        next_actions.push(
+            "separate structural risk scoring from actionable admission before the next candidate training run"
+                .to_string(),
+        );
+    }
+    if no_go_reasons
+        .iter()
+        .any(|reason| reason == "runtime_floor_hits_exceed_strict_actionable_points")
+    {
+        next_actions.push(
+            "keep runtime floor diagnostics, but train/evaluate the admission layer against strict actionable labels"
+                .to_string(),
+        );
+    }
+    if next_actions.is_empty() {
+        next_actions.push(
+            "continue candidate review with the existing data, then require a full-history review before promotion"
+                .to_string(),
+        );
+    }
+
+    let verdict = if merge_grade_signal_supported_by_current_data {
+        "current_data_supports_merge_grade_signal"
+    } else if needs_label_or_feature_redesign {
+        "no_go_current_data_requires_label_or_feature_redesign"
+    } else {
+        "no_go_current_data_does_not_yet_support_merge_grade_signal"
+    }
+    .to_string();
+
+    ReleaseReviewTrainabilityAssessment {
+        verdict,
+        merge_grade_signal_supported_by_current_data,
+        needs_label_or_feature_redesign,
+        no_go_reasons,
+        evidence,
+        next_actions,
+    }
 }
 
 pub(crate) fn format_runtime_category_list(categories: &[String]) -> String {

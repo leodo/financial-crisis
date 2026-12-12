@@ -97,6 +97,7 @@ pub(crate) fn evaluate_probabilities(
         recall_at_30pct: (actual_positive > 0)
             .then_some(true_positive as f64 / actual_positive as f64),
         regime_separation: None,
+        role_regime_separation_summaries: Vec::new(),
         actionability: None,
     }
 }

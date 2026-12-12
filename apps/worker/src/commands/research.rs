@@ -33,6 +33,7 @@ async fn handle_release_command(action: &str, rest: &[String]) -> Result<()> {
         "formal-probability-compare" => {
             super::release::research_release_formal_probability_compare(rest).await
         }
+        "eval-report" => super::release::research_release_eval_report(rest).await,
         _ => {
             super::print_help();
             bail!("unknown research release command: {action}")
@@ -82,6 +83,7 @@ async fn handle_pipeline_command(action: &str, rest: &[String]) -> Result<()> {
         "bootstrap-formal-release" => {
             super::pipeline::research_pipeline_bootstrap_formal_release(rest).await
         }
+        "loeo" => super::pipeline::research_pipeline_loeo(rest).await,
         _ => {
             super::print_help();
             bail!("unknown research pipeline command: {action}")

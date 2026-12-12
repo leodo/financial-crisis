@@ -10,15 +10,19 @@ mod scenario;
 mod support;
 mod training;
 
-pub(crate) use actionability::{
-    actionability_bundle_quality_regressions, actionability_guardrail_policy,
-    actionability_prediction_count_ceiling_from_actual_positive_count, percentage_score,
-    train_actionability_bundle,
-};
 #[cfg(test)]
 pub(crate) use actionability::{
-    evaluate_actionability_summary, select_actionability_calibration_strategy,
-    select_actionability_decision_threshold,
+    actionability_bundle_quality_regressions, actionability_level_training_rows,
+    actionability_runtime_fused_scores, actionability_trainability_blocking_issues,
+    actionability_trainability_diagnostic, actionability_trainability_diagnostic_for_policy,
+    evaluate_actionability_summary, evaluate_runtime_fused_actionability_summary,
+    select_actionability_calibration_strategy, select_actionability_decision_threshold,
+    ActionabilityTrainabilityPolicy,
+};
+pub(crate) use actionability::{
+    actionability_guardrail_policy,
+    actionability_prediction_count_ceiling_from_actual_positive_count, percentage_score,
+    train_actionability_bundle,
 };
 pub(crate) use commands::{
     feature_quality_grade, has_extension_acute_core_features, has_main_dataset_core_features,
@@ -52,6 +56,7 @@ use fc_domain::{
     FEATURE_FRESHNESS_STALE_OR_MISSING, FEATURE_HEURISTIC_P_20D, FEATURE_HEURISTIC_P_5D,
     FEATURE_HEURISTIC_P_60D, FEATURE_OVERALL_SCORE, FORMAL_PROBABILITY_BUNDLE_FEATURES,
     PROBABILITY_FEATURE_TRANSFORM_FAMILY_CONDITIONAL_V1,
+    PROBABILITY_FEATURE_TRANSFORM_FAMILY_HYBRID_60D_V1,
     PROBABILITY_FEATURE_TRANSFORM_FAMILY_HYBRID_V1, PROBABILITY_FEATURE_TRANSFORM_IDENTITY_V1,
     PROBABILITY_FEATURE_TRANSFORM_INTERACTION_TAIL_V1,
     PROBABILITY_MODEL_FAMILY_FAMILY_CONDITIONAL_V1, PROBABILITY_MODEL_FAMILY_FAMILY_HYBRID_V1,
@@ -64,8 +69,9 @@ pub(crate) use model::{
     apply_forward_crisis_coefficient_bound_gradient, apply_forward_crisis_sign_gradient,
     apply_regime_pairwise_gradient, build_feature_stat, forward_crisis_positive_sample_weight,
     forward_crisis_regime_pairwise_targets, forward_crisis_regime_sample_weight,
-    logistic_sample_weight, negative_sample_weight, positive_sample_action_weight,
-    probability_training_target_label, project_forward_crisis_sign_constraints,
+    logistic_sample_weight, logistic_sample_weights, negative_sample_weight,
+    positive_sample_action_weight, probability_training_target_label,
+    project_forward_crisis_sign_constraints,
 };
 pub(crate) use model::{
     evaluate_probabilities, fit_logistic_model, fit_platt_calibration,
@@ -74,8 +80,8 @@ pub(crate) use model::{
 use output_paths::{
     DEFAULT_FORMAL_DATASET_SLICE_OUTPUT_DIR, DEFAULT_FORMAL_DATASET_SUMMARY_OUTPUT_DIR,
     DEFAULT_FORMAL_PROBABILITY_COMPARE_OUTPUT_DIR, DEFAULT_PIPELINE_BUNDLE_OUTPUT_DIR,
-    DEFAULT_PIPELINE_MANIFEST_OUTPUT_DIR, DEFAULT_RELEASE_PROBABILITY_SLICE_OUTPUT_DIR,
-    DEFAULT_RELEASE_REVIEW_OUTPUT_DIR,
+    DEFAULT_PIPELINE_MANIFEST_OUTPUT_DIR, DEFAULT_RELEASE_EVAL_REPORT_OUTPUT_DIR,
+    DEFAULT_RELEASE_PROBABILITY_SLICE_OUTPUT_DIR, DEFAULT_RELEASE_REVIEW_OUTPUT_DIR,
 };
 #[cfg(test)]
 pub(crate) use probability::{
@@ -93,10 +99,11 @@ pub(crate) use probability::{
     probability_family_overlay_support_blockers, summarize_bundle_evaluation, train_horizon_bundle,
 };
 pub(crate) use release_review::{
-    build_release_review_scenario_coverage, build_release_runtime_review_diagnostics,
-    format_runtime_category_list, release_review_historical_audit_takeaways,
-    release_review_runtime_separation_takeaways, render_release_review_markdown,
-    summarize_release_review_failure_modes, summarize_release_review_historical_audit_actions,
+    build_release_review_scenario_coverage, build_release_review_trainability_assessment,
+    build_release_runtime_review_diagnostics, format_runtime_category_list,
+    release_review_historical_audit_takeaways, release_review_runtime_separation_takeaways,
+    render_release_review_markdown, summarize_release_review_failure_modes,
+    summarize_release_review_historical_audit_actions,
     summarize_release_review_historical_audit_attribution,
     summarize_release_review_historical_audit_priorities,
     summarize_release_review_historical_audit_workstreams_with_focus,
@@ -115,6 +122,7 @@ pub(crate) use release_review::{
     classify_regime_separation, summarize_release_review_historical_audit_workstreams,
     summarize_release_runtime_regime_probabilities, summarize_release_runtime_regime_separation,
     ReleaseReviewHistoricalAuditAttributionSummary, ReleaseReviewHistoricalAuditWorkstreamSummary,
+    ReleaseReviewTrainabilityAssessment, ReleaseReviewTrainabilityEvidence,
     ReleaseRuntimeLatestProbabilitySnapshot,
 };
 pub(crate) use reporting::write_formal_dataset_summary_report;
@@ -152,9 +160,13 @@ pub(crate) const DEFAULT_API_RELOAD_URL: &str = "http://127.0.0.1:18080/api/syst
 pub(crate) const DEFAULT_AUDIT_API_BASE_URL: &str = "http://127.0.0.1:18080";
 pub(crate) const DEFAULT_AUDIT_OUTPUT_DIR: &str = "reports/rolling-audit";
 pub(crate) const DEFAULT_FORMAL_FEATURE_SET_VERSION: &str =
-    "feature_formal_v1_main_20260606_gatefix";
-pub(crate) const DEFAULT_FORMAL_DATASET_ID: &str = "formal_v1_main_1990_daily";
-pub(crate) const DEFAULT_FORMAL_LABEL_VERSION: &str = "formal_label_v1_main";
+    "feature_formal_v1_main_20260706_macroprior_v2";
+/// 2026-12-11 教材提升：v2 主数据集使用 `formal_label_v2_main` 标签集
+/// （2008/2020/2023 之外新增 2000 科网出清、2011 美欧融资压力、2019 回购危机）。
+/// v1 数据集与标签集仍保留在库中，可用 `--dataset-id formal_v1_main_1990_daily`
+/// 或 `--label-version formal_label_v1_main` 显式回取。
+pub(crate) const DEFAULT_FORMAL_DATASET_ID: &str = "formal_v2_main_1990_daily";
+pub(crate) const DEFAULT_FORMAL_LABEL_VERSION: &str = "formal_label_v2_main";
 pub(crate) const DEFAULT_FORMAL_SCENARIO_SET_VERSION: &str = "scenario_v1_main";
 pub(crate) const DEFAULT_FORMAL_MAIN_CONTEXT_WINDOW_SET_ID: &str = "protected_stress_windows_v1";
 pub(crate) const FEATURE_SNAPSHOT_STATUS_READY: &str = fc_domain::FEATURE_SNAPSHOT_STATUS_READY;

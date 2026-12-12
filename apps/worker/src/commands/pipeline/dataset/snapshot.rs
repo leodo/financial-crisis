@@ -81,6 +81,7 @@ pub(super) async fn load_snapshot_training_dataset(
     }
 
     let (train_rows, calibration_rows, evaluation_rows) = crate::chronological_split(&dataset)?;
+    let actionability_evaluation_rows = evaluation_rows.clone();
     let market_scope = train_rows
         .first()
         .map(|row| row.market_scope.clone())
@@ -101,5 +102,6 @@ pub(super) async fn load_snapshot_training_dataset(
         train_rows,
         calibration_rows,
         evaluation_rows,
+        actionability_evaluation_rows,
     })
 }

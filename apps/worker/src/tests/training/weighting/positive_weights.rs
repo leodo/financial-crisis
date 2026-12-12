@@ -149,3 +149,66 @@ fn forward_crisis_positive_weight_boosts_extension_role_on_supported_horizon() {
             > crate::forward_crisis_positive_sample_weight(&mandatory, 60)
     );
 }
+
+#[test]
+fn episode_balancing_equalizes_positive_weight_across_scenarios() {
+    let build_row = |scenario_id: &str| ProbabilityTrainingRow {
+        as_of_date: NaiveDate::from_ymd_opt(2008, 8, 1).unwrap(),
+        market_scope: "financial_system".to_string(),
+        release_id: None,
+        probability_mode: Some("formal_bundle_v1".to_string()),
+        freshness_status: Some("a".to_string()),
+        time_to_risk_bucket: Some(scenario_id.to_string()),
+        split_name: Some("train".to_string()),
+        features: BTreeMap::new(),
+        primary_scenario_id: Some(scenario_id.to_string()),
+        scenario_family: Some("systemic_credit_banking_crisis".to_string()),
+        scenario_training_role: Some("mandatory".to_string()),
+        days_to_primary_crisis_start: Some(30),
+        primary_scenario_supports_5d: true,
+        primary_scenario_supports_20d: true,
+        primary_scenario_supports_60d: true,
+        label_5d: 0,
+        label_20d: 1,
+        label_60d: 0,
+        regime_5d: ProbabilityTrainingRegime::Normal,
+        regime_20d: ProbabilityTrainingRegime::PositiveWindow,
+        regime_60d: ProbabilityTrainingRegime::Normal,
+        action_label_5d: 0,
+        action_label_20d: 1,
+        action_label_60d: 0,
+        prepare_episode_label: 0,
+        hedge_episode_label: 1,
+        defend_episode_label: 0,
+        primary_action_level: Some("hedge".to_string()),
+        action_episode_id: Some(format!("{scenario_id}:hedge")),
+        action_episode_phase: "primary".to_string(),
+        protected_action_window: false,
+    };
+
+    let mut rows = vec![build_row("long_episode"); 4];
+    rows.push(build_row("short_episode"));
+    let unbalanced = crate::logistic_sample_weights(
+        &rows,
+        20,
+        6.0,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+        false,
+    );
+    let balanced = crate::logistic_sample_weights(
+        &rows,
+        20,
+        6.0,
+        ProbabilityTargetLabelMode::ForwardCrisis,
+        true,
+    );
+
+    let long_unbalanced = unbalanced[..4].iter().sum::<f64>();
+    let long_balanced = balanced[..4].iter().sum::<f64>();
+    let short_balanced = balanced[4];
+    assert!(long_unbalanced > unbalanced[4]);
+    assert!(
+        (long_balanced - short_balanced).abs() < 1e-9,
+        "balanced positive episode totals should match"
+    );
+}

@@ -82,7 +82,12 @@ pub(crate) fn load_formal_dataset_scenario_sets(
 
     let positive_scenarios = load_label_set_crisis_scenarios_from_catalog(&catalog, label_set_id)?;
     let mut context_scenarios = positive_scenarios.clone();
-    if label_set_id == crate::DEFAULT_FORMAL_LABEL_VERSION {
+    // 主标签集（v1 与 v2）都要合并受保护压力窗口集合作为 context；
+    // 扩展标签集（ext_acute / ext_stress）不合并。
+    if matches!(
+        label_set_id,
+        crate::DEFAULT_FORMAL_LABEL_VERSION | "formal_label_v1_main"
+    ) {
         let protected_context_scenarios = load_window_set_crisis_scenarios_from_catalog(
             &catalog,
             crate::DEFAULT_FORMAL_MAIN_CONTEXT_WINDOW_SET_ID,

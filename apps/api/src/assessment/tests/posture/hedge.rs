@@ -224,6 +224,60 @@ fn posture_guidance_blocks_hedge_when_short_horizon_lacks_overall_confirmation()
 }
 
 #[test]
+fn posture_guidance_blocks_external_only_hedge_when_trigger_is_low() {
+    let snapshot = RiskSnapshot {
+        as_of_date: NaiveDate::from_ymd_opt(2024, 8, 8).unwrap(),
+        entity_id: "us".to_string(),
+        market_scope: "financial_system".to_string(),
+        overall_score: 48.7,
+        overall_level: RiskLevel::Watch,
+        structural_score: 57.6,
+        trigger_score: 37.8,
+        level_reason: "test".to_string(),
+        dimensions: Vec::new(),
+        top_contributors: Vec::new(),
+        data_quality_summary: DataQualitySummary {
+            overall_score: 90.0,
+            grade: QualityGrade::A,
+            stale_indicator_count: 0,
+            low_quality_indicator_count: 0,
+            prototype_source_count: 0,
+            blocked_indicator_count: 0,
+        },
+        generated_at: Utc::now(),
+        method_version: "test".to_string(),
+    };
+    let probabilities = ProbabilityBlock {
+        p_5d: 0.004,
+        p_20d: 0.869,
+        p_60d: 0.898,
+    };
+    let posture = build_posture_guidance(
+        &snapshot,
+        &probabilities,
+        Some(0.898),
+        None,
+        None,
+        0.60,
+        &test_data_trust(QualityGrade::A),
+        53.7,
+        42.0,
+        &[],
+        &quiet_jpy_carry(20.0),
+        &quiet_event_assessment(25.0),
+        &neutral_preferences(),
+        ProbabilityActionThresholds {
+            prepare_p60d: 0.568,
+            hedge_p20d: 0.282,
+            defend_p5d: 0.05,
+        },
+    );
+
+    assert_eq!(posture.posture, DecisionPosture::Normal);
+    assert!(posture.trigger_codes.is_empty());
+}
+
+#[test]
 fn posture_guidance_blocks_saturated_hedge_context_without_strong_confirmation() {
     let snapshot = RiskSnapshot {
         as_of_date: NaiveDate::from_ymd_opt(2023, 8, 18).unwrap(),
@@ -273,10 +327,8 @@ fn posture_guidance_blocks_saturated_hedge_context_without_strong_confirmation()
         },
     );
 
-    // Probability-driven prepare signal fires when model output exceeds
-    // its own decision thresholds, even without saturated context.
-    assert_eq!(posture.posture, DecisionPosture::Prepare);
-    assert_eq!(posture.trigger_codes, vec!["prepare_formal_probability".to_string()]);
+    assert_eq!(posture.posture, DecisionPosture::Normal);
+    assert!(posture.trigger_codes.is_empty());
 }
 
 #[test]
@@ -329,10 +381,8 @@ fn posture_guidance_blocks_elevated_long_window_hedge_without_p20_confirmation()
         },
     );
 
-    // Probability-driven prepare signal fires when p_20d=0.432 and
-    // p_60d=0.863 exceed thresholds, even without hedge-level confirmation.
-    assert_eq!(posture.posture, DecisionPosture::Prepare);
-    assert_eq!(posture.trigger_codes, vec!["prepare_formal_probability".to_string()]);
+    assert_eq!(posture.posture, DecisionPosture::Normal);
+    assert!(posture.trigger_codes.is_empty());
 }
 
 #[test]

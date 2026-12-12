@@ -159,7 +159,8 @@ function dayNumber(dateText) {
 //   "cooldown" -> moved to cooldown_hit, leaves the FP denominator
 //   "excluded" -> removed from the denominator entirely (current_stress_watch / ignore)
 //   "fp"       -> stays a false positive (true_false_positive)
-//   "pending"  -> adjudicated_class blank or unrecognized; row left as-is with a warning
+//   "pending"  -> adjudicated_class blank or unrecognized; excluded from
+//                 post-adjudication scoring and reported as undecided
 function reclassify(adjudicatedClass) {
   switch ((adjudicatedClass || "").trim()) {
     case "near_miss_prepare_positive":
@@ -431,8 +432,8 @@ async function main() {
     // FP accounting only applies to manual-review scope. Auto-classified rows
     // are out of scope (catalog-window overlap, phase unresolved here).
     const currentFp = inManualScope ? acc.row_count : "";
-    const postFp = inManualScope ? acc.fp_stays + acc.pending : "";
-    const fpDelta = inManualScope ? acc.fp_stays + acc.pending - acc.row_count : "";
+    const postFp = inManualScope ? acc.fp_stays : "";
+    const fpDelta = inManualScope ? acc.fp_stays - acc.row_count : "";
     return {
       cluster_id: acc.cluster_id,
       start_date: acc.start_date,
@@ -467,17 +468,17 @@ async function main() {
   console.log(`    -> cooldown  : ${totals.cooldown} (post_crisis_cooldown)`);
   console.log(`    -> excluded  : ${totals.excluded} (current_stress_watch + ignore)`);
   console.log(
-    `    -> stays FP  : ${totals.fp_stays + totals.pending} (true_false_positive ${totals.fp_stays} + pending ${totals.pending})`
+    `    -> stays FP  : ${totals.fp_stays} (explicit true_false_positive only)`
   );
-  console.log(`    pending      : ${totals.pending} (adjudicated_class blank or unrecognized)`);
+  console.log(`    pending      : ${totals.pending} (blank or unrecognized; excluded from post-FP until adjudicated)`);
   console.log(
     `  auto-classified: ${totals.auto} rows across ${autoClusterCount} clusters (catalog-window overlap, out of manual-adjudication scope)`
   );
   console.log(`  orphaned       : ${totals.orphaned} (no cluster at all)`);
   const fromFp = inManual;
-  const toFp = totals.fp_stays + totals.pending; // undecided rows remain FP
+  const toFp = totals.fp_stays;
   console.log(
-    `  FP swing       : ${toFp - fromFp} (from ${fromFp} to ${toFp}; manual-review scope, assumes pending remain FP)`
+    `  FP swing       : ${toFp - fromFp} (from ${fromFp} to ${toFp}; manual-review scope, pending excluded until adjudicated)`
   );
   console.log(
     `  scope note     : swing covers only the high-score subset (score >= ${options.minScore}); the full prepare FP rate also includes lower-score no-scenario FPs not in any adjudication cluster`
@@ -514,7 +515,7 @@ async function main() {
         fp_stays: splitTotals.fp_stays,
         pending: splitTotals.pending,
         fp_pre: splitInManual,
-        fp_post: splitTotals.fp_stays + splitTotals.pending
+        fp_post: splitTotals.fp_stays
       });
     }
     console.log("  per-split      : eligible | manual(auto/orphan) | TP cool excl FP-stay pending | FP pre->post");

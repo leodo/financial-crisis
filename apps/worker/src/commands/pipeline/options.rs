@@ -82,7 +82,7 @@ impl ProbabilityModelShape {
     pub(crate) fn base_feature_transform_for_horizon(self, horizon_days: u32) -> &'static str {
         match self {
             Self::FamilyHybridV1 if horizon_days == 60 => {
-                crate::PROBABILITY_FEATURE_TRANSFORM_INTERACTION_TAIL_V1
+                crate::PROBABILITY_FEATURE_TRANSFORM_FAMILY_HYBRID_60D_V1
             }
             Self::FamilyHybridV1 => crate::PROBABILITY_FEATURE_TRANSFORM_FAMILY_CONDITIONAL_V1,
             _ => self.feature_transform(),
@@ -105,6 +105,7 @@ pub(crate) struct PipelineTrainOptions {
     pub(crate) dataset_source: PipelineDatasetSource,
     pub(crate) release_manifest_mode: PipelineReleaseManifestMode,
     pub(crate) model_shape: ProbabilityModelShape,
+    pub(crate) episode_balanced: bool,
     pub(crate) dry_run: bool,
     pub(crate) dataset_id: String,
     pub(crate) dataset_version: Option<String>,
@@ -123,6 +124,7 @@ impl PipelineTrainOptions {
         let mut release_prefix = None;
         let mut dataset_source = PipelineDatasetSource::Formal;
         let mut model_shape = ProbabilityModelShape::LinearV1;
+        let mut episode_balanced = false;
         let mut dry_run = false;
         let mut dataset_id = crate::DEFAULT_FORMAL_DATASET_ID.to_string();
         let mut dataset_version = None;
@@ -133,6 +135,7 @@ impl PipelineTrainOptions {
         while index < args.len() {
             match args[index].as_str() {
                 "--dry-run" => dry_run = true,
+                "--episode-balanced" => episode_balanced = true,
                 "--dataset-source" => {
                     index += 1;
                     dataset_source = PipelineDatasetSource::parse(
@@ -209,6 +212,7 @@ impl PipelineTrainOptions {
             dataset_source,
             release_manifest_mode: PipelineReleaseManifestMode::ReviewCandidate,
             model_shape,
+            episode_balanced,
             dry_run,
             dataset_id,
             dataset_version,

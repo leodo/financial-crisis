@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 const DEFAULT_MARKET_SCOPE = "financial_system";
 const DEFAULT_OUTPUT_DIR = "artifacts/research/dataset-summary-check";
 const DEFAULT_DATASET_IDS = [
+  "formal_v2_main_1990_daily",
   "formal_v1_main_1990_daily",
   "formal_v1_ext_stress_1990_daily",
   "formal_v1_ext_acute_pre1990"

@@ -106,7 +106,10 @@ pub(super) fn release_review_uses_transitional_actionable_bridge(
     method: &crate::AuditMethodResponseWire,
 ) -> bool {
     !(method.method.probability_mode == "formal_bundle_v1"
-        && method.method.label_version == "formal_label_v1_main"
+        && matches!(
+            method.method.label_version.as_str(),
+            "formal_label_v1_main" | "formal_label_v2_main"
+        )
         && FORMAL_MAIN_FEATURE_SET_PREFIXES
             .iter()
             .any(|prefix| method.method.feature_set_version.starts_with(prefix)))

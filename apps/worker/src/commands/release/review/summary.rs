@@ -182,6 +182,22 @@ pub(super) fn print_release_review_summary(report: &crate::ReleaseReviewEnvelope
             println!("  - {takeaway}");
         }
     }
+    println!(
+        "Trainability assessment: verdict={} merge_grade_signal_supported_by_current_data={} needs_label_or_feature_redesign={}",
+        report.trainability_assessment.verdict,
+        crate::format_bool_flag(
+            report
+                .trainability_assessment
+                .merge_grade_signal_supported_by_current_data
+        ),
+        crate::format_bool_flag(report.trainability_assessment.needs_label_or_feature_redesign)
+    );
+    if !report.trainability_assessment.no_go_reasons.is_empty() {
+        println!(
+            "Trainability no-go reasons: {}",
+            report.trainability_assessment.no_go_reasons.join(", ")
+        );
+    }
     let failure_mode_summary =
         crate::summarize_release_review_failure_modes(&report.scenario_focus);
     if !failure_mode_summary.is_empty() {

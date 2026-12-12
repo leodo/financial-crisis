@@ -144,6 +144,7 @@ pub(crate) struct ProbabilityTrainingInput {
     pub(crate) train_rows: Vec<ProbabilityTrainingRow>,
     pub(crate) calibration_rows: Vec<ProbabilityTrainingRow>,
     pub(crate) evaluation_rows: Vec<ProbabilityTrainingRow>,
+    pub(crate) actionability_evaluation_rows: Vec<ProbabilityTrainingRow>,
 }
 
 #[derive(Debug, Clone)]

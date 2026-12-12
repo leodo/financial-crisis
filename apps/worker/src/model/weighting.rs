@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use crate::{ProbabilityTargetLabelMode, ProbabilityTrainingRegime, ProbabilityTrainingRow};
 
 pub(super) fn horizon_positive_class_weight(
@@ -311,9 +313,26 @@ pub(crate) fn forward_crisis_regime_sample_weight(
             60 => 0.85,
             _ => 0.70,
         },
+        // Bottleneck #2 (owner option 甲·提权): the 20d/5d positive windows are
+        // data-scarce (~78 / ~30 rows), so their ~3% weighted share let the model
+        // fit weak free features instead of the strong signals. Raise the 20d/5d
+        // positive-window regime weight (2.6/2.0 -> 8.0). 60d is left at 1.8
+        // (already healthy: pw_lift 1.59, threshold 0.429). Effective weight =
+        // this x action x role, clamped [1, 12] in forward_crisis_positive_sample_weight.
+        //
+        // Tuning log (2026-12-11, with the family_proxy__imminent_stress feature):
+        //   w=8.0 -> 20d threshold escape 0.03->0.249, pw_lift 0.999->1.513,
+        //            diagnosis weak->usable, normal_fire 0.519->0.347 (BEST).
+        //   w=5.0 -> 20d pw_lift fell to 1.148, diagnosis degraded to
+        //            cold_across_all_regimes, normal_fire back to 0.440; only the
+        //            pre_warning_buffer ew_lift improved (0.175->0.338, still <1.5).
+        // So 8.0 is kept: lowering the weight weakens the positive-window
+        // separation that drives the threshold escape, while the ew_lift gap is a
+        // structural intercept effect (normal_avg rises with the boost) that weight
+        // tuning alone cannot reconcile with pw_lift >= 1.5.
         ProbabilityTrainingRegime::PositiveWindow => match horizon_days {
-            5 => 2.0,
-            20 => 2.2,
+            5 => 8.0,
+            20 => 8.0,
             60 => 1.8,
             _ => 2.0,
         },
@@ -325,7 +344,7 @@ pub(crate) fn forward_crisis_regime_sample_weight(
         },
         ProbabilityTrainingRegime::PostCrisisCooldown => match horizon_days {
             5 => 1.10,
-            20 => 1.35,
+            20 => 1.70,
             60 => 1.60,
             _ => 1.25,
         },
@@ -370,7 +389,7 @@ fn forward_crisis_negative_regime_sample_weight(
         },
         ProbabilityTrainingRegime::PostCrisisCooldown => match horizon_days {
             5 => 1.10,
-            20 => 1.45,
+            20 => 2.05,
             60 => 2.20,
             _ => 1.40,
         },
@@ -406,22 +425,40 @@ pub(crate) fn negative_sample_weight(
             },
         },
         ProbabilityTargetLabelMode::ActionEpisode => {
-            if row.protected_action_window {
-                return 0.55;
+            let action_phase = row.action_episode_phase_for_horizon(horizon_days);
+            if matches!(action_phase, crate::ActionEpisodePhase::Outside)
+                && action_episode_high_stress_outside_negative(row)
+            {
+                return match horizon_days {
+                    5 => 3.25,
+                    20 => 3.00,
+                    60 => 2.75,
+                    _ => 2.50,
+                };
+            }
+            if row.protected_action_window
+                && matches!(action_phase, crate::ActionEpisodePhase::Outside)
+            {
+                return match horizon_days {
+                    5 => 1.15,
+                    20 => 1.25,
+                    60 => 1.35,
+                    _ => 1.20,
+                };
             }
 
-            match row.action_episode_phase.as_str() {
-                "late_validation" => match horizon_days {
-                    5 => 0.95,
-                    20 => 0.80,
-                    60 => 0.70,
-                    _ => 0.80,
+            match action_phase {
+                crate::ActionEpisodePhase::LateValidation => match horizon_days {
+                    5 => 1.85,
+                    20 => 1.60,
+                    60 => 1.40,
+                    _ => 1.50,
                 },
-                "cooldown" => match horizon_days {
-                    5 => 0.70,
-                    20 => 0.65,
-                    60 => 0.60,
-                    _ => 0.65,
+                crate::ActionEpisodePhase::Cooldown => match horizon_days {
+                    5 => 1.05,
+                    20 => 0.95,
+                    60 => 0.85,
+                    _ => 0.90,
                 },
                 _ => match row.regime_for_horizon(horizon_days) {
                     ProbabilityTrainingRegime::Normal => 1.0,
@@ -467,7 +504,7 @@ pub(crate) fn negative_sample_weight(
                     },
                     "cooldown" => match horizon_days {
                         5 => 1.05,
-                        20 => 1.45,
+                        20 => 2.05,
                         60 => 2.15,
                         _ => 1.00,
                     },
@@ -485,6 +522,79 @@ pub(crate) fn negative_sample_weight(
             )
         }
     }
+}
+
+pub(crate) fn logistic_sample_weights(
+    rows: &[ProbabilityTrainingRow],
+    horizon_days: u32,
+    positive_class_weight: f64,
+    label_mode: ProbabilityTargetLabelMode,
+    episode_balanced: bool,
+) -> Vec<f64> {
+    let base_weights = rows
+        .iter()
+        .map(|row| logistic_sample_weight(row, horizon_days, positive_class_weight, label_mode))
+        .collect::<Vec<_>>();
+    if !episode_balanced || label_mode != ProbabilityTargetLabelMode::ForwardCrisis {
+        return base_weights;
+    }
+
+    let episode_keys = rows
+        .iter()
+        .map(|row| {
+            (probability_training_target_label(row, horizon_days, label_mode) > 0.0)
+                .then(|| {
+                    row.primary_scenario_id
+                        .as_deref()
+                        .or(row.action_episode_id.as_deref())
+                        .map(str::to_string)
+                })
+                .flatten()
+        })
+        .collect::<Vec<_>>();
+    let mut positive_weight_by_episode = BTreeMap::<String, f64>::new();
+    for (weight, episode_key) in base_weights.iter().zip(&episode_keys) {
+        if let Some(episode_key) = episode_key {
+            *positive_weight_by_episode
+                .entry(episode_key.clone())
+                .or_default() += weight;
+        }
+    }
+    if positive_weight_by_episode.len() < 2 {
+        return base_weights;
+    }
+
+    let target_positive_weight =
+        positive_weight_by_episode.values().sum::<f64>() / positive_weight_by_episode.len() as f64;
+    base_weights
+        .into_iter()
+        .zip(episode_keys)
+        .map(|(weight, episode_key)| {
+            let Some(episode_key) = episode_key else {
+                return weight;
+            };
+            let episode_weight = positive_weight_by_episode
+                .get(&episode_key)
+                .copied()
+                .unwrap_or(weight)
+                .max(1e-6);
+            let multiplier = (target_positive_weight / episode_weight).clamp(0.25, 4.0);
+            weight * multiplier
+        })
+        .collect()
+}
+
+fn action_episode_high_stress_outside_negative(row: &ProbabilityTrainingRow) -> bool {
+    if row.prepare_episode_label > 0 || row.hedge_episode_label > 0 || row.defend_episode_label > 0
+    {
+        return false;
+    }
+
+    let feature = |name: &str| row.features.get(name).copied().unwrap_or(0.0);
+    feature("us_vix_change_20d") >= 25.0
+        || feature("us_nfci_change_20d") >= 0.35
+        || feature("us_stlfsi_change_20d") >= 1.0
+        || feature("us_baa_10y_spread_change_20d") >= 0.75
 }
 
 pub(crate) fn positive_sample_action_weight(

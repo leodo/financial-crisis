@@ -260,7 +260,7 @@ fn assessment_snapshot_uses_support_actionability_for_prepare_continuity_without
         overall_score: 53.5,
         overall_level: RiskLevel::Stress,
         structural_score: 62.6,
-        trigger_score: 42.3,
+        trigger_score: 48.3,
         level_reason: "test".to_string(),
         dimensions: vec![
             DimensionScore {
@@ -284,7 +284,7 @@ fn assessment_snapshot_uses_support_actionability_for_prepare_continuity_without
             DimensionScore {
                 dimension: RiskDimension::ExternalSector,
                 label: "external".to_string(),
-                score: 45.0,
+                score: 49.0,
                 level: RiskLevel::Watch,
                 change_30d: None,
                 quality_score: 1.0,

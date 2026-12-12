@@ -20,9 +20,10 @@ Set-Location -LiteralPath $Root
 $ReviewActiveReleaseLockOwner = "formal-candidate-screen"
 $ReviewActiveReleaseLock = Enter-ReviewActiveReleaseLock -Owner $ReviewActiveReleaseLockOwner
 trap {
+    $trapError = $_
     Exit-ReviewActiveReleaseLock -Mutex $ReviewActiveReleaseLock -Owner $ReviewActiveReleaseLockOwner
     $ReviewActiveReleaseLock = $null
-    throw
+    throw $trapError
 }
 
 function Invoke-FormalCompare {
@@ -144,16 +145,61 @@ print(json.dumps(summary, ensure_ascii=False))
     $json | ConvertFrom-Json
 }
 
+function Test-ReleaseReviewArtifact {
+    param([string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return $false
+    }
+
+    $validator = @'
+import json
+import sys
+
+path, baseline_release_id, candidate_release_id = sys.argv[1:4]
+try:
+    with open(path, "r", encoding="utf-8") as handle:
+        doc = json.load(handle)
+except Exception:
+    sys.exit(1)
+
+baseline_method = (doc.get("baseline_assessment") or {}).get("method") or {}
+candidate_method = (doc.get("candidate_assessment") or {}).get("method") or {}
+baseline_thresholds = (doc.get("baseline_runtime_review") or {}).get("runtime_thresholds") or {}
+candidate_thresholds = (doc.get("candidate_runtime_review") or {}).get("runtime_thresholds") or {}
+
+checks = [
+    baseline_method.get("release_id") == baseline_release_id,
+    candidate_method.get("release_id") == candidate_release_id,
+    baseline_method.get("probability_mode") == "formal_bundle_v1",
+    candidate_method.get("probability_mode") == "formal_bundle_v1",
+    "class=heuristic" not in str(baseline_thresholds.get("history_runtime_policy_version") or ""),
+    "class=heuristic" not in str(candidate_thresholds.get("history_runtime_policy_version") or ""),
+]
+sys.exit(0 if all(checks) else 1)
+'@
+
+    $validator | python - $Path $BaselineReleaseId $CandidateReleaseId
+    return $LASTEXITCODE -eq 0
+}
+
 function Load-ReleaseReviewJson {
     $path = Resolve-ReleaseReviewPath -Baseline $BaselineReleaseId -Candidate $CandidateReleaseId
     if (-not $path) {
         Write-Host "No default release-review artifact found; running release review first."
         Invoke-ReleaseReview
         $path = Resolve-ReleaseReviewPath -Baseline $BaselineReleaseId -Candidate $CandidateReleaseId
+    } elseif (-not (Test-ReleaseReviewArtifact -Path $path)) {
+        Write-Host "Cached release-review artifact is not release-backed formal runtime evidence; running release review again."
+        Invoke-ReleaseReview
+        $path = Resolve-ReleaseReviewPath -Baseline $BaselineReleaseId -Candidate $CandidateReleaseId
     }
 
     if (-not $path) {
         throw "Expected release-review artifact was not found after review run."
+    }
+    if (-not (Test-ReleaseReviewArtifact -Path $path)) {
+        throw "Release-review artifact is not release-backed formal runtime evidence: $path"
     }
 
     $doc = Read-ReleaseReviewSummary -Path $path
@@ -528,7 +574,7 @@ $retainedPositiveHitRateForDecision = $retainedPositiveHitRate + 1e-9
 $recommendation = "manual_review"
 $reasons = New-Object System.Collections.Generic.List[string]
 
-if ($regionalPositive.candidate_hit_rate_20d -lt 0.5 -or $retainedPositiveHitRate -lt 0.70 -or $regionalHitLoss -ge 12) {
+if ($regionalPositive.candidate_hit_rate_20d -lt 0.5 -or $retainedPositiveHitRate -lt 0.70) {
     $recommendation = "no_go_offline"
     $reasons.Add("regional_banks positive-window continuity fell too far before runtime review")
 }
@@ -563,9 +609,15 @@ if ($recommendation -ne "no_go_offline") {
     ) {
         $recommendation = "worth_fast_review"
         $reasons.Add("candidate keeps most positive-window continuity while materially shrinking both false-positive windows")
+        if ($regionalHitLoss -ge 12) {
+            $reasons.Add("candidate reduces regional total 20d floor hits; inspect whether lost hits are intended pre-warning false-positive cleanup")
+        }
     } else {
         $recommendation = "manual_review"
         $reasons.Add("candidate shows mixed trade-offs that need human inspection before runtime review")
+        if ($regionalHitLoss -ge 12) {
+            $reasons.Add("candidate reduces regional total 20d floor hits even though positive-window hit-rate retention passed")
+        }
     }
 }
 

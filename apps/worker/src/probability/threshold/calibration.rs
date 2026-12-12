@@ -139,10 +139,34 @@ pub(crate) fn select_probability_calibration_strategy(
         horizon_days,
         label_mode,
     );
+    let cold_but_ranked_forward_crisis = label_mode
+        == crate::ProbabilityTargetLabelMode::ForwardCrisis
+        && matches!(horizon_days, 20 | 60)
+        && calibration_candidate.alpha > 0.0
+        && evaluation_safety_ok
+        && raw_regime_separation.as_ref().is_some_and(|summary| {
+            summary.positive_window_avg_probability < 0.03
+                && summary.positive_window_lift_vs_normal.unwrap_or_default() >= 1.5
+                && summary
+                    .positive_window_gap_vs_normal
+                    .unwrap_or_default()
+                    .is_sign_positive()
+        })
+        && calibrated_regime_separation
+            .as_ref()
+            .is_some_and(|summary| {
+                summary.positive_window_avg_probability > summary.normal_avg_probability
+                    && summary
+                        .positive_window_gap_vs_normal
+                        .unwrap_or_default()
+                        .is_sign_positive()
+                    && summary.diagnosis != "cold_across_all_regimes"
+            });
     let keep_calibration = calibrated_score > raw_score
         && (calibration_candidate.alpha > 0.0
             || (calibration_candidate.alpha < 0.0 && raw_ranking_reversed))
-        && evaluation_safety_ok;
+        && evaluation_safety_ok
+        || cold_but_ranked_forward_crisis;
     if keep_calibration {
         (Some(calibration_candidate), evaluation_probabilities)
     } else {

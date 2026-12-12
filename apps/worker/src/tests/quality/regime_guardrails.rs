@@ -301,6 +301,7 @@ fn probability_guardrails_reject_zero_usable_early_warning_horizons() {
                 regime_tail_diagnostics: BTreeMap::new(),
                 diagnosis: "cold_across_all_regimes".to_string(),
             }],
+            role_regime_separation_summaries: Vec::new(),
             usable_early_warning_horizon_count: 0,
             insufficient_early_warning_horizon_count: 1,
             note: "test".to_string(),
@@ -370,6 +371,7 @@ fn probability_guardrails_reject_cooldown_bleed_on_medium_horizons() {
                 regime_tail_diagnostics: BTreeMap::new(),
                 diagnosis: "cooldown_bleed".to_string(),
             }],
+            role_regime_separation_summaries: Vec::new(),
             usable_early_warning_horizon_count: 1,
             insufficient_early_warning_horizon_count: 1,
             note: "test".to_string(),
@@ -500,6 +502,7 @@ fn probability_guardrails_reject_medium_horizon_threshold_above_positive_window_
             precision_at_30pct: None,
             recall_at_30pct: None,
             regime_separation: Some(regime_summary.clone()),
+            role_regime_separation_summaries: Vec::new(),
             actionability: None,
         },
         family_overlays: Vec::new(),
@@ -523,6 +526,7 @@ fn probability_guardrails_reject_medium_horizon_threshold_above_positive_window_
             log_loss: 0.2,
             ece: 0.1,
             regime_separation_summaries: vec![regime_summary],
+            role_regime_separation_summaries: Vec::new(),
             usable_early_warning_horizon_count: 1,
             insufficient_early_warning_horizon_count: 0,
             note: "test".to_string(),
@@ -538,6 +542,117 @@ fn probability_guardrails_reject_medium_horizon_threshold_above_positive_window_
     assert!(regressions.iter().any(|item| {
         item.contains("20d decision threshold") && item.contains("positive_window avg")
     }));
+}
+
+#[test]
+fn probability_guardrails_allow_threshold_above_aggregate_when_mandatory_window_supports_it() {
+    let regime_summary = RegimeSeparationEvaluationSummary {
+        horizon_days: 20,
+        early_warning_regime: "pre_warning_buffer".to_string(),
+        normal_sample_count: 50,
+        pre_warning_buffer_sample_count: 10,
+        positive_window_sample_count: 20,
+        early_warning_sample_count: 10,
+        in_crisis_sample_count: 10,
+        post_crisis_cooldown_sample_count: 10,
+        normal_avg_probability: 0.12,
+        pre_warning_buffer_avg_probability: 0.60,
+        positive_window_avg_probability: 0.64,
+        early_warning_avg_probability: 0.60,
+        in_crisis_avg_probability: 0.88,
+        post_crisis_cooldown_avg_probability: 0.30,
+        max_non_normal_avg_probability: 0.88,
+        pre_warning_buffer_lift_vs_normal: Some(5.0),
+        positive_window_lift_vs_normal: Some(5.333),
+        early_warning_lift_vs_normal: Some(5.0),
+        in_crisis_lift_vs_normal: Some(7.333),
+        post_crisis_cooldown_lift_vs_normal: Some(2.5),
+        positive_window_gap_vs_normal: Some(0.52),
+        post_crisis_cooldown_gap_vs_normal: Some(0.18),
+        max_non_normal_lift_vs_normal: Some(7.333),
+        regime_tail_diagnostics: BTreeMap::new(),
+        diagnosis: "usable_early_warning_separation".to_string(),
+    };
+    let mandatory_summary = RegimeSeparationRoleEvaluationSummary {
+        horizon_days: 20,
+        scenario_training_role: "mandatory".to_string(),
+        early_warning_regime: "pre_warning_buffer".to_string(),
+        normal_sample_count: 0,
+        pre_warning_buffer_sample_count: 4,
+        positive_window_sample_count: 6,
+        early_warning_sample_count: 4,
+        in_crisis_sample_count: 4,
+        post_crisis_cooldown_sample_count: 0,
+        normal_avg_probability: 0.0,
+        pre_warning_buffer_avg_probability: 0.72,
+        positive_window_avg_probability: 0.705,
+        early_warning_avg_probability: 0.72,
+        in_crisis_avg_probability: 0.89,
+        post_crisis_cooldown_avg_probability: 0.0,
+    };
+    let horizon_bundle = ProbabilityHorizonBundle {
+        horizon_days: 20,
+        decision_threshold: Some(0.70),
+        threshold_diagnostics: None,
+        raw_model: LogisticProbabilityModel {
+            intercept: 0.0,
+            feature_transform: PROBABILITY_FEATURE_TRANSFORM_IDENTITY_V1.to_string(),
+            feature_stats: Vec::new(),
+            coefficients: Vec::new(),
+        },
+        calibration: None,
+        evaluation: HorizonEvaluationSummary {
+            sample_count: 100,
+            positive_rate: 0.2,
+            brier_score: 0.1,
+            log_loss: 0.2,
+            ece: 0.1,
+            precision_at_30pct: None,
+            recall_at_30pct: None,
+            regime_separation: Some(regime_summary.clone()),
+            role_regime_separation_summaries: vec![mandatory_summary.clone()],
+            actionability: None,
+        },
+        family_overlays: Vec::new(),
+        family_overlay_audits: Vec::new(),
+    };
+    let bundle = ProbabilityBundle {
+        bundle_id: "candidate_guard_threshold_role_aware".to_string(),
+        market_scope: "financial_system".to_string(),
+        probability_mode: "formal_bundle_v1".to_string(),
+        model_family: PROBABILITY_MODEL_FAMILY_LINEAR_V1.to_string(),
+        feature_transform: PROBABILITY_FEATURE_TRANSFORM_IDENTITY_V1.to_string(),
+        created_at: Utc::now(),
+        feature_names: Vec::new(),
+        monotonic_min_gap_5d_to_20d: 0.0,
+        monotonic_min_gap_20d_to_60d: 0.0,
+        note: "test".to_string(),
+        horizons: vec![horizon_bundle],
+        evaluation: Some(ProbabilityBundleEvaluation {
+            sample_count: 100,
+            brier_score: 0.1,
+            log_loss: 0.2,
+            ece: 0.1,
+            regime_separation_summaries: vec![regime_summary],
+            role_regime_separation_summaries: vec![mandatory_summary],
+            usable_early_warning_horizon_count: 1,
+            insufficient_early_warning_horizon_count: 0,
+            note: "test".to_string(),
+        }),
+        actionability: None,
+    };
+    let release = test_release_with_bundle(&bundle);
+    let bundle_path = release.manifest.bundle_uri.clone();
+
+    let regressions = compare_probability_guardrails(&release).unwrap();
+
+    let _ = std::fs::remove_file(bundle_path);
+    assert!(
+        regressions.iter().all(|item| {
+            !(item.contains("20d decision threshold") && item.contains("positive_window avg"))
+        }),
+        "{regressions:?}"
+    );
 }
 
 #[test]
@@ -654,6 +769,7 @@ fn probability_guardrails_reject_medium_horizon_threshold_when_cooldown_hits_mat
             precision_at_30pct: None,
             recall_at_30pct: None,
             regime_separation: Some(regime_summary.clone()),
+            role_regime_separation_summaries: Vec::new(),
             actionability: None,
         },
         family_overlays: Vec::new(),
@@ -677,6 +793,7 @@ fn probability_guardrails_reject_medium_horizon_threshold_when_cooldown_hits_mat
             log_loss: 0.2,
             ece: 0.1,
             regime_separation_summaries: vec![regime_summary],
+            role_regime_separation_summaries: Vec::new(),
             usable_early_warning_horizon_count: 1,
             insufficient_early_warning_horizon_count: 0,
             note: "test".to_string(),
@@ -807,6 +924,7 @@ fn probability_guardrails_allow_zero_positive_and_cooldown_threshold_hits() {
             precision_at_30pct: None,
             recall_at_30pct: None,
             regime_separation: Some(regime_summary.clone()),
+            role_regime_separation_summaries: Vec::new(),
             actionability: None,
         },
         family_overlays: Vec::new(),
@@ -830,6 +948,7 @@ fn probability_guardrails_allow_zero_positive_and_cooldown_threshold_hits() {
             log_loss: 0.2,
             ece: 0.1,
             regime_separation_summaries: vec![regime_summary],
+            role_regime_separation_summaries: Vec::new(),
             usable_early_warning_horizon_count: 1,
             insufficient_early_warning_horizon_count: 0,
             note: "test".to_string(),

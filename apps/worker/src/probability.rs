@@ -9,7 +9,7 @@ use fc_domain::{
     ProbabilityHorizonBundle, ProbabilityRegimeTailDiagnostics,
     ProbabilityRegimeTailSampleDiagnostics,
     ProbabilityThresholdDiagnostics as ProbabilityThresholdDiagnosticsWire,
-    RegimeSeparationEvaluationSummary,
+    RegimeSeparationEvaluationSummary, RegimeSeparationRoleEvaluationSummary,
 };
 
 pub(crate) use threshold::{
@@ -41,6 +41,7 @@ pub(crate) fn train_horizon_bundle(
     overlay_feature_names: &[String],
     horizon_days: u32,
     label_mode: crate::ProbabilityTargetLabelMode,
+    episode_balanced: bool,
 ) -> anyhow::Result<ProbabilityHorizonBundle> {
     let trained_head = train_probability_head(
         train_rows,
@@ -49,6 +50,7 @@ pub(crate) fn train_horizon_bundle(
         base_feature_names,
         horizon_days,
         label_mode,
+        episode_balanced,
     )?;
     let family_overlay_audits = overlay::build_family_overlay_audits(
         train_rows,
@@ -111,12 +113,19 @@ fn train_probability_head(
     feature_names: &[String],
     horizon_days: u32,
     label_mode: crate::ProbabilityTargetLabelMode,
+    episode_balanced: bool,
 ) -> anyhow::Result<TrainedProbabilityHead> {
     crate::ensure_positive_labels(train_rows, horizon_days, "train", label_mode)?;
     crate::ensure_positive_labels(calibration_rows, horizon_days, "calibration", label_mode)?;
     crate::ensure_positive_labels(evaluation_rows, horizon_days, "evaluation", label_mode)?;
 
-    let raw_model = crate::fit_logistic_model(train_rows, feature_names, horizon_days, label_mode);
+    let raw_model = crate::fit_logistic_model(
+        train_rows,
+        feature_names,
+        horizon_days,
+        label_mode,
+        episode_balanced,
+    );
     let calibration_selection =
         probability_calibration_selection_rows(calibration_rows, horizon_days, label_mode);
     let calibration_inputs = calibration_selection
@@ -127,7 +136,7 @@ fn train_probability_head(
     let calibration_labels = calibration_selection
         .rows
         .iter()
-        .map(|row| row.label_for_horizon(label_mode, horizon_days))
+        .map(|row| probability_calibration_label(row, horizon_days, label_mode))
         .collect::<Vec<_>>();
     let calibration_candidate =
         crate::fit_platt_calibration(&calibration_inputs, &calibration_labels);
@@ -205,6 +214,18 @@ fn train_probability_head(
     })
 }
 
+fn probability_calibration_label(
+    row: &crate::ProbabilityTrainingRow,
+    horizon_days: u32,
+    label_mode: crate::ProbabilityTargetLabelMode,
+) -> f64 {
+    if label_mode == crate::ProbabilityTargetLabelMode::ForwardCrisis {
+        crate::model::probability_training_target_label(row, horizon_days, label_mode)
+    } else {
+        row.label_for_horizon(label_mode, horizon_days)
+    }
+}
+
 fn probability_early_warning_regime(horizon_days: u32) -> crate::ProbabilityTrainingRegime {
     match horizon_days {
         5 => crate::ProbabilityTrainingRegime::PositiveWindow,
@@ -232,6 +253,12 @@ pub(crate) fn evaluate_probabilities_for_rows_with_model(
         horizon_days,
         label_mode,
         model,
+    );
+    summary.role_regime_separation_summaries = evaluate_role_regime_separation_summaries_refs(
+        probabilities,
+        &row_refs,
+        horizon_days,
+        label_mode,
     );
     summary
 }
@@ -386,6 +413,113 @@ fn evaluate_regime_separation_summary_refs_with_model(
         max_non_normal_lift_vs_normal,
         regime_tail_diagnostics,
         diagnosis,
+    })
+}
+
+fn evaluate_role_regime_separation_summaries_refs(
+    probabilities: &[f64],
+    rows: &[&crate::ProbabilityTrainingRow],
+    horizon_days: u32,
+    label_mode: crate::ProbabilityTargetLabelMode,
+) -> Vec<RegimeSeparationRoleEvaluationSummary> {
+    if label_mode != crate::ProbabilityTargetLabelMode::ForwardCrisis
+        || probabilities.is_empty()
+        || rows.is_empty()
+        || probabilities.len() != rows.len()
+    {
+        return Vec::new();
+    }
+
+    let mut by_role = BTreeMap::<String, Vec<(f64, &crate::ProbabilityTrainingRow)>>::new();
+    for (probability, row) in probabilities.iter().zip(rows.iter().copied()) {
+        let Some(role) = row.scenario_training_role.as_deref() else {
+            continue;
+        };
+        by_role
+            .entry(role.to_string())
+            .or_default()
+            .push((*probability, row));
+    }
+
+    by_role
+        .into_iter()
+        .filter_map(|(scenario_training_role, role_rows)| {
+            evaluate_role_regime_separation_summary(
+                &scenario_training_role,
+                &role_rows,
+                horizon_days,
+            )
+        })
+        .collect()
+}
+
+fn evaluate_role_regime_separation_summary(
+    scenario_training_role: &str,
+    role_rows: &[(f64, &crate::ProbabilityTrainingRow)],
+    horizon_days: u32,
+) -> Option<RegimeSeparationRoleEvaluationSummary> {
+    if role_rows.is_empty() {
+        return None;
+    }
+
+    #[derive(Default)]
+    struct Bucket {
+        sample_count: u32,
+        probability_sum: f64,
+    }
+
+    let mut buckets = BTreeMap::<crate::ProbabilityTrainingRegime, Bucket>::new();
+    for (probability, row) in role_rows {
+        let regime = row.regime_for_horizon(horizon_days);
+        let bucket = buckets.entry(regime).or_default();
+        bucket.sample_count += 1;
+        bucket.probability_sum += *probability;
+    }
+
+    let average_probability = |regime: crate::ProbabilityTrainingRegime| {
+        buckets
+            .get(&regime)
+            .map(|bucket| crate::safe_divide(bucket.probability_sum, bucket.sample_count as f64))
+            .unwrap_or(0.0)
+    };
+    let sample_count = |regime: crate::ProbabilityTrainingRegime| {
+        buckets.get(&regime).map_or(0, |bucket| bucket.sample_count)
+    };
+    let early_warning_regime = probability_early_warning_regime(horizon_days);
+
+    Some(RegimeSeparationRoleEvaluationSummary {
+        horizon_days,
+        scenario_training_role: scenario_training_role.to_string(),
+        early_warning_regime: crate::probability_training_regime_name(early_warning_regime)
+            .to_string(),
+        normal_sample_count: sample_count(crate::ProbabilityTrainingRegime::Normal),
+        pre_warning_buffer_sample_count: sample_count(
+            crate::ProbabilityTrainingRegime::PreWarningBuffer,
+        ),
+        positive_window_sample_count: sample_count(
+            crate::ProbabilityTrainingRegime::PositiveWindow,
+        ),
+        early_warning_sample_count: sample_count(early_warning_regime),
+        in_crisis_sample_count: sample_count(crate::ProbabilityTrainingRegime::InCrisis),
+        post_crisis_cooldown_sample_count: sample_count(
+            crate::ProbabilityTrainingRegime::PostCrisisCooldown,
+        ),
+        normal_avg_probability: crate::round6(average_probability(
+            crate::ProbabilityTrainingRegime::Normal,
+        )),
+        pre_warning_buffer_avg_probability: crate::round6(average_probability(
+            crate::ProbabilityTrainingRegime::PreWarningBuffer,
+        )),
+        positive_window_avg_probability: crate::round6(average_probability(
+            crate::ProbabilityTrainingRegime::PositiveWindow,
+        )),
+        early_warning_avg_probability: crate::round6(average_probability(early_warning_regime)),
+        in_crisis_avg_probability: crate::round6(average_probability(
+            crate::ProbabilityTrainingRegime::InCrisis,
+        )),
+        post_crisis_cooldown_avg_probability: crate::round6(average_probability(
+            crate::ProbabilityTrainingRegime::PostCrisisCooldown,
+        )),
     })
 }
 
@@ -630,6 +764,10 @@ pub(crate) fn summarize_bundle_evaluation(
         .iter()
         .filter_map(|horizon| horizon.evaluation.regime_separation.clone())
         .collect::<Vec<_>>();
+    let role_regime_separation_summaries = horizons
+        .iter()
+        .flat_map(|horizon| horizon.evaluation.role_regime_separation_summaries.clone())
+        .collect::<Vec<_>>();
     let usable_early_warning_horizon_count = regime_separation_summaries
         .iter()
         .filter(|summary| summary.diagnosis == "usable_early_warning_separation")
@@ -652,6 +790,7 @@ pub(crate) fn summarize_bundle_evaluation(
         log_loss: weighted_log_loss,
         ece: weighted_ece,
         regime_separation_summaries,
+        role_regime_separation_summaries,
         usable_early_warning_horizon_count,
         insufficient_early_warning_horizon_count,
         note: format!(

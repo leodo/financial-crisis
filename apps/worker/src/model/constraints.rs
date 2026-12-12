@@ -17,6 +17,10 @@ fn forward_crisis_expected_coefficient_sign(
     horizon_days: u32,
     label_mode: ProbabilityTargetLabelMode,
 ) -> Option<ExpectedCoefficientSign> {
+    if label_mode == ProbabilityTargetLabelMode::ActionEpisode {
+        return actionability_expected_coefficient_sign(feature_name);
+    }
+
     if label_mode != ProbabilityTargetLabelMode::ForwardCrisis || horizon_days < 20 {
         return None;
     }
@@ -89,6 +93,14 @@ fn forward_crisis_expected_coefficient_sign(
     forward_crisis_expected_base_coefficient_sign(feature_name)
 }
 
+fn actionability_expected_coefficient_sign(feature_name: &str) -> Option<ExpectedCoefficientSign> {
+    if feature_name.starts_with("tail_") || feature_name.starts_with("interaction__") {
+        return None;
+    }
+
+    forward_crisis_expected_base_coefficient_sign(feature_name)
+}
+
 fn forward_crisis_expected_base_coefficient_sign(
     feature_name: &str,
 ) -> Option<ExpectedCoefficientSign> {
@@ -103,10 +115,14 @@ fn forward_crisis_expected_base_coefficient_sign(
         | "us_fed_funds_level"
         | "us_nfci_level"
         | "us_stlfsi_level"
-        | "us_unemployment_level" => Some(ExpectedCoefficientSign::Positive),
-        "us_curve_10y2y_level" | "us_housing_starts_level" => {
-            Some(ExpectedCoefficientSign::Negative)
-        }
+        | "us_unemployment_level"
+        | "us_recession_indicator"
+        | "us_federal_debt_gdp_level"
+        | "us_household_debt_service_level" => Some(ExpectedCoefficientSign::Positive),
+        "us_curve_10y2y_level"
+        | "us_housing_starts_level"
+        | "us_real_gdp_growth_level"
+        | "us_federal_deficit_gdp_level" => Some(ExpectedCoefficientSign::Negative),
         _ => None,
     }
 }
@@ -121,6 +137,15 @@ fn forward_crisis_sign_constraint_strength(
     horizon_days: u32,
     label_mode: ProbabilityTargetLabelMode,
 ) -> f64 {
+    if label_mode == ProbabilityTargetLabelMode::ActionEpisode {
+        return match horizon_days {
+            5 => 0.50,
+            20 => 0.55,
+            60 => 0.60,
+            _ => 0.0,
+        };
+    }
+
     if label_mode != ProbabilityTargetLabelMode::ForwardCrisis {
         return 0.0;
     }
@@ -171,6 +196,29 @@ fn forward_crisis_coefficient_bounds(
             min: Some(0.0),
             max: Some(0.06),
         }),
+        // This proxy is intentionally 60d-only. A direct 20d experiment on
+        // 2026-07-04 coupled February false positives to the regional positive
+        // window; keep short-horizon action timing on stricter family/context
+        // features and reserve this band-limited pre-event signal for runtime
+        // floor continuity.
+        (5, "family_proxy__banking_pre_event") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.0),
+            })
+        }
+        (20, "family_proxy__banking_pre_event") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.0),
+            })
+        }
+        (60, "family_proxy__banking_pre_event") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.45),
+            })
+        }
         // Systemic-credit and mixed-systemic context must take over part of
         // the 20d signal from broad trigger/external scores. Otherwise the same
         // raw pressure score lifts true positive windows and February/July
@@ -180,6 +228,20 @@ fn forward_crisis_coefficient_bounds(
             Some(CoefficientBounds {
                 min: Some(0.04),
                 max: Some(0.18),
+            })
+        }
+        (20, "family_proxy__banking_fragility") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.03),
+                max: Some(0.28),
+            })
+        }
+        (20, "family_context__banking_fragility__trigger_score")
+            if uses_family_context_features =>
+        {
+            Some(CoefficientBounds {
+                min: Some(0.03),
+                max: Some(0.26),
             })
         }
         (20, "family_context__systemic_credit__structural_score")
@@ -208,6 +270,60 @@ fn forward_crisis_coefficient_bounds(
             Some(CoefficientBounds {
                 min: Some(0.04),
                 max: Some(0.18),
+            })
+        }
+        // Macro/fiscal fragility is a slow background condition. It should help
+        // gate 60d structural risk and contextualize 20d warnings, but it must
+        // not directly create short-horizon action without market or event
+        // confirmation.
+        (20, "family_proxy__macro_fiscal_fragility") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.10),
+            })
+        }
+        (20, "family_context__macro_fiscal_fragility__trigger_score")
+            if uses_family_context_features =>
+        {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.16),
+            })
+        }
+        (20, "family_context__macro_fiscal_fragility__structural_score")
+            if uses_family_context_features =>
+        {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.18),
+            })
+        }
+        // The 2026-07-04 macrofragility candidate proved that slow macro/fiscal
+        // variables are useful context but poor standalone 60d triggers: debt,
+        // household debt service, and housing starts dominated the 60d head and
+        // lengthened cooldown false positives. Keep this layer auxiliary until
+        // it is confirmed by market, liquidity, credit, or family-specific
+        // stress features.
+        (60, "family_proxy__macro_fiscal_fragility") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.12),
+            })
+        }
+        (60, "family_context__macro_fiscal_fragility__trigger_score")
+            if uses_family_context_features =>
+        {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.18),
+            })
+        }
+        (60, "family_context__macro_fiscal_fragility__structural_score")
+            if uses_family_context_features =>
+        {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.20),
             })
         }
         (20, "family_context__mixed_systemic__trigger_score") if uses_family_context_features => {
@@ -265,7 +381,7 @@ fn forward_crisis_coefficient_bounds(
         (20, "tail_pos__external_dimension_score__50") if uses_family_context_features => {
             Some(CoefficientBounds {
                 min: Some(0.0),
-                max: Some(0.12),
+                max: Some(0.08),
             })
         }
         // Trend-feature audit on 2026-06-21 showed the 20d family-hybrid head
@@ -273,12 +389,33 @@ fn forward_crisis_coefficient_bounds(
         // because slow housing weakness and raw VIX/NFCI changes dominated true
         // positive-window ranking. Keep these raw macro/trend inputs auxiliary
         // on 20d and leave sharper family/context semantics to carry action.
-        (20, "us_housing_starts_level") if uses_family_context_features => {
-            Some(CoefficientBounds {
-                min: Some(-0.45),
-                max: Some(0.0),
-            })
-        }
+        (20, "us_housing_starts_level") => Some(CoefficientBounds {
+            min: Some(if uses_family_context_features {
+                -0.45
+            } else {
+                -0.28
+            }),
+            max: Some(0.0),
+        }),
+        // 2026-12-12 20d residual audit: slow fiscal/trend macro inputs were the
+        // dominant normal-day probability inflators. us_federal_debt_gdp_change_8y
+        // carries a systematically high z on normal days (p50≈2.9, p90≈6.5) while
+        // contributing LESS on the positive window (p50≈1.7) and in crisis
+        // (p50≈1.1) — a trend artifact, not a forward-crisis signal — so an
+        // uncapped +1.42 weight saturated normal-day probability (1841/1911 normal
+        // rows above the saturation contribution) and pushed normal_hit to 0.359.
+        // us_federal_deficit_gdp_impulse_3y likewise reached |w|≈1.84 with normal
+        // and pre-warning-buffer z≈3.5, over-pushing both tails. Cap both as
+        // auxiliary background so acute 20d timing must come from market/family
+        // confirmation rather than slow fiscal drift.
+        (20, "us_federal_debt_gdp_change_8y") => Some(CoefficientBounds {
+            min: Some(-0.9),
+            max: Some(0.9),
+        }),
+        (20, "us_federal_deficit_gdp_impulse_3y") => Some(CoefficientBounds {
+            min: Some(-1.0),
+            max: Some(1.0),
+        }),
         (20, "us_vix_change_20d") if uses_family_context_features => Some(CoefficientBounds {
             min: Some(0.0),
             max: Some(0.28),
@@ -304,6 +441,92 @@ fn forward_crisis_coefficient_bounds(
                 max: Some(0.0),
             })
         }
+        // A raw high-rate level is too broad for 20d action timing. The
+        // 2026-07-01 161415 candidate restored regional-bank positive-window
+        // probability, but July 2023 false positives worsened because
+        // us_fed_funds_level became the dominant all-regime rate-shock driver.
+        // Keep it available as context, but force acute timing to come from
+        // family/context and market-stress confirmation.
+        (20, "us_fed_funds_level") if uses_family_context_features => Some(CoefficientBounds {
+            min: Some(0.0),
+            max: Some(0.65),
+        }),
+        // Unemployment is a slow, lagging macro stress marker. The 2026-07-04
+        // family-hybrid candidate learned a large 20d positive coefficient from
+        // it, which helped positive windows but also transferred post-crisis
+        // residual stress into runtime cooldown probability. Keep it auxiliary
+        // on 20d family-context heads; sharper timing should come from forward
+        // market stress and family-specific context.
+        (20, "us_unemployment_level") if uses_family_context_features => Some(CoefficientBounds {
+            min: Some(0.0),
+            max: Some(0.28),
+        }),
+        (20, "us_real_gdp_growth_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(-0.18),
+                max: Some(0.0),
+            })
+        }
+        (20, "us_recession_indicator") if uses_family_context_features => Some(CoefficientBounds {
+            min: Some(0.0),
+            max: Some(0.10),
+        }),
+        (20, "us_federal_debt_gdp_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.12),
+            })
+        }
+        (20, "us_federal_deficit_gdp_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(-0.12),
+                max: Some(0.0),
+            })
+        }
+        (20, "us_household_debt_service_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.14),
+            })
+        }
+        (60, "us_unemployment_level") if uses_family_context_features => Some(CoefficientBounds {
+            min: Some(0.0),
+            max: Some(0.30),
+        }),
+        (60, "us_housing_starts_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(-0.40),
+                max: Some(0.0),
+            })
+        }
+        (60, "us_real_gdp_growth_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(-0.14),
+                max: Some(0.0),
+            })
+        }
+        (60, "us_recession_indicator") if uses_family_context_features => Some(CoefficientBounds {
+            min: Some(0.0),
+            max: Some(0.12),
+        }),
+        (60, "us_federal_debt_gdp_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.16),
+            })
+        }
+        (60, "us_federal_deficit_gdp_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(-0.14),
+                max: Some(0.0),
+            })
+        }
+        (60, "us_household_debt_service_level") if uses_family_context_features => {
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.18),
+            })
+        }
         // The best current family-hybrid candidate keeps USDJPY level as a real
         // positive driver. The failed 064930 / 064040 branch only looked cleaner
         // because it pushed the base level down toward 0.22 while simultaneously
@@ -317,14 +540,19 @@ fn forward_crisis_coefficient_bounds(
         }),
         // High USDJPY is allowed to matter as carry-pressure context, but it must
         // not become a large negative suppressor that hides a possible unwind
-        // setup. Keep the high-level tail nonnegative and auxiliary across base
-        // and family-context model shapes.
-        (5 | 20 | 60, "tail_pos__us_usdjpy_level__145") => Some(CoefficientBounds {
+        // setup. Keep short-horizon tails nonnegative; allow a bounded 60d
+        // cooling role so high USDJPY alone does not turn normal carry windows
+        // into banking pre-event probability.
+        (5 | 20, "tail_pos__us_usdjpy_level__145") => Some(CoefficientBounds {
             min: Some(0.0),
             max: Some(match horizon_days {
                 5 => 0.12,
                 _ => 0.18,
             }),
+        }),
+        (60, "tail_pos__us_usdjpy_level__145") => Some(CoefficientBounds {
+            min: Some(-0.45),
+            max: Some(0.12),
         }),
         // USDJPY 20d change is a signed carry-speed feature: a positive move can
         // mean carry build-up, while a negative move can mean unwind. Do not let
@@ -338,9 +566,13 @@ fn forward_crisis_coefficient_bounds(
                 max: Some(0.0),
             })
         }
-        (5 | 20 | 60, "tail_abs_pos__us_usdjpy_change_20d__4") => Some(CoefficientBounds {
+        (5 | 20, "tail_abs_pos__us_usdjpy_change_20d__4") => Some(CoefficientBounds {
             min: Some(0.0),
             max: Some(0.22),
+        }),
+        (60, "tail_abs_pos__us_usdjpy_change_20d__4") => Some(CoefficientBounds {
+            min: Some(-0.35),
+            max: Some(0.12),
         }),
         (20, "interaction__external_dimension_score__us_usdjpy_level")
             if uses_family_context_features =>
@@ -350,8 +582,28 @@ fn forward_crisis_coefficient_bounds(
                 max: Some(0.58),
             })
         }
-        (20, "us_curve_10y2y_level") if uses_family_context_features => Some(CoefficientBounds {
-            min: Some(-0.72),
+        (20, "interaction__trigger_score__us_vix_level") if uses_family_context_features => {
+            // Latest separation audit showed this broad shock interaction lifts
+            // February false-positive rows almost as much as the regional-bank
+            // positive window. Preserve it as a nonlinear confirmation feature,
+            // but keep it below family-specific drivers.
+            Some(CoefficientBounds {
+                min: Some(0.0),
+                max: Some(0.16),
+            })
+        }
+        (20, "us_curve_10y2y_level") => Some(CoefficientBounds {
+            // The 2026-07-01 interaction-tail candidate lifted regional-bank
+            // positive-window rows, but lifted February/July 2023 false-positive
+            // windows just as much through raw curve inversion. Family-context
+            // heads already keep this driver auxiliary; apply a stricter plain
+            // formal cap so interaction-tail cannot turn curve level into an
+            // all-window 20d trigger.
+            min: Some(if uses_family_context_features {
+                -0.72
+            } else {
+                -0.42
+            }),
             max: None,
         }),
         (60, "us_curve_10y2y_level") => Some(CoefficientBounds {
@@ -361,18 +613,25 @@ fn forward_crisis_coefficient_bounds(
             min: Some(-1.80),
             max: None,
         }),
-        (20, "interaction__us_curve_10y2y_level__us_fed_funds_level")
-            if uses_family_context_features =>
-        {
-            // Separation audit 2026-06-10 showed that letting this interaction
-            // collapse to zero removes a stabilizing offset in high-rate curve
-            // inversion windows: false-positive windows were lifted as much as
-            // the 2023 regional-banks positive window. Keep a small positive
-            // floor so the negative normalized interaction can still suppress
-            // generic rate-shock noise, while retaining the existing cap.
+        (20, "interaction__us_curve_10y2y_level__us_fed_funds_level") => {
+            // Separation audits showed that this interaction can be useful as
+            // a stabilizing high-rate inversion offset, but the plain
+            // interaction-tail head can also over-route generic 2023 rate-shock
+            // windows through it. Keep a positive floor only when family context
+            // exists so the negative normalized interaction can still suppress
+            // generic high-rate inversion noise, but retain a cap so it cannot
+            // become the whole 20d timing model.
             Some(CoefficientBounds {
-                min: Some(0.18),
-                max: Some(0.46),
+                min: if uses_family_context_features {
+                    Some(0.18)
+                } else {
+                    Some(0.0)
+                },
+                max: Some(if uses_family_context_features {
+                    0.30
+                } else {
+                    0.24
+                }),
             })
         }
         (60, "interaction__us_curve_10y2y_level__us_fed_funds_level") => {

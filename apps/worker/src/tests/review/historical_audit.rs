@@ -144,7 +144,9 @@ fn release_review_historical_audit_priorities_map_scenarios_to_workstreams() {
         summary[0].primary_workstream,
         "strict_review_vs_runtime_mapping"
     );
-    assert_eq!(summary[0].training_role, "candidate_optional");
+    // 2026-12-11 教材提升：us_dotcom_unwind_2000 在 formal_label_v2_main 中
+    // 提升为主正例，目录角色随之变为 mandatory。
+    assert_eq!(summary[0].training_role, "mandatory");
     assert!(summary[0].protected_window);
     assert_eq!(
         summary[0].baseline_gate_gap_profile.as_deref(),

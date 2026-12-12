@@ -16,8 +16,8 @@ pub(crate) use lifecycle::{
 #[cfg(test)]
 pub(crate) use options::{ReleasePublishOptions, ReleaseSwitchOptions};
 pub(crate) use probability::{
-    research_release_formal_probability_compare, research_release_formal_probability_slice,
-    research_release_probability_slice,
+    research_release_eval_report, research_release_formal_probability_compare,
+    research_release_formal_probability_slice, research_release_probability_slice,
 };
 #[cfg(test)]
 pub(crate) use probability::{
@@ -33,4 +33,5 @@ pub(crate) use review::{
     build_release_review_backtest_scenario_comparisons,
     build_release_review_runtime_separation_comparisons,
     build_release_review_scenario_focus_diagnostics, release_review_structured_signal_counts,
+    validate_release_review_runtime_methods,
 };

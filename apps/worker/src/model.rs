@@ -20,13 +20,11 @@ pub(crate) use regime::{
     apply_regime_pairwise_gradient, forward_crisis_regime_pairwise_targets, RegimePairwiseTarget,
 };
 use weighting::horizon_positive_class_weight;
-#[cfg(not(test))]
-use weighting::logistic_sample_weight;
 pub(crate) use weighting::{
     forward_crisis_has_episode_native_objective,
     forward_crisis_is_protected_no_positive_main_episode_row,
-    forward_crisis_positive_sample_weight, negative_sample_weight, positive_sample_action_weight,
-    probability_training_target_label,
+    forward_crisis_positive_sample_weight, logistic_sample_weights, negative_sample_weight,
+    positive_sample_action_weight, probability_training_target_label,
 };
 #[cfg(test)]
 pub(crate) use weighting::{forward_crisis_regime_sample_weight, logistic_sample_weight};
@@ -36,6 +34,7 @@ pub(crate) fn fit_logistic_model(
     feature_names: &[String],
     horizon_days: u32,
     label_mode: ProbabilityTargetLabelMode,
+    episode_balanced: bool,
 ) -> LogisticProbabilityModel {
     let uses_interaction_tail = feature_names.iter().any(|feature_name| {
         feature_name.contains("interaction__") || feature_name.contains("tail_")
@@ -52,26 +51,37 @@ pub(crate) fn fit_logistic_model(
         uses_interaction_tail,
     );
     let positive_class_weight = horizon_positive_class_weight(rows, horizon_days, label_mode);
-    let mut intercept = initial_intercept(rows, horizon_days, positive_class_weight, label_mode);
     let mut weights = vec![0.0; feature_names.len()];
     let learning_rate = 0.25;
     let l2 = 0.01;
-    let sample_weight_sum = rows
+    let normalized_rows = rows
         .iter()
-        .map(|row| logistic_sample_weight(row, horizon_days, positive_class_weight, label_mode))
-        .sum::<f64>()
-        .max(1.0);
+        .map(|row| normalized_features(row, &feature_stats))
+        .collect::<Vec<_>>();
+    let labels = rows
+        .iter()
+        .map(|row| probability_training_target_label(row, horizon_days, label_mode))
+        .collect::<Vec<_>>();
+    let sample_weights = logistic_sample_weights(
+        rows,
+        horizon_days,
+        positive_class_weight,
+        label_mode,
+        episode_balanced,
+    );
+    let mut intercept = initial_intercept(&labels, &sample_weights);
+    let sample_weight_sum = sample_weights.iter().copied().sum::<f64>().max(1.0);
 
     for _ in 0..600 {
         let mut intercept_gradient = 0.0;
         let mut weight_gradients = vec![0.0; weights.len()];
-        for row in rows {
-            let normalized = normalized_features(row, &feature_stats);
-            let prediction = sigmoid(intercept + dot(&weights, &normalized));
-            let label = probability_training_target_label(row, horizon_days, label_mode);
-            let sample_weight =
-                logistic_sample_weight(row, horizon_days, positive_class_weight, label_mode);
-            let error = (prediction - label) * sample_weight;
+        for ((normalized, label), sample_weight) in normalized_rows
+            .iter()
+            .zip(labels.iter())
+            .zip(sample_weights.iter())
+        {
+            let prediction = sigmoid(intercept + dot(&weights, normalized.as_slice()));
+            let error = (prediction - *label) * *sample_weight;
             intercept_gradient += error;
             for (index, value) in normalized.iter().enumerate() {
                 weight_gradients[index] += error * value;
@@ -160,24 +170,13 @@ pub(crate) fn build_feature_stat(
     }
 }
 
-fn initial_intercept(
-    rows: &[ProbabilityTrainingRow],
-    horizon_days: u32,
-    positive_class_weight: f64,
-    label_mode: ProbabilityTargetLabelMode,
-) -> f64 {
-    let weighted_positive = rows
+fn initial_intercept(labels: &[f64], sample_weights: &[f64]) -> f64 {
+    let weighted_positive = labels
         .iter()
-        .map(|row| {
-            let label = probability_training_target_label(row, horizon_days, label_mode);
-            logistic_sample_weight(row, horizon_days, positive_class_weight, label_mode) * label
-        })
+        .zip(sample_weights)
+        .map(|(label, weight)| label * weight)
         .sum::<f64>();
-    let weighted_total = rows
-        .iter()
-        .map(|row| logistic_sample_weight(row, horizon_days, positive_class_weight, label_mode))
-        .sum::<f64>()
-        .max(1.0);
+    let weighted_total = sample_weights.iter().sum::<f64>().max(1.0);
     let positive_rate = weighted_positive / weighted_total;
     let clipped = positive_rate.clamp(0.01, 0.99);
     (clipped / (1.0 - clipped)).ln()
@@ -187,12 +186,14 @@ fn normalized_features(
     row: &ProbabilityTrainingRow,
     feature_stats: &[ProbabilityFeatureStat],
 ) -> Vec<f64> {
+    const Z_SCORE_CLIP: f64 = 5.0;
     feature_stats
         .iter()
         .map(|stat| {
             let value = resolve_probability_feature_value(&stat.name, &row.features)
                 .unwrap_or(stat.fill_value);
-            (value - stat.mean) / stat.std_dev.max(1e-6)
+            let z = (value - stat.mean) / stat.std_dev.max(1e-6);
+            z.clamp(-Z_SCORE_CLIP, Z_SCORE_CLIP)
         })
         .collect()
 }

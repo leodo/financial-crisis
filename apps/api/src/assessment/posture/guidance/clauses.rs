@@ -17,6 +17,11 @@ const PREPARE_CONTINUITY_P60D_FLOOR_MIN: f64 = 0.22;
 const PREPARE_CONTINUITY_P60D_FLOOR_MAX: f64 = 0.45;
 const PREPARE_CONTINUITY_STRUCTURAL_FLOOR: f64 = 60.0;
 const PREPARE_CONTINUITY_ACTIONABILITY_FLOOR: f64 = 0.18;
+const PREPARE_LONG_WINDOW_RECONFIRMATION_STRUCTURAL_FLOOR: f64 = 60.0;
+const PREPARE_LONG_WINDOW_RECONFIRMATION_P60D_FLOOR: f64 = 0.90;
+const PREPARE_LONG_WINDOW_RECONFIRMATION_TRIGGER_FLOOR: f64 = 48.0;
+const PREPARE_LONG_WINDOW_RECONFIRMATION_EXTERNAL_FLOOR: f64 = 48.0;
+const PREPARE_LONG_WINDOW_RECONFIRMATION_EVENT_FLOOR: f64 = 38.0;
 const PREPARE_PROBABILITY_PLATEAU_P60D_FLOOR: f64 = 0.70;
 const PREPARE_PROBABILITY_PLATEAU_RELAXED_P20D_BUFFER: f64 = 0.10;
 const PREPARE_PROBABILITY_PLATEAU_RELAXED_P20D_FLOOR_MIN: f64 = 0.45;
@@ -30,6 +35,15 @@ const PREPARE_PROBABILITY_PLATEAU_RELAXED_STRUCTURAL_FLOOR: f64 = 44.0;
 const PREPARE_PROBABILITY_PLATEAU_RELAXED_TRIGGER_FLOOR: f64 = 36.0;
 const PREPARE_PROBABILITY_PLATEAU_RELAXED_EXTERNAL_FLOOR: f64 = 40.0;
 const PREPARE_PROBABILITY_PLATEAU_RELAXED_BREADTH_FLOOR: f64 = 34.0;
+const PREPARE_PROBABILITY_PLATEAU_ACTIONABILITY_FLOOR: f64 = 0.22;
+const PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_TRIGGER_FLOOR: f64 = 55.0;
+const PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_EVENT_FLOOR: f64 = 55.0;
+const PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_OVERALL_FLOOR: f64 = 55.0;
+const PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_STRUCTURAL_FLOOR: f64 = 57.0;
+const PREPARE_PROBABILITY_PLATEAU_EVENT_FLOOR: f64 = 45.0;
+const PREPARE_PROBABILITY_PLATEAU_STRONG_OVERALL_FLOOR: f64 = 58.0;
+const PREPARE_PROBABILITY_PLATEAU_STRONG_EXTERNAL_FLOOR: f64 = 55.0;
+const PREPARE_PROBABILITY_PLATEAU_STRONG_BREADTH_FLOOR: f64 = 48.0;
 const PREPARE_TRIGGER_DOMINANT_PLATEAU_P20D_FLOOR: f64 = 0.22;
 const PREPARE_TRIGGER_DOMINANT_PLATEAU_P60D_FLOOR: f64 = 0.80;
 const PREPARE_TRIGGER_DOMINANT_PLATEAU_OVERALL_FLOOR: f64 = 47.0;
@@ -47,6 +61,15 @@ const SATURATED_HEDGE_LONG_WINDOW_P60D_FLOOR: f64 = 0.80;
 const SATURATED_HEDGE_P20D_CONFIRMATION_FLOOR: f64 = 0.45;
 const SATURATED_HEDGE_TRIGGER_CONFIRMATION_FLOOR: f64 = 55.0;
 const SATURATED_HEDGE_EXTERNAL_CONFIRMATION_FLOOR: f64 = 48.0;
+const HEDGE_CONTEXT_TRIGGER_FLOOR: f64 = 45.0;
+const HEDGE_CONTEXT_EVENT_FLOOR: f64 = 45.0;
+const HEDGE_CONTEXT_STRONG_OVERALL_FLOOR: f64 = 58.0;
+const HEDGE_CONTEXT_STRONG_EXTERNAL_FLOOR: f64 = 55.0;
+const HEDGE_CONTEXT_STRONG_BREADTH_FLOOR: f64 = 48.0;
+const PREPARE_FORMAL_PROBABILITY_P20D_FLOOR: f64 = 0.45;
+const PREPARE_FORMAL_PROBABILITY_P60D_FLOOR: f64 = 0.65;
+const PREPARE_FORMAL_PROBABILITY_CONTEXT_MIN: usize = 2;
+const PREPARE_FORMAL_PROBABILITY_ACTIONABILITY_FLOOR: f64 = 0.18;
 
 #[derive(Debug, Clone, Default)]
 pub(super) struct PostureClauseDiagnostics {
@@ -126,6 +149,13 @@ pub(super) fn prepare_continuity_bridge_signal(
             && probabilities.p_20d >= prepare_continuity_p20d_floor
             && prepare_p60d >= prepare_continuity_p60d_floor
             && structural_score >= PREPARE_CONTINUITY_STRUCTURAL_FLOOR
+            && prepare_long_window_reconfirmation_admitted(
+                prepare_p60d,
+                structural_score,
+                trigger_score,
+                external_shock_score,
+                0.0,
+            )
             && (trigger_score >= 40.0 || external_shock_score >= 42.0 || breadth_score >= 36.0)
             && saturated_prepare_context_confirmed
     })
@@ -154,15 +184,24 @@ fn prepare_continuity_p60d_floor(thresholds: ProbabilityActionThresholds) -> f64
 pub(super) fn prepare_probability_plateau_signal(
     probabilities: &ProbabilityBlock,
     prepare_reference_p60d: Option<f64>,
+    actionability_support: Option<&ActionabilityBlock>,
     overall_score: f64,
     structural_score: f64,
     trigger_score: f64,
     external_shock_score: f64,
     breadth_score: f64,
+    event_confirmation_score: f64,
     thresholds: ProbabilityActionThresholds,
 ) -> bool {
     let prepare_p60d = prepare_reference_p60d.unwrap_or(probabilities.p_60d);
     let plateau_p20d_floor = thresholds.prepare_plateau_p20d();
+    let actionability_admitted = prepare_probability_plateau_actionability_admitted(
+        actionability_support,
+        overall_score,
+        structural_score,
+        trigger_score,
+        event_confirmation_score,
+    );
     let plateau_context_ready = structural_score >= PREPARE_PROBABILITY_PLATEAU_STRUCTURAL_FLOOR
         && (trigger_score >= PREPARE_PROBABILITY_PLATEAU_TRIGGER_FLOOR
             || external_shock_score >= PREPARE_PROBABILITY_PLATEAU_EXTERNAL_FLOOR
@@ -175,25 +214,72 @@ pub(super) fn prepare_probability_plateau_signal(
         && (trigger_score >= PREPARE_PROBABILITY_PLATEAU_RELAXED_TRIGGER_FLOOR
             || external_shock_score >= PREPARE_PROBABILITY_PLATEAU_RELAXED_EXTERNAL_FLOOR
             || breadth_score >= PREPARE_PROBABILITY_PLATEAU_RELAXED_BREADTH_FLOOR);
+    let plateau_primary_confirmation = low_runtime_thresholds(thresholds)
+        || trigger_score >= PREPARE_PROBABILITY_PLATEAU_TRIGGER_FLOOR
+        || event_confirmation_score >= PREPARE_PROBABILITY_PLATEAU_EVENT_FLOOR
+        || (overall_score >= PREPARE_PROBABILITY_PLATEAU_STRONG_OVERALL_FLOOR
+            && external_shock_score >= PREPARE_PROBABILITY_PLATEAU_STRONG_EXTERNAL_FLOOR
+            && breadth_score >= PREPARE_PROBABILITY_PLATEAU_STRONG_BREADTH_FLOOR);
     let saturated_prepare_context_confirmed = saturated_prepare_context_confirmed(
         probabilities,
         prepare_p60d,
         trigger_score,
         external_shock_score,
-        0.0,
+        event_confirmation_score,
         thresholds,
     );
 
-    (overall_score >= PREPARE_PROBABILITY_PLATEAU_OVERALL_FLOOR
-        && probabilities.p_20d >= plateau_p20d_floor
-        && prepare_p60d >= PREPARE_PROBABILITY_PLATEAU_P60D_FLOOR
-        && plateau_context_ready
-        && saturated_prepare_context_confirmed)
-        || (overall_score >= PREPARE_PROBABILITY_PLATEAU_OVERALL_FLOOR
-            && probabilities.p_20d >= relaxed_plateau_p20d_floor
-            && prepare_p60d >= PREPARE_PROBABILITY_PLATEAU_RELAXED_P60D_FLOOR
-            && relaxed_plateau_context_ready
+    actionability_admitted
+        && prepare_long_window_reconfirmation_admitted(
+            prepare_p60d,
+            structural_score,
+            trigger_score,
+            external_shock_score,
+            event_confirmation_score,
+        )
+        && ((overall_score >= PREPARE_PROBABILITY_PLATEAU_OVERALL_FLOOR
+            && probabilities.p_20d >= plateau_p20d_floor
+            && prepare_p60d >= PREPARE_PROBABILITY_PLATEAU_P60D_FLOOR
+            && plateau_context_ready
+            && plateau_primary_confirmation
             && saturated_prepare_context_confirmed)
+            || (overall_score >= PREPARE_PROBABILITY_PLATEAU_OVERALL_FLOOR
+                && probabilities.p_20d >= relaxed_plateau_p20d_floor
+                && prepare_p60d >= PREPARE_PROBABILITY_PLATEAU_RELAXED_P60D_FLOOR
+                && relaxed_plateau_context_ready
+                && plateau_primary_confirmation
+                && saturated_prepare_context_confirmed))
+}
+
+fn prepare_probability_plateau_actionability_admitted(
+    actionability_support: Option<&ActionabilityBlock>,
+    overall_score: f64,
+    structural_score: f64,
+    trigger_score: f64,
+    event_confirmation_score: f64,
+) -> bool {
+    actionability_support.is_none_or(|scores| {
+        scores.prepare >= PREPARE_PROBABILITY_PLATEAU_ACTIONABILITY_FLOOR
+            || trigger_score >= PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_TRIGGER_FLOOR
+            || event_confirmation_score >= PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_EVENT_FLOOR
+            || (overall_score >= PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_OVERALL_FLOOR
+                && structural_score
+                    >= PREPARE_PROBABILITY_PLATEAU_LOW_ACTIONABILITY_STRUCTURAL_FLOOR)
+    })
+}
+
+pub(super) fn prepare_long_window_reconfirmation_admitted(
+    prepare_p60d: f64,
+    structural_score: f64,
+    trigger_score: f64,
+    external_shock_score: f64,
+    event_confirmation_score: f64,
+) -> bool {
+    structural_score < PREPARE_LONG_WINDOW_RECONFIRMATION_STRUCTURAL_FLOOR
+        || prepare_p60d < PREPARE_LONG_WINDOW_RECONFIRMATION_P60D_FLOOR
+        || trigger_score >= PREPARE_LONG_WINDOW_RECONFIRMATION_TRIGGER_FLOOR
+        || external_shock_score >= PREPARE_LONG_WINDOW_RECONFIRMATION_EXTERNAL_FLOOR
+        || event_confirmation_score >= PREPARE_LONG_WINDOW_RECONFIRMATION_EVENT_FLOOR
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -213,7 +299,9 @@ pub(super) fn prepare_trigger_dominant_plateau_signal(
         && overall_score >= PREPARE_TRIGGER_DOMINANT_PLATEAU_OVERALL_FLOOR
         && structural_score <= PREPARE_TRIGGER_DOMINANT_PLATEAU_STRUCTURAL_CEILING
         && trigger_score >= PREPARE_TRIGGER_DOMINANT_PLATEAU_TRIGGER_FLOOR
-        && (PREPARE_TRIGGER_DOMINANT_PLATEAU_EXTERNAL_FLOOR..=PREPARE_TRIGGER_DOMINANT_PLATEAU_EXTERNAL_CEILING).contains(&external_shock_score)
+        && (PREPARE_TRIGGER_DOMINANT_PLATEAU_EXTERNAL_FLOOR
+            ..=PREPARE_TRIGGER_DOMINANT_PLATEAU_EXTERNAL_CEILING)
+            .contains(&external_shock_score)
 }
 
 fn low_runtime_thresholds(thresholds: ProbabilityActionThresholds) -> bool {
@@ -284,6 +372,72 @@ pub(super) fn saturated_hedge_context_confirmed(
             && (trigger_score >= SATURATED_HEDGE_TRIGGER_CONFIRMATION_FLOOR
                 || external_shock_score >= SATURATED_HEDGE_EXTERNAL_CONFIRMATION_FLOOR
                 || event_confirmation_score >= SATURATED_HEDGE_TRIGGER_CONFIRMATION_FLOOR))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn prepare_formal_probability_signal(
+    probabilities: &ProbabilityBlock,
+    prepare_p60d: f64,
+    actionability_support: Option<&ActionabilityBlock>,
+    conviction_score: f64,
+    severe_quality_block: bool,
+    structural_score: f64,
+    trigger_score: f64,
+    external_shock_score: f64,
+    breadth_score: f64,
+    event_confirmation_score: f64,
+    thresholds: ProbabilityActionThresholds,
+) -> bool {
+    if severe_quality_block
+        || conviction_score < 0.50
+        || !prepare_probability_plateau_actionability_admitted(
+            actionability_support,
+            structural_score,
+            structural_score,
+            trigger_score,
+            event_confirmation_score,
+        )
+        || !prepare_long_window_reconfirmation_admitted(
+            prepare_p60d,
+            structural_score,
+            trigger_score,
+            external_shock_score,
+            event_confirmation_score,
+        )
+        || probabilities.p_20d
+            < thresholds
+                .prepare_plateau_p20d()
+                .max(PREPARE_FORMAL_PROBABILITY_P20D_FLOOR)
+        || prepare_p60d
+            < thresholds
+                .elevated_weeks_p60d()
+                .max(PREPARE_FORMAL_PROBABILITY_P60D_FLOOR)
+    {
+        return false;
+    }
+
+    let context_support_count = [
+        structural_score >= 55.0,
+        trigger_score >= 48.0,
+        external_shock_score >= 42.0,
+        breadth_score >= 36.0,
+        event_confirmation_score >= 35.0,
+        actionability_support
+            .is_some_and(|scores| scores.prepare >= PREPARE_FORMAL_PROBABILITY_ACTIONABILITY_FLOOR),
+    ]
+    .into_iter()
+    .filter(|supported| *supported)
+    .count();
+
+    context_support_count >= PREPARE_FORMAL_PROBABILITY_CONTEXT_MIN
+        && saturated_prepare_context_confirmed(
+            probabilities,
+            prepare_p60d,
+            trigger_score,
+            external_shock_score,
+            event_confirmation_score,
+            thresholds,
+        )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -404,10 +558,17 @@ pub(super) fn build_posture_clause_diagnostics(
         || external_shock_score >= 50.0
         || event_assessment.confirmation_score >= 45.0
         || stressed_carry;
+    let hedge_primary_confirmation = snapshot.trigger_score >= HEDGE_CONTEXT_TRIGGER_FLOOR
+        || event_assessment.confirmation_score >= HEDGE_CONTEXT_EVENT_FLOOR
+        || stressed_carry
+        || (snapshot.overall_score >= HEDGE_CONTEXT_STRONG_OVERALL_FLOOR
+            && external_shock_score >= HEDGE_CONTEXT_STRONG_EXTERNAL_FLOOR
+            && breadth_score >= HEDGE_CONTEXT_STRONG_BREADTH_FLOOR);
     if probabilities.p_20d >= thresholds.hedge_p20d
         && hedge_context_support_count >= 2
         && hedge_medium_horizon_support
         && hedge_context_ready
+        && hedge_primary_confirmation
         && saturated_hedge_context_confirmed
     {
         hedge_trigger_codes.push("hedge_p20d_context");
@@ -440,6 +601,13 @@ pub(super) fn build_posture_clause_diagnostics(
         if prepare_p60d >= thresholds.prepare_p60d
             && snapshot.structural_score >= 58.0
             && prepare_confirmation_count >= 2
+            && prepare_long_window_reconfirmation_admitted(
+                prepare_p60d,
+                snapshot.structural_score,
+                snapshot.trigger_score,
+                external_shock_score,
+                event_assessment.confirmation_score,
+            )
             && saturated_prepare_context_confirmed
         {
             prepare_trigger_codes.push("prepare_p60d_structural");
@@ -447,6 +615,13 @@ pub(super) fn build_posture_clause_diagnostics(
         if snapshot.structural_score >= 64.0
             && prepare_p60d >= thresholds.downgrade_prepare_p60d()
             && prepare_confirmation_count >= 2
+            && prepare_long_window_reconfirmation_admitted(
+                prepare_p60d,
+                snapshot.structural_score,
+                snapshot.trigger_score,
+                external_shock_score,
+                event_assessment.confirmation_score,
+            )
             && saturated_prepare_context_confirmed
         {
             prepare_trigger_codes.push("prepare_structural_downgrade");
@@ -471,6 +646,13 @@ pub(super) fn build_posture_clause_diagnostics(
             scores.prepare >= 0.40
                 && prepare_p60d >= thresholds.downgrade_prepare_p60d()
                 && prepare_confirmation_count >= 2
+                && prepare_long_window_reconfirmation_admitted(
+                    prepare_p60d,
+                    snapshot.structural_score,
+                    snapshot.trigger_score,
+                    external_shock_score,
+                    event_assessment.confirmation_score,
+                )
                 && (snapshot.structural_score >= 56.0 || external_shock_score >= 55.0)
                 && saturated_prepare_context_confirmed
         }) {
@@ -478,21 +660,19 @@ pub(super) fn build_posture_clause_diagnostics(
         }
     }
 
-    // Probability-driven prepare signal: when the formal model's output
-    // consistently exceeds its own decision thresholds, treat it as a
-    // prepare-level warning even if structural/trigger context is moderate.
-    // This fixes posture continuity for scenarios where the model detects
-    // elevated near-term risk but traditional score-based context hasn't
-    // fully built up yet (e.g. 2022 rate shock scenario).
-    if !severe_quality_block
-        && conviction_score >= 0.50
-        && probabilities.p_20d >= thresholds.hedge_p20d
-        && prepare_p60d >= thresholds.prepare_p60d
-        && (snapshot.structural_score >= 48.0
-            || snapshot.trigger_score >= 40.0
-            || external_shock_score >= 40.0
-            || breadth_score >= 28.0)
-    {
+    if prepare_formal_probability_signal(
+        probabilities,
+        prepare_p60d,
+        actionability_support,
+        conviction_score,
+        severe_quality_block,
+        snapshot.structural_score,
+        snapshot.trigger_score,
+        external_shock_score,
+        breadth_score,
+        event_assessment.confirmation_score,
+        thresholds,
+    ) {
         prepare_trigger_codes.push("prepare_formal_probability");
     }
     if prepare_continuity_bridge {
@@ -504,11 +684,13 @@ pub(super) fn build_posture_clause_diagnostics(
     if prepare_probability_plateau_signal(
         probabilities,
         prepare_reference_p60d,
+        actionability_support,
         snapshot.overall_score,
         snapshot.structural_score,
         snapshot.trigger_score,
         external_shock_score,
         breadth_score,
+        event_assessment.confirmation_score,
         thresholds,
     ) {
         prepare_trigger_codes.push("prepare_probability_plateau");

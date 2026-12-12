@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     PROBABILITY_FEATURE_TRANSFORM_FAMILY_CONDITIONAL_V1,
-    PROBABILITY_FEATURE_TRANSFORM_INTERACTION_TAIL_V1,
+    PROBABILITY_FEATURE_TRANSFORM_FAMILY_HYBRID_60D_V1,
 };
 
 #[test]
@@ -13,8 +13,9 @@ fn parses_pipeline_train_defaults_to_formal_dataset() {
         PipelineReleaseManifestMode::ReviewCandidate
     );
     assert_eq!(options.model_shape, ProbabilityModelShape::LinearV1);
+    assert!(!options.episode_balanced);
     assert!(!options.dry_run);
-    assert_eq!(options.dataset_id, "formal_v1_main_1990_daily");
+    assert_eq!(options.dataset_id, "formal_v2_main_1990_daily");
     assert_eq!(options.dataset_version, None);
     assert_eq!(options.dataset_key, None);
     assert!(options.aux_dataset_keys.is_empty());
@@ -40,6 +41,13 @@ fn parses_pipeline_train_dry_run_flag() {
 
     assert!(options.dry_run);
     assert_eq!(options.model_shape, ProbabilityModelShape::FamilyHybridV1);
+}
+
+#[test]
+fn parses_pipeline_train_episode_balanced_flag() {
+    let options = PipelineTrainOptions::parse(&["--episode-balanced".to_string()]).unwrap();
+
+    assert!(options.episode_balanced);
 }
 
 #[test]
@@ -106,10 +114,10 @@ fn parses_pipeline_train_family_hybrid_shape() {
 }
 
 #[test]
-fn family_hybrid_keeps_60d_base_plain_but_uses_family_overlay_features() {
+fn family_hybrid_uses_restricted_60d_family_base_and_full_overlay_features() {
     assert_eq!(
         ProbabilityModelShape::FamilyHybridV1.base_feature_transform_for_horizon(60),
-        PROBABILITY_FEATURE_TRANSFORM_INTERACTION_TAIL_V1
+        PROBABILITY_FEATURE_TRANSFORM_FAMILY_HYBRID_60D_V1
     );
     assert_eq!(
         ProbabilityModelShape::FamilyHybridV1.overlay_feature_transform_for_horizon(60),

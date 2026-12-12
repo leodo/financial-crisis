@@ -229,7 +229,7 @@ fn release_formal_probability_slice_defaults_to_formal_dataset_artifact_dir() {
         options.output_dir,
         PathBuf::from("artifacts/research/formal-dataset-slices")
     );
-    assert_eq!(options.dataset_id, "formal_v1_main_1990_daily");
+    assert_eq!(options.dataset_id, "formal_v2_main_1990_daily");
     assert_eq!(options.dataset_version, None);
     assert_eq!(options.dataset_key, None);
     assert_eq!(options.scenario_id, None);
@@ -292,7 +292,7 @@ fn release_formal_probability_compare_defaults_to_compare_artifact_dir() {
         options.output_dir,
         PathBuf::from("artifacts/research/formal-probability-compares")
     );
-    assert_eq!(options.dataset_id, "formal_v1_main_1990_daily");
+    assert_eq!(options.dataset_id, "formal_v2_main_1990_daily");
     assert_eq!(options.dataset_version, None);
     assert_eq!(options.dataset_key, None);
     assert_eq!(options.scenario_id, None);

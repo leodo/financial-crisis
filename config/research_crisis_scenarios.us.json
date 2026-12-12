@@ -13,12 +13,41 @@
       "note": "1990+ 正式主训练集使用的第一版主标签集。"
     },
     {
+      "label_set_id": "formal_label_v2_main",
+      "scenario_ids": [
+        "us_gfc_2008",
+        "us_covid_liquidity_2020",
+        "us_regional_banks_2023",
+        "us_dotcom_unwind_2000",
+        "us_funding_stress_2011",
+        "us_repo_crisis_2019"
+      ],
+      "note": "第二版主标签集（2026-12-11 教材提升）：在 v1 三个正例基础上加入 2000 科网出清、2011 美欧融资压力与 2019 回购危机，用于 formal_v2_main_1990_daily 数据集与 LOEO 复考。"
+    },
+    {
+      "label_set_id": "formal_label_v3_main",
+      "scenario_ids": [
+        "us_gfc_2008",
+        "us_covid_liquidity_2020",
+        "us_regional_banks_2023",
+        "us_dotcom_unwind_2000",
+        "us_funding_stress_2011",
+        "us_repo_crisis_2019",
+        "us_ltcm_1998",
+        "us_early_90s_banking_stress",
+        "us_bond_massacre_1994",
+        "us_nov_2026_risk_off"
+      ],
+      "note": "第三版主标签集（2026-12-11 乙方案扩数据）：在 v2 六个正例基础上提升 1990+ 覆盖的扩展场景——1998 LTCM、1990-93 储贷/银行压力、1994 联储加息债灾、2026-11 risk-off——以扩大 20d 正例窗训练行数。black_monday_1987 因主数据集 1990+ 无覆盖仍留在 ext_acute。"
+    },
+    {
       "label_set_id": "formal_label_v1_ext_acute",
       "scenario_ids": [
         "us_black_monday_1987",
-        "us_ltcm_1998"
+        "us_ltcm_1998",
+        "us_nov_2026_risk_off"
       ],
-      "note": "急性冲击扩展标签集，用于 5d/20d 研究和历史类比校验。"
+      "note": "急性冲击扩展标签集，用于 5d/20d 研究和历史类比校验；2026-12-11 加入 2026-11 risk-off 候选场景。"
     },
     {
       "label_set_id": "formal_label_v1_ext_stress",
@@ -119,11 +148,11 @@
       "crisis_peak": "2000-04-14",
       "crisis_end": "2001-04-04",
       "default_horizon_roles": [20, 60],
-      "training_role": "candidate_optional",
+      "training_role": "mandatory",
       "episode_template_id": "mixed_systemic_stress",
       "protected_window": true,
       "protected_action_levels": ["prepare", "hedge"],
-      "evidence_basis": "资产泡沫出清与风险偏好塌缩主导，更适合 posture 和 protected stress 审计。"
+      "evidence_basis": "资产泡沫出清与风险偏好塌缩主导；主面板数据覆盖达 A-，2026-12-11 起在 formal_label_v2_main 中提升为主正例，同时保留受保护压力窗口与历史类比角色。"
     },
     {
       "scenario_id": "us_gfc_2008",
@@ -151,11 +180,46 @@
       "crisis_peak": "2011-08-08",
       "crisis_end": "2011-10-31",
       "default_horizon_roles": [20, 60],
-      "training_role": "extension_only",
+      "training_role": "mandatory",
       "episode_template_id": "mixed_systemic_stress",
       "protected_window": true,
       "protected_action_levels": ["prepare", "hedge"],
-      "evidence_basis": "美国主权评级下调与欧债融资压力叠加，更适合受保护压力窗口和历史类比。"
+      "evidence_basis": "美国主权评级下调与欧债融资压力叠加；主面板数据覆盖达 A-，2026-12-11 起在 formal_label_v2_main 中提升为主正例，同时保留受保护压力窗口与历史类比角色。"
+    },
+    {
+      "scenario_id": "us_repo_crisis_2019",
+      "family": "acute_market_liquidity_crash",
+      "label": "2019 回购市场流动性危机",
+      "pre_warning_start": "2019-08-15",
+      "crisis_start": "2019-09-17",
+      "acute_start": "2019-09-17",
+      "crisis_peak": "2019-09-17",
+      "crisis_end": "2019-10-15",
+      "default_horizon_roles": [5, 20],
+      "training_role": "mandatory",
+      "episode_template_id": "acute_market_liquidity_crash",
+      "protected_window": false,
+      "protected_action_levels": [],
+      "evidence_basis": "2019-08 下旬回购利率开始上行，09-17 隔夜回购利率盘中跳升且成交量爆发，联储当日启动回购操作并于 09-18 宣布购券计划，10 月中旬回稳。EFFR/SOFR/VIX/曲线全窗口覆盖，是库内数据最完整的短窗流动性正例，2026-12-11 加入 v2 主标签集。"
+    },
+    {
+      "scenario_id": "us_nov_2026_risk_off",
+      "family": "acute_market_liquidity_crash",
+      "label": "2026 年 11 月 risk-off 波动与信用利差走阔",
+      "pre_warning_start": "2026-11-04",
+      "crisis_start": "2026-11-17",
+      "acute_start": "2026-11-19",
+      "crisis_peak": "2026-11-20",
+      "crisis_end": "2026-11-30",
+      "default_horizon_roles": [
+        5,
+        20
+      ],
+      "training_role": "candidate_optional",
+      "episode_template_id": "acute_market_liquidity_crash",
+      "protected_window": false,
+      "protected_action_levels": [],
+      "evidence_basis": "2026-11-05/06 VIX 先行尖峰（28.18/25.64）后回落；11-17 起主事件：VIX 多日 ≥25（11-17/19/20/23/24/25/26，峰值 11-20=35.89，近 12 月 +9.5σ 离群），STLFSI4 截至 11-20 周值跳升 +0.797 至 -0.069（逼近零轴=显著紧张），HY OAS 11-20 单日 +0.24 至 3.76、11-25/26 达 3.77（下半年最高）；SOFR-EFFR 利差 ≤0.14 无 repo 式压力，IG 利差/NFCI 未共振，USREC=0、UNRATE 4.0-4.4 稳定——股票波动率+HY 信用+STL 压力指数三维共振但局部，故 candidate_optional 而非 mandatory。EDGAR 事件层止于 2026-06-30 未覆盖本窗口，事件层证据待补。"
     },
     {
       "scenario_id": "us_covid_liquidity_2020",

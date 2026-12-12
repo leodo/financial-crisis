@@ -213,6 +213,8 @@ mod tests {
         assert!(catalog
             .record_for_scenario("us_regional_banks_2023")
             .is_some());
-        assert_eq!(catalog.records.len(), 10);
+        // One coverage record per catalog scenario (12 after the 2026-12
+        // teaching-material promotion set and the 2026-11 risk-off candidate).
+        assert_eq!(catalog.records.len(), 12);
     }
 }

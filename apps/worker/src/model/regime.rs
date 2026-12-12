@@ -59,38 +59,38 @@ pub(crate) fn forward_crisis_regime_pairwise_targets(
             (
                 ProbabilityTrainingRegime::PositiveWindow,
                 ProbabilityTrainingRegime::Normal,
-                0.95,
-                1.50,
-            ),
-            (
-                ProbabilityTrainingRegime::PositiveWindow,
-                ProbabilityTrainingRegime::PostCrisisCooldown,
-                1.10,
-                1.60,
-            ),
-            (
-                ProbabilityTrainingRegime::PositiveWindow,
-                ProbabilityTrainingRegime::PreWarningBuffer,
-                0.55,
                 1.05,
+                1.65,
+            ),
+            (
+                ProbabilityTrainingRegime::PositiveWindow,
+                ProbabilityTrainingRegime::PostCrisisCooldown,
+                1.75,
+                2.35,
+            ),
+            (
+                ProbabilityTrainingRegime::PositiveWindow,
+                ProbabilityTrainingRegime::PreWarningBuffer,
+                0.70,
+                1.25,
             ),
             (
                 ProbabilityTrainingRegime::PreWarningBuffer,
                 ProbabilityTrainingRegime::Normal,
-                0.85,
-                0.90,
-            ),
-            (
-                ProbabilityTrainingRegime::PreWarningBuffer,
-                ProbabilityTrainingRegime::PostCrisisCooldown,
                 0.75,
-                0.85,
+                0.75,
+            ),
+            (
+                ProbabilityTrainingRegime::PreWarningBuffer,
+                ProbabilityTrainingRegime::PostCrisisCooldown,
+                1.00,
+                1.25,
             ),
             (
                 ProbabilityTrainingRegime::PostCrisisCooldown,
                 ProbabilityTrainingRegime::Normal,
-                0.30,
-                0.60,
+                0.25,
+                0.50,
             ),
         ],
         20 => vec![
@@ -103,8 +103,8 @@ pub(crate) fn forward_crisis_regime_pairwise_targets(
             (
                 ProbabilityTrainingRegime::PositiveWindow,
                 ProbabilityTrainingRegime::PostCrisisCooldown,
-                0.75,
-                1.20,
+                1.15,
+                1.75,
             ),
             (
                 ProbabilityTrainingRegime::PositiveWindow,
@@ -121,8 +121,8 @@ pub(crate) fn forward_crisis_regime_pairwise_targets(
             (
                 ProbabilityTrainingRegime::PreWarningBuffer,
                 ProbabilityTrainingRegime::PostCrisisCooldown,
-                0.55,
-                0.70,
+                0.85,
+                1.10,
             ),
             (
                 ProbabilityTrainingRegime::PostCrisisCooldown,
@@ -256,11 +256,19 @@ fn regime_centroid(
 }
 
 fn regime_pairwise_strength(horizon_days: u32, uses_interaction_tail: bool) -> f64 {
+    // Bottleneck #2 retuning (model recalibration, owner option a): the 20d
+    // pairwise gradient was not achieving the positive_window > normal logit
+    // separation the regime targets demand — the calibrated 20d evaluation
+    // shows positive_window_avg ~= normal_avg (lift ~1.0) and the threshold
+    // repair cascades into daily firing. 60d (strength 1.25-1.35) separates
+    // fine, so the 20d force is too weak relative to the dominant logistic
+    // loss on the ~70%-weight normal rows. Doubling the 20d strength is a
+    // direct test of "pairwise too weak" vs "regime centroids too close".
     match (horizon_days, uses_interaction_tail) {
         (5, true) => 0.90,
-        (20, true) => 1.05,
+        (20, true) => 2.60,
         (60, true) => 1.25,
-        (20, false) => 0.80,
+        (20, false) => 2.00,
         (60, false) => 1.35,
         _ => 0.0,
     }

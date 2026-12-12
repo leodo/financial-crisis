@@ -15,6 +15,8 @@ const FORMAL_MAIN_DEFEND_P5D_THRESHOLD: f64 = 0.03;
 const FORMAL_MAIN_RUNTIME_PREPARE_P60D_FLOOR: f64 = 0.12;
 const FORMAL_MAIN_RUNTIME_HEDGE_P20D_FLOOR: f64 = 0.06;
 const FORMAL_MAIN_RUNTIME_DEFEND_P5D_FLOOR: f64 = 0.05;
+const FORMAL_MAIN_RUNTIME_PREPARE_P60D_CEILING: f64 = 0.568;
+const FORMAL_MAIN_RUNTIME_HEDGE_P20D_CEILING: f64 = 0.282;
 const PREPARE_PLATEAU_P20D_BUFFER: f64 = 0.10;
 const PREPARE_PLATEAU_P20D_MIN: f64 = 0.35;
 const PREPARE_PLATEAU_P20D_MAX: f64 = 0.45;
@@ -127,16 +129,27 @@ pub(crate) fn probability_action_thresholds(
     ) {
         if let Some(bundle) = serving_model.probability_bundle.as_ref() {
             ProbabilityActionThresholds {
-                prepare_p60d: bundle_horizon_threshold(
+                prepare_p60d: formal_main_runtime_horizon_threshold(
                     bundle,
                     60,
                     FORMAL_MAIN_PREPARE_P60D_THRESHOLD,
-                )
-                .max(FORMAL_MAIN_RUNTIME_PREPARE_P60D_FLOOR),
-                hedge_p20d: bundle_horizon_threshold(bundle, 20, FORMAL_MAIN_HEDGE_P20D_THRESHOLD)
-                    .max(FORMAL_MAIN_RUNTIME_HEDGE_P20D_FLOOR),
-                defend_p5d: bundle_horizon_threshold(bundle, 5, FORMAL_MAIN_DEFEND_P5D_THRESHOLD)
-                    .max(FORMAL_MAIN_RUNTIME_DEFEND_P5D_FLOOR),
+                    FORMAL_MAIN_RUNTIME_PREPARE_P60D_FLOOR,
+                    Some(FORMAL_MAIN_RUNTIME_PREPARE_P60D_CEILING),
+                ),
+                hedge_p20d: formal_main_runtime_horizon_threshold(
+                    bundle,
+                    20,
+                    FORMAL_MAIN_HEDGE_P20D_THRESHOLD,
+                    FORMAL_MAIN_RUNTIME_HEDGE_P20D_FLOOR,
+                    Some(FORMAL_MAIN_RUNTIME_HEDGE_P20D_CEILING),
+                ),
+                defend_p5d: formal_main_runtime_horizon_threshold(
+                    bundle,
+                    5,
+                    FORMAL_MAIN_DEFEND_P5D_THRESHOLD,
+                    FORMAL_MAIN_RUNTIME_DEFEND_P5D_FLOOR,
+                    None,
+                ),
             }
         } else {
             ProbabilityActionThresholds::formal_main_runtime()
@@ -164,7 +177,7 @@ pub(crate) fn history_runtime_policy_version(
     };
 
     format!(
-        "runtime_history_v8_20260608|class={release_class}|prepare={:.3}|hedge={:.3}|defend={:.3}",
+        "runtime_history_v13_20260704|class={release_class}|prepare={:.3}|hedge={:.3}|defend={:.3}",
         thresholds.prepare_p60d, thresholds.hedge_p20d, thresholds.defend_p5d
     )
 }
@@ -194,6 +207,19 @@ fn probability_threshold_env_override(name: &str, fallback: f64) -> f64 {
         .and_then(|raw| raw.parse::<f64>().ok())
         .map(|value| value.clamp(0.001, 0.90))
         .unwrap_or(fallback)
+}
+
+fn formal_main_runtime_horizon_threshold(
+    bundle: &ProbabilityBundle,
+    horizon_days: u32,
+    fallback: f64,
+    floor: f64,
+    ceiling: Option<f64>,
+) -> f64 {
+    let threshold = bundle_horizon_threshold(bundle, horizon_days, fallback);
+    ceiling
+        .map_or(threshold, |ceiling| threshold.min(ceiling))
+        .max(floor)
 }
 
 fn bundle_horizon_threshold(bundle: &ProbabilityBundle, horizon_days: u32, fallback: f64) -> f64 {

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "retention_id": "us_formal_family_hybrid_episode_balanced_20260722T180950-event-evaluation",
+  "reason": "Episode-balanced candidate event-level no-go review",
+  "created_at": "2026-07-22T18:36:00.754Z",
+  "updated_at": "2026-07-22T18:36:00.754Z",
+  "storage": "local_content_addressed_copy",
+  "files": [
+    {
+      "original_path": "artifacts/research/formal-dataset-slices/us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-slice.csv",
+      "retained_object": "retained-artifacts/objects/sha256/ca/ca3d96f11ed75b58ae1588a66ae7612633a31c0c745f8ccc12f30867d5b83ee4",
+      "sha256": "ca3d96f11ed75b58ae1588a66ae7612633a31c0c745f8ccc12f30867d5b83ee4",
+      "size_bytes": 534179028
+    },
+    {
+      "original_path": "artifacts/research/formal-dataset-slices/us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-slice.json",
+      "retained_object": "retained-artifacts/objects/sha256/c5/c52ba437057078b01c0e17dc1ad7aeead5e06e6a0e3e3a8cc936d1cbdf751286",
+      "sha256": "c52ba437057078b01c0e17dc1ad7aeead5e06e6a0e3e3a8cc936d1cbdf751286",
+      "size_bytes": 997173213
+    },
+    {
+      "original_path": "artifacts/research/formal-probability-compares/us_formal_family_hybrid_20260606T112926-vs-us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-compare.csv",
+      "retained_object": "retained-artifacts/objects/sha256/7f/7f149bba435eaa1c4b8083d732ca70c5817033389750597c4a47283d4e4685a8",
+      "sha256": "7f149bba435eaa1c4b8083d732ca70c5817033389750597c4a47283d4e4685a8",
+      "size_bytes": 84774743
+    },
+    {
+      "original_path": "artifacts/research/formal-probability-compares/us_formal_family_hybrid_20260606T112926-vs-us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-compare.json",
+      "retained_object": "retained-artifacts/objects/sha256/84/849d1937246affb443aa3cc85bb48aade965f478b17bc87d68da18c86e6afae8",
+      "sha256": "849d1937246affb443aa3cc85bb48aade965f478b17bc87d68da18c86e6afae8",
+      "size_bytes": 124131930
+    },
+    {
+      "original_path": "artifacts/research/model-bundles/generated/us_formal_family_hybrid_20260722T165450-evaluation.json",
+      "retained_object": "retained-artifacts/objects/sha256/63/637865a6a7ed9cb2f27f443c82744cd0e571f44239c88ca0c9a7933ce35c1fbe",
+      "sha256": "637865a6a7ed9cb2f27f443c82744cd0e571f44239c88ca0c9a7933ce35c1fbe",
+      "size_bytes": 451146
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval-summary.csv",
+      "retained_object": "retained-artifacts/objects/sha256/89/892d31f35c5a2c43704568558c9ce4ba6363944dc2fdbbbcdbc8c1ba22eeb36e",
+      "sha256": "892d31f35c5a2c43704568558c9ce4ba6363944dc2fdbbbcdbc8c1ba22eeb36e",
+      "size_bytes": 1904721
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval-top-scenarios.csv",
+      "retained_object": "retained-artifacts/objects/sha256/d7/d7a3d77efa8b146cec621b4ecb38ceb8092099ffce1f098c99acc8c53f07b8c2",
+      "sha256": "d7a3d77efa8b146cec621b4ecb38ceb8092099ffce1f098c99acc8c53f07b8c2",
+      "size_bytes": 1136
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval-summary.csv",
+      "retained_object": "retained-artifacts/objects/sha256/2d/2d36e452feda3d537c181e973e87f999499494a037fa8f2b117c36b577e1508e",
+      "sha256": "2d36e452feda3d537c181e973e87f999499494a037fa8f2b117c36b577e1508e",
+      "size_bytes": 1918390
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval-top-lifecycle-v2-fp-episodes.csv",
+      "retained_object": "retained-artifacts/objects/sha256/ec/ec50b3f3b2f1de8d3d730c25d51abc75a9897ca73900fd19ed8eb66f2603a574",
+      "sha256": "ec50b3f3b2f1de8d3d730c25d51abc75a9897ca73900fd19ed8eb66f2603a574",
+      "size_bytes": 3571
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval-top-scenarios.csv",
+      "retained_object": "retained-artifacts/objects/sha256/de/de121b85647a8e87565209d75ca92f6c00e97330e4acf521f6f29d9c4edfcc5d",
+      "sha256": "de121b85647a8e87565209d75ca92f6c00e97330e4acf521f6f29d9c4edfcc5d",
+      "size_bytes": 1144
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_episode_balanced_20260722T180950-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval.json",
+      "retained_object": "retained-artifacts/objects/sha256/44/44ae6d86191a538a3fbc546210e5c7130ba0a00157b799860bc15fb1b830c717",
+      "sha256": "44ae6d86191a538a3fbc546210e5c7130ba0a00157b799860bc15fb1b830c717",
+      "size_bytes": 90095520
+    }
+  ]
+}

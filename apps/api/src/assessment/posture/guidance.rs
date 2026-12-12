@@ -11,8 +11,9 @@ use fc_domain::{
 use super::super::{common::format_probability_percent, ProbabilityActionThresholds};
 use clauses::{
     build_posture_clause_diagnostics, prepare_continuity_bridge_signal,
-    prepare_probability_plateau_signal, prepare_trigger_dominant_plateau_signal,
-    saturated_hedge_context_confirmed, saturated_prepare_structural_context_confirmed,
+    prepare_long_window_reconfirmation_admitted, prepare_probability_plateau_signal,
+    prepare_trigger_dominant_plateau_signal, saturated_hedge_context_confirmed,
+    saturated_prepare_structural_context_confirmed,
 };
 use counters::{
     prepare_context_confirmation_count_without_events,
@@ -67,6 +68,13 @@ pub(in super::super) fn build_time_to_risk_bucket(
         scores.prepare >= 0.38
             && prepare_p60d >= thresholds.downgrade_prepare_p60d()
             && prepare_confirmation_count >= 2
+            && prepare_long_window_reconfirmation_admitted(
+                prepare_p60d,
+                structural_score,
+                trigger_score,
+                external_shock_score,
+                0.0,
+            )
             && (structural_score >= 56.0 || external_shock_score >= 55.0)
     });
     let saturated_prepare_context_confirmed = saturated_prepare_structural_context_confirmed(
@@ -85,6 +93,9 @@ pub(in super::super) fn build_time_to_risk_bucket(
         0.0,
         thresholds,
     );
+    let hedge_primary_confirmation = trigger_score >= 45.0
+        || stressed_carry
+        || (overall_score >= 58.0 && external_shock_score >= 55.0 && breadth_score >= 48.0);
     let prepare_continuity_bridge = prepare_continuity_bridge_signal(
         probabilities,
         prepare_reference_p60d,
@@ -98,11 +109,13 @@ pub(in super::super) fn build_time_to_risk_bucket(
     let prepare_probability_plateau = prepare_probability_plateau_signal(
         probabilities,
         prepare_reference_p60d,
+        actionability_support,
         overall_score,
         structural_score,
         trigger_score,
         external_shock_score,
         breadth_score,
+        0.0,
         thresholds,
     );
     let prepare_trigger_dominant_plateau = prepare_trigger_dominant_plateau_signal(
@@ -129,6 +142,7 @@ pub(in super::super) fn build_time_to_risk_bucket(
     } else if (probabilities.p_20d >= thresholds.hedge_p20d
         && (trigger_score >= 50.0 || external_shock_score >= 50.0)
         && breadth_score >= 38.0
+        && hedge_primary_confirmation
         && saturated_hedge_context_confirmed)
         || (probabilities.p_60d >= thresholds.elevated_weeks_p60d()
             && structural_score >= 55.0
@@ -142,10 +156,24 @@ pub(in super::super) fn build_time_to_risk_bucket(
     } else if (prepare_p60d >= thresholds.prepare_p60d
         && structural_score >= 58.0
         && prepare_confirmation_count >= 2
+        && prepare_long_window_reconfirmation_admitted(
+            prepare_p60d,
+            structural_score,
+            trigger_score,
+            external_shock_score,
+            0.0,
+        )
         && saturated_prepare_context_confirmed)
         || (structural_score >= 62.0
             && prepare_confirmation_count >= 2
             && prepare_p60d >= thresholds.downgrade_prepare_p60d()
+            && prepare_long_window_reconfirmation_admitted(
+                prepare_p60d,
+                structural_score,
+                trigger_score,
+                external_shock_score,
+                0.0,
+            )
             && saturated_prepare_context_confirmed)
         || (external_shock_score >= 58.0
             && structural_score >= 54.0

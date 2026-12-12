@@ -47,6 +47,49 @@ fn release_review_structured_signal_counts_disable_bridge_for_trend_formal_main(
 }
 
 #[test]
+fn release_review_runtime_snapshot_validation_accepts_matching_release_backed_method() {
+    let mut method = formal_main_audit_method_wire();
+    method.method.release_id = Some("candidate_release".to_string());
+    method.method.probability_mode = "formal_bundle_v1".to_string();
+    method
+        .runtime_thresholds
+        .as_mut()
+        .unwrap()
+        .history_runtime_policy_version =
+        "runtime_history_v8_20260608|class=formal_main|prepare=0.740|hedge=0.710|defend=0.050"
+            .to_string();
+    let assessment_method = method.method.clone();
+    let release = release_review_test_release("candidate_release", "formal_bundle_v1");
+
+    validate_release_review_runtime_methods("candidate", &release, &method, &assessment_method)
+        .unwrap();
+}
+
+#[test]
+fn release_review_runtime_snapshot_validation_rejects_heuristic_fallback_evidence() {
+    let mut method = formal_main_audit_method_wire();
+    method.method.release_id = None;
+    method.method.probability_mode = "heuristic_mvp".to_string();
+    method
+        .runtime_thresholds
+        .as_mut()
+        .unwrap()
+        .history_runtime_policy_version =
+        "runtime_history_v8_20260608|class=heuristic|prepare=0.350|hedge=0.300|defend=0.300"
+            .to_string();
+    let assessment_method = method.method.clone();
+    let release = release_review_test_release("candidate_release", "formal_bundle_v1");
+
+    let error =
+        validate_release_review_runtime_methods("candidate", &release, &method, &assessment_method)
+            .unwrap_err()
+            .to_string();
+
+    assert!(error.contains("not backed by expected release candidate_release"));
+    assert!(error.contains("FC_DATA_MODE=sqlite"));
+}
+
+#[test]
 fn release_review_structured_signal_counts_distinguish_strict_and_runtime_hits() {
     let crisis_start = NaiveDate::from_ymd_opt(2023, 3, 10).unwrap();
     let backtests = vec![synthetic_backtest_summary_with_dates(
@@ -100,6 +143,42 @@ fn release_review_structured_signal_counts_distinguish_strict_and_runtime_hits()
 
     assert_eq!(strict_actionable_point_count, 0);
     assert_eq!(runtime_floor_hit_count, 2);
+}
+
+fn release_review_test_release(
+    release_id: &str,
+    probability_mode: &str,
+) -> fc_domain::ModelReleaseRecord {
+    fc_domain::ModelReleaseRecord {
+        manifest: fc_domain::ModelReleaseManifest {
+            release_id: release_id.to_string(),
+            market_scope: "financial_system".to_string(),
+            status: "candidate".to_string(),
+            probability_mode: probability_mode.to_string(),
+            serving_status: "shadow".to_string(),
+            bundle_uri: format!("bundles/{release_id}.json"),
+            feature_set_version: crate::DEFAULT_FORMAL_FEATURE_SET_VERSION.to_string(),
+            label_version: crate::DEFAULT_FORMAL_LABEL_VERSION.to_string(),
+            prob_model_version: "prob_v1".to_string(),
+            calibration_version: "calib_v1".to_string(),
+            posture_policy_version: "posture_v1".to_string(),
+            action_playbook_version: "playbook_v1".to_string(),
+            point_in_time_mode: "best_effort".to_string(),
+            training_range_start: None,
+            training_range_end: None,
+            calibration_range_start: None,
+            calibration_range_end: None,
+            evaluation_range_start: None,
+            evaluation_range_end: None,
+            brier_score: Some(0.1),
+            log_loss: Some(0.2),
+            ece: Some(0.1),
+            note: "test".to_string(),
+        },
+        created_at: Utc::now(),
+        activated_at: None,
+        retired_at: None,
+    }
 }
 
 #[test]

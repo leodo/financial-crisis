@@ -105,6 +105,7 @@ pub(super) fn train_family_overlays(
                 feature_names,
                 horizon_days,
                 label_mode,
+                false,
             ) {
                 Ok(head) => head,
                 Err(error) => {

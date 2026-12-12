@@ -10,6 +10,7 @@ pub(super) fn render_release_review_overview_markdown(
     render_current_runtime_snapshot_markdown(markdown, report);
     render_runtime_separation_comparison_markdown(markdown, report);
     render_backtest_guardrails_markdown(markdown, report);
+    render_trainability_assessment_markdown(markdown, report);
     render_scenario_level_backtests_markdown(markdown, report);
     render_failure_mode_summary_markdown(markdown, report);
 }
@@ -187,6 +188,58 @@ fn render_backtest_guardrails_markdown(markdown: &mut String, report: &ReleaseRe
             report.comparison.longest_false_positive_episode_days.delta
         )
     );
+    let _ = writeln!(markdown);
+}
+
+fn render_trainability_assessment_markdown(markdown: &mut String, report: &ReleaseReviewEnvelope) {
+    let assessment = &report.trainability_assessment;
+    let _ = writeln!(markdown, "## Trainability Assessment");
+    let _ = writeln!(markdown);
+    let _ = writeln!(markdown, "- Verdict: {}", assessment.verdict);
+    let _ = writeln!(
+        markdown,
+        "- Merge-grade signal supported by current data: {}",
+        crate::format_bool_flag(assessment.merge_grade_signal_supported_by_current_data)
+    );
+    let _ = writeln!(
+        markdown,
+        "- Needs label or feature redesign: {}",
+        crate::format_bool_flag(assessment.needs_label_or_feature_redesign)
+    );
+    if !assessment.no_go_reasons.is_empty() {
+        let _ = writeln!(
+            markdown,
+            "- No-go reasons: {}",
+            assessment.no_go_reasons.join(", ")
+        );
+    }
+    if !assessment.evidence.is_empty() {
+        let _ = writeln!(markdown);
+        let _ = writeln!(
+            markdown,
+            "| Signal | Severity | Baseline | Candidate | Interpretation |"
+        );
+        let _ = writeln!(markdown, "| --- | --- | --- | --- | --- |");
+        for row in &assessment.evidence {
+            let _ = writeln!(
+                markdown,
+                "| {} | {} | {} | {} | {} |",
+                row.signal,
+                row.severity,
+                row.baseline.as_deref().unwrap_or("—"),
+                row.candidate.as_deref().unwrap_or("—"),
+                row.interpretation
+            );
+        }
+    }
+    if !assessment.next_actions.is_empty() {
+        let _ = writeln!(markdown);
+        let _ = writeln!(markdown, "### Trainability Next Actions");
+        let _ = writeln!(markdown);
+        for action in &assessment.next_actions {
+            let _ = writeln!(markdown, "- {action}");
+        }
+    }
     let _ = writeln!(markdown);
 }
 

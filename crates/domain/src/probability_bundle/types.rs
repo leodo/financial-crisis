@@ -303,6 +303,8 @@ pub struct HorizonEvaluationSummary {
     #[serde(default)]
     pub regime_separation: Option<RegimeSeparationEvaluationSummary>,
     #[serde(default)]
+    pub role_regime_separation_summaries: Vec<RegimeSeparationRoleEvaluationSummary>,
+    #[serde(default)]
     pub actionability: Option<ActionabilityEvaluationSummary>,
 }
 
@@ -314,6 +316,8 @@ pub struct ProbabilityBundleEvaluation {
     pub ece: f64,
     #[serde(default)]
     pub regime_separation_summaries: Vec<RegimeSeparationEvaluationSummary>,
+    #[serde(default)]
+    pub role_regime_separation_summaries: Vec<RegimeSeparationRoleEvaluationSummary>,
     #[serde(default)]
     pub usable_early_warning_horizon_count: u32,
     #[serde(default)]
@@ -363,6 +367,31 @@ pub struct RegimeSeparationEvaluationSummary {
     #[serde(default)]
     pub regime_tail_diagnostics: BTreeMap<String, ProbabilityRegimeTailDiagnostics>,
     pub diagnosis: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct RegimeSeparationRoleEvaluationSummary {
+    pub horizon_days: u32,
+    pub scenario_training_role: String,
+    pub early_warning_regime: String,
+    pub normal_sample_count: u32,
+    #[serde(default)]
+    pub pre_warning_buffer_sample_count: u32,
+    #[serde(default)]
+    pub positive_window_sample_count: u32,
+    pub early_warning_sample_count: u32,
+    pub in_crisis_sample_count: u32,
+    #[serde(default)]
+    pub post_crisis_cooldown_sample_count: u32,
+    pub normal_avg_probability: f64,
+    #[serde(default)]
+    pub pre_warning_buffer_avg_probability: f64,
+    #[serde(default)]
+    pub positive_window_avg_probability: f64,
+    pub early_warning_avg_probability: f64,
+    pub in_crisis_avg_probability: f64,
+    #[serde(default)]
+    pub post_crisis_cooldown_avg_probability: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

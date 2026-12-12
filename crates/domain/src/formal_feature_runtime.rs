@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc, Weekday};
 
 use crate::{
-    formal_observation_feature_value_from_history, observation_history_for_indicator_where,
+    formal_observation_feature_value, observation_history_for_indicator_where,
     FeatureSnapshotRecord, FormalObservationFeatureTransform, Frequency, IndicatorRisk,
     Observation, RiskDimension, FORMAL_OBSERVATION_FEATURE_SPECS,
 };
@@ -70,21 +70,28 @@ pub fn build_formal_observation_feature_map(
 ) -> FormalObservationFeatureMap {
     let mut features = BTreeMap::new();
     let mut latest_visible_at: Option<DateTime<Utc>> = None;
-
-    for spec in FORMAL_OBSERVATION_FEATURE_SPECS {
-        let history = observation_history_for_indicator_where(
-            observations,
-            spec.indicator_id,
-            as_of_date,
-            |observation| {
-                observation_is_visible_for_date_for_point_in_time_mode(
+    let visible_observations = observations
+        .iter()
+        .filter(|observation| {
+            observation.as_of_date <= as_of_date
+                && observation_is_visible_for_date_for_point_in_time_mode(
                     observation,
                     as_of_date,
                     point_in_time_mode,
                 )
-            },
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+
+    for spec in FORMAL_OBSERVATION_FEATURE_SPECS {
+        let history = observation_history_for_indicator_where(
+            &visible_observations,
+            spec.indicator_id,
+            as_of_date,
+            |_| true,
         );
-        if let Some(value) = formal_observation_feature_value_from_history(&history, spec.transform)
+        if let Some(value) =
+            formal_observation_feature_value(&visible_observations, spec, as_of_date)
         {
             features.insert(spec.feature_name.to_string(), round6(value));
         }
@@ -459,7 +466,8 @@ mod tests {
     use chrono::{NaiveDate, Utc};
 
     use super::{
-        build_formal_feature_snapshot_record, FEATURE_SNAPSHOT_STATUS_COVERAGE_OR_VISIBILITY_FAILED,
+        build_formal_feature_snapshot_record, build_formal_observation_feature_map,
+        FEATURE_SNAPSHOT_STATUS_COVERAGE_OR_VISIBILITY_FAILED,
     };
     use crate::{
         Frequency, Indicator, IndicatorRisk, Observation, QualityGrade, RiskDimension,
@@ -510,6 +518,56 @@ mod tests {
             quality_grade: QualityGrade::A,
             contribution: 0.0,
         }
+    }
+
+    fn observation(indicator_id: &str, day: u32, value: f64) -> Observation {
+        let as_of_date =
+            NaiveDate::from_ymd_opt(2026, 1, 1).unwrap() + chrono::Duration::days((day - 1) as i64);
+        Observation {
+            indicator_id: indicator_id.to_string(),
+            entity_id: "us".to_string(),
+            as_of_date,
+            period_start: Some(as_of_date),
+            period_end: Some(as_of_date),
+            frequency: Frequency::Daily,
+            value,
+            unit: "percent".to_string(),
+            source_id: "test".to_string(),
+            dataset_id: "test".to_string(),
+            revision_time: None,
+            publication_time: None,
+            quality_score: 100.0,
+            quality_flags: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn build_observation_feature_map_resolves_cross_indicator_spread_features() {
+        let mut observations = Vec::new();
+        for day in 1..=21 {
+            observations.push(observation("us_liquidity_effr", day, 5.0));
+            observations.push(observation(
+                "us_liquidity_sofr",
+                day,
+                if day == 1 { 5.03 } else { 5.25 },
+            ));
+        }
+        observations.push(observation("us_liquidity_sofr", 22, 6.0));
+
+        let feature_map = build_formal_observation_feature_map(
+            &observations,
+            NaiveDate::from_ymd_opt(2026, 1, 22).unwrap(),
+            "best_effort",
+        );
+
+        assert_eq!(
+            feature_map.features.get("us_sofr_effr_spread_level"),
+            Some(&0.25)
+        );
+        assert_eq!(
+            feature_map.features.get("us_sofr_effr_spread_change_20d"),
+            Some(&0.22)
+        );
     }
 
     #[test]

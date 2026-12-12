@@ -149,6 +149,11 @@ async fn run_release_review(
         options.history_limit,
     )
     .await?;
+    validate_release_review_runtime_snapshot(
+        "baseline",
+        baseline_release,
+        &baseline_runtime_snapshot,
+    )?;
 
     activate_release_for_review(
         store,
@@ -163,6 +168,11 @@ async fn run_release_review(
         options.history_limit,
     )
     .await?;
+    validate_release_review_runtime_snapshot(
+        "candidate",
+        candidate_release,
+        &candidate_runtime_snapshot,
+    )?;
 
     let baseline_assessment = baseline_runtime_snapshot.assessment;
     let candidate_assessment = candidate_runtime_snapshot.assessment;
@@ -241,6 +251,14 @@ async fn run_release_review(
             &historical_audit_priorities,
             &scenario_focus,
         );
+    let trainability_assessment = crate::build_release_review_trainability_assessment(
+        &release_review_comparison,
+        &candidate_actionability_review,
+        &historical_audit_workstreams,
+        &historical_audit_actions,
+        &scenario_coverage_catalog,
+        &overall_regressions,
+    );
 
     let report = crate::ReleaseReviewEnvelope {
         reviewed_at: Utc::now().to_rfc3339(),
@@ -266,6 +284,7 @@ async fn run_release_review(
         historical_audit_priorities,
         historical_audit_attribution,
         historical_audit_actions: historical_audit_actions.clone(),
+        trainability_assessment,
         probability_guard_passed: probability_regressions.is_empty(),
         operational_guard_passed: operational_regressions.is_empty(),
         actionability_guard_passed: actionability_regressions.is_empty(),
@@ -291,6 +310,70 @@ async fn run_release_review(
         report.candidate_release.manifest.release_id
     );
     summary::print_release_review_summary(&report);
+
+    Ok(())
+}
+
+pub(crate) fn validate_release_review_runtime_snapshot(
+    stage: &str,
+    expected_release: &ModelReleaseRecord,
+    snapshot: &snapshot::ReleaseReviewRuntimeSnapshot,
+) -> anyhow::Result<()> {
+    validate_release_review_runtime_methods(
+        stage,
+        expected_release,
+        &snapshot.method,
+        &snapshot.assessment.method,
+    )
+}
+
+pub(crate) fn validate_release_review_runtime_methods(
+    stage: &str,
+    expected_release: &ModelReleaseRecord,
+    method: &crate::AuditMethodResponseWire,
+    assessment_method: &fc_domain::AssessmentMethodVersions,
+) -> anyhow::Result<()> {
+    let expected_release_id = expected_release.manifest.release_id.as_str();
+    let method_release_id = method.method.release_id.as_deref();
+    if method_release_id != Some(expected_release_id) {
+        anyhow::bail!(
+            "release review {stage} runtime snapshot is not backed by expected release {expected_release_id}; API method returned release_id={}. Ensure the API uses the same SQLite store, FC_DATA_MODE=sqlite, and the reload endpoint accepted runtime_purpose=review.",
+            method_release_id.unwrap_or("none")
+        );
+    }
+
+    let assessment_release_id = assessment_method.release_id.as_deref();
+    if assessment_release_id != Some(expected_release_id) {
+        anyhow::bail!(
+            "release review {stage} assessment snapshot is not backed by expected release {expected_release_id}; current assessment returned release_id={}",
+            assessment_release_id.unwrap_or("none")
+        );
+    }
+
+    let expected_probability_mode = expected_release.manifest.probability_mode.as_str();
+    if method.method.probability_mode != expected_probability_mode {
+        anyhow::bail!(
+            "release review {stage} runtime snapshot for {expected_release_id} used probability_mode={} but manifest requires {expected_probability_mode}",
+            method.method.probability_mode
+        );
+    }
+
+    if expected_probability_mode != "heuristic_mvp" {
+        let thresholds = method.runtime_thresholds.as_ref().ok_or_else(|| {
+            anyhow::anyhow!(
+                "release review {stage} runtime snapshot for {expected_release_id} did not return runtime_thresholds"
+            )
+        })?;
+        if thresholds
+            .history_runtime_policy_version
+            .contains("class=heuristic")
+        {
+            anyhow::bail!(
+                "release review {stage} runtime snapshot for {expected_release_id} fell back to heuristic runtime thresholds: {}",
+                thresholds.history_runtime_policy_version
+            );
+        }
+    }
 
     Ok(())
 }

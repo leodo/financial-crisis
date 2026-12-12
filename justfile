@@ -34,6 +34,26 @@ mvp-regression:
 artifact-status:
     ./scripts/artifact-status.ps1
 
+# 把关键研究文件复制到内容寻址的 retained-artifacts，并生成可版本化 manifest。
+artifact-retain retention_id source_path reason:
+    node ./scripts/artifact-retention.mjs retain --id {{retention_id}} --reason "{{reason}}" --file {{source_path}}
+
+# 校验全部 retained object；同时报告原工作路径是否缺失或发生变化。
+artifact-retained-verify:
+    node ./scripts/artifact-retention.mjs verify --all
+
+# 从 retained object 恢复某个 retention id 下缺失的原文件；不会覆盖内容不同的文件。
+artifact-restore retention_id:
+    node ./scripts/artifact-retention.mjs restore --id {{retention_id}}
+
+# 盘点本地数据层、原始文件完整性和可清理的 smoke 数据库；默认只报告，不删除。
+data-lifecycle-status:
+    ./scripts/data-lifecycle-status.ps1
+
+# 严格检查原始响应索引是否缺失文件；用于恢复、备份或正式复现前的确认。
+data-lifecycle-status-strict:
+    ./scripts/data-lifecycle-status.ps1 -FailOnRawGap
+
 # 检查当前仓库最大的源码热点文件，并在你直接改到这些大文件时阻止继续提交。
 # 如果这次修改本身就是拆分热点文件，可临时设置 `ALLOW_HOTSPOT_TOUCH=1` 后重跑，并在提交说明里写清原因。
 hotspot-status:
@@ -187,6 +207,123 @@ formal-dataset-slice scenario_id from_date to_date:
 formal-probability-slice release_id scenario_id from_date to_date:
     cargo run -p fc-worker -- research release formal-probability-slice --market-scope financial_system --release-id {{release_id}} --scenario-id {{scenario_id}} --from {{from_date}} --to {{to_date}}
 
+# Evaluation-only 报告卡：只用 formal dataset 的 evaluation split 离线打分，导出 hits/precision/timely-warning/FP-episode/场景 lead 指标的 JSON + Markdown。
+# 缺省评当前 active release；可透传任意参数覆盖，例如 --release-id、--market-scope、--dataset-id、--output-dir。
+# 用法：`just formal-eval-report`
+#       `just formal-eval-report --release-id us_formal_family_hybrid_20260603T144814 --output-dir reports/eval-report`
+formal-eval-report *args:
+    cargo run -p fc-worker -- research release eval-report {{args}}
+
+# 从 scored formal-probability-slice CSV 生成 lead-time precision / recall 曲线。
+# 用法：`just formal-leadtime-curve artifacts/research/leadtime-audit/slices/...-formal-probability-slice.csv`
+formal-leadtime-curve slice_csv:
+    node ./scripts/formal-leadtime-curve.mjs --slice-csv {{slice_csv}} --horizon-days 60 --k 50,100,200,500 --thresholds 0.05,0.1,0.2,0.3,0.5,0.99
+
+# 聚类高分 no_scenario 行，生成 manual-review CSV；只生成候选，不做人为裁决。
+# 用法：`just formal-highscore-adjudication artifacts/research/leadtime-audit/slices/...-formal-probability-slice.csv`
+formal-highscore-adjudication slice_csv:
+    node ./scripts/formal-highscore-adjudication.mjs --slice-csv {{slice_csv}} --horizon-days 60 --min-score 0.90 --max-gap-days 3
+
+# 把 manual-review CSV 整理成 Markdown 审查包；只格式化证据，不推断 adjudicated_class。
+# 用法：`just formal-adjudication-review-pack artifacts/research/leadtime-audit/adjudication/...-manual-review.csv`
+formal-adjudication-review-pack adjudication_csv:
+    node ./scripts/formal-adjudication-review-pack.mjs --adjudication-csv {{adjudication_csv}}
+
+# 校验并合并 AI 第一轮裁决建议；只写 ai_proposed_class，不改原始 review CSV。
+# 用法：`just formal-ai-adjudication-propose path/to/enriched-manual-review.csv path/to/ai-proposals.json`
+formal-ai-adjudication-propose adjudication_csv proposals_json:
+    node ./scripts/formal-ai-adjudication-proposal.mjs --adjudication-csv {{adjudication_csv}} --proposals-json {{proposals_json}}
+
+# 仅把通过高置信 evidence gate 的 AI 建议写入单独 promoted CSV；仍不改原始 review CSV。
+# 用法：`just formal-ai-adjudication-promote path/to/enriched-manual-review.csv path/to/ai-proposals.json`
+formal-ai-adjudication-promote adjudication_csv proposals_json:
+    node ./scripts/formal-ai-adjudication-proposal.mjs --adjudication-csv {{adjudication_csv}} --proposals-json {{proposals_json}} --promote-high-confidence
+
+# 从 rule action policy 的 lifecycle-v2 FP episode CSV 生成 episode 级 manual-review CSV。
+# 用法：`just formal-fp-episode-adjudication artifacts/research/rule-action-policy/...-top-lifecycle-v2-fp-episodes.csv artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-fp-episode-adjudication episode_csv slice_csv:
+    node ./scripts/formal-fp-episode-adjudication.mjs --episode-csv {{episode_csv}} --slice-csv {{slice_csv}} --horizon-days 60 --max-episodes 50
+
+# 从 rule action policy FP episode CSV 生成指定日期窗口内的 episode 级 manual-review CSV。
+# 用法：`just formal-fp-episode-adjudication-window artifacts/research/rule-action-policy/...-top-lifecycle-v2-fp-episodes.csv artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv 2026-05-01 2026-06-21`
+formal-fp-episode-adjudication-window episode_csv slice_csv from_date to_date:
+    node ./scripts/formal-fp-episode-adjudication.mjs --episode-csv {{episode_csv}} --slice-csv {{slice_csv}} --horizon-days 60 --max-episodes 50 --from-date {{from_date}} --to-date {{to_date}} --output-dir artifacts/research/leadtime-audit/episode-adjudication/windowed
+
+# 给 episode 级 manual-review CSV 补充证据包；只格式化 evidence，不推断裁决标签。
+# 用法：`just formal-fp-episode-evidence-pack artifacts/research/leadtime-audit/episode-adjudication/...-manual-review.csv artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-fp-episode-evidence-pack adjudication_csv slice_csv event_csv='' output_dir='artifacts/research/leadtime-audit/episode-evidence':
+    if ('{{event_csv}}' -eq '') { node ./scripts/formal-fp-episode-evidence-pack.mjs --adjudication-csv {{adjudication_csv}} --slice-csv {{slice_csv}} --output-dir {{output_dir}} } else { node ./scripts/formal-fp-episode-evidence-pack.mjs --adjudication-csv {{adjudication_csv}} --slice-csv {{slice_csv}} --event-csv {{event_csv}} --output-dir {{output_dir}} }
+
+# 从本地 SQLite 导出 SEC/GDELT 事件证据 CSV，供 episode evidence pack 的 --event-csv 使用；只读，不写标签。
+# 用法：`just formal-episode-event-evidence-export artifacts/research/leadtime-audit/episode-adjudication/...-manual-review.csv`
+formal-episode-event-evidence-export adjudication_csv output_dir='artifacts/research/leadtime-audit/episode-events':
+    python ./scripts/formal-episode-event-evidence-export.py --adjudication-csv {{adjudication_csv}} --sqlite-path data/fc-local.sqlite --output-dir {{output_dir}}
+
+# 一键生成 FP episode 裁决材料：manual-review、event evidence、enriched CSV、review queue，并运行 validator。
+# 用法：`just formal-fp-episode-review-workflow artifacts/research/rule-action-policy/...-top-lifecycle-v2-fp-episodes.csv artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-fp-episode-review-workflow episode_csv slice_csv:
+    node ./scripts/formal-fp-episode-review-workflow.mjs --episode-csv {{episode_csv}} --slice-csv {{slice_csv}} --sqlite-path data/fc-local.sqlite
+
+# 一键生成指定日期窗口的 FP episode 裁决材料。
+# 用法：`just formal-fp-episode-review-workflow-window artifacts/research/rule-action-policy/...-top-lifecycle-v2-fp-episodes.csv artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv 2026-05-01 2026-06-21`
+formal-fp-episode-review-workflow-window episode_csv slice_csv from_date to_date:
+    node ./scripts/formal-fp-episode-review-workflow.mjs --episode-csv {{episode_csv}} --slice-csv {{slice_csv}} --sqlite-path data/fc-local.sqlite --from-date {{from_date}} --to-date {{to_date}}
+
+# 验证 manual-review CSV 的人工裁决质量；默认允许 pending，只汇总错误/警告。
+# 用法：`just formal-adjudication-validate artifacts/research/leadtime-audit/adjudication/...-manual-review.csv`
+formal-adjudication-validate adjudication_csv:
+    node ./scripts/formal-adjudication-validate.mjs --adjudication-csv {{adjudication_csv}}
+
+# 汇总 manual-review / enriched manual-review CSV 的人工裁决进度；只读，不推断标签。
+# 用法：`just formal-adjudication-status artifacts/research/leadtime-audit/episode-evidence/...-enriched-manual-review.csv`
+formal-adjudication-status adjudication_csv:
+    node ./scripts/formal-adjudication-status.mjs --adjudication-csv {{adjudication_csv}}
+
+# 完成度门禁：任何空白或非法 adjudicated_class 都会失败。
+# 用法：`just formal-adjudication-gate artifacts/research/leadtime-audit/adjudication/...-manual-review.csv`
+formal-adjudication-gate adjudication_csv:
+    node ./scripts/formal-adjudication-validate.mjs --adjudication-csv {{adjudication_csv}} --require-complete
+
+# 应用人工裁决后的 post-hoc prepare eval；不会把裁决标签喂回训练。
+# 用法：`just formal-prepare-eval-adjudicated artifacts/research/leadtime-audit/slices/...-formal-probability-slice.csv artifacts/research/leadtime-audit/adjudication/...-manual-review.csv`
+formal-prepare-eval-adjudicated slice_csv adjudication_csv:
+    node ./scripts/formal-prepare-eval-adjudicated.mjs --slice-csv {{slice_csv}} --adjudication-csv {{adjudication_csv}} --split all
+
+# 审计正式 bundle 的 macro / fragility prior 特征形态覆盖；可选 slice 用于统计 top contribution 出现频率。
+# 用法：`just formal-macro-prior-audit artifacts/research/model-bundles/generated/...json artifacts/research/leadtime-audit/slices/...csv`
+formal-macro-prior-audit bundle_json slice_csv='':
+    if ('{{slice_csv}}' -eq '') { node ./scripts/formal-macro-prior-audit.mjs --bundle-json {{bundle_json}} } else { node ./scripts/formal-macro-prior-audit.mjs --bundle-json {{bundle_json}} --slice-csv {{slice_csv}} }
+
+# 离线扫描 rule-based prepare policy 候选；只评估，不写标签、不训练、不激活。
+# 用法：`just formal-rule-action-policy-eval artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-rule-action-policy-eval slice_csv:
+    node ./scripts/formal-rule-action-policy-eval.mjs --slice-csv {{slice_csv}} --horizon-days 60
+
+# 离线评估 forward-only lifecycle policy v3 状态机；只评估，不写标签、不训练、不激活。
+# 用法：`just formal-lifecycle-policy-v3-eval artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-lifecycle-policy-v3-eval slice_csv:
+    node ./scripts/formal-lifecycle-policy-v3-eval.mjs --slice-csv {{slice_csv}} --horizon-days 60
+
+# 审计 lifecycle v3 top policy 的 entry-quality 缺口：missed 主场景 vs no_scenario prepare。
+# 用法：`just formal-lifecycle-v3-entry-signal-audit artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-lifecycle-v3-entry-signal-audit slice_csv:
+    node ./scripts/formal-lifecycle-v3-entry-signal-audit.mjs --slice-csv {{slice_csv}} --horizon-days 60
+
+# 审计 liquidity / funding entry 信号覆盖，重点检查 COVID pre-window 的 SOFR-EFFR level/change。
+# 用法：`just formal-liquidity-entry-coverage-audit artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-liquidity-entry-coverage-audit slice_csv:
+    node ./scripts/formal-liquidity-entry-coverage-audit.mjs --slice-csv {{slice_csv}} --horizon-days 60
+
+# 审计 top rule policy 的 entry feature gap：比较 actionable pre-crisis entry 与 no_scenario entry 的 raw/contribution 分布。
+# 用法：`just formal-entry-feature-gap-audit artifacts/research/formal-dataset-slices/...-formal-probability-slice.csv`
+formal-entry-feature-gap-audit slice_csv rule_eval_json='':
+    if ('{{rule_eval_json}}' -eq '') { node ./scripts/formal-entry-feature-gap-audit.mjs --slice-csv {{slice_csv}} --horizon-days 60 } else { node ./scripts/formal-entry-feature-gap-audit.mjs --slice-csv {{slice_csv}} --horizon-days 60 --rule-eval-json {{rule_eval_json}} }
+
+# 审计下一批 entry-quality 候选特征在当前 bundle/spec/source seed 中的实现状态。
+# 用法：`just formal-entry-feature-roadmap-audit artifacts/research/model-bundles/generated/...json`
+formal-entry-feature-roadmap-audit bundle_json='artifacts/research/model-bundles/generated/us_formal_family_hybrid_20260705T183517.json':
+    node ./scripts/formal-entry-feature-roadmap-audit.mjs --bundle-json {{bundle_json}}
+
 # 离线对比 baseline 与 candidate 在同一 formal dataset 场景窗口里的逐日概率、阈值命中与 base feature contribution 差异。
 # 适合先锁定“哪几天掉得最厉害、哪些特征最该改”，再决定重训方向。
 # 用法：`just formal-probability-compare us_formal_interaction_tail_extmix10_20260602T061401 us_formal_family_hybrid_20260603T144814 us_regional_banks_2023 2022-12-01 2023-03-15`
@@ -332,6 +469,10 @@ formal-train-interaction-tail-tracked:
 formal-train-family-overlay:
     ./scripts/formal-train-family-overlay.ps1
 
+# 训练 family overlay，并把新 bundle / evaluation / manifest / log 固化到 retained-artifacts。
+formal-train-family-overlay-retained:
+    ./scripts/formal-train-family-overlay.ps1 -Retain
+
 # 自动解析最新 main + ext_stress + ext_acute key，只做训练拓扑 dry-run 审计。
 # 用来确认 2011 funding-stress 等 protected extension row 是否已进入 train_topology_repair。
 formal-train-family-overlay-dry-run:
@@ -346,6 +487,14 @@ formal-train-family-overlay-tracked:
 formal-train-family-hybrid:
     ./scripts/formal-train-family-overlay.ps1 -ModelShape family_hybrid_v1
 
+# 训练 family-hybrid 候选，并在命令成功后自动固化其关键训练产物。
+formal-train-family-hybrid-retained:
+    ./scripts/formal-train-family-overlay.ps1 -ModelShape family_hybrid_v1 -Retain
+
+# 以独立 crisis episode 均衡正向样本的权重训练 family-hybrid shadow 候选，并保留产物。
+formal-train-family-hybrid-episode-balanced-retained:
+    ./scripts/formal-train-family-overlay.ps1 -ModelShape family_hybrid_v1 -EpisodeBalanced -Retain
+
 # 使用 family-hybrid 模型形态做训练拓扑 dry-run，不训练、不写 bundle。
 formal-train-family-hybrid-dry-run:
     ./scripts/formal-train-family-overlay.ps1 -DryRun -ModelShape family_hybrid_v1
@@ -353,6 +502,12 @@ formal-train-family-hybrid-dry-run:
 # 和 `formal-train-family-hybrid` 相同，但把 bundle / manifest 显式写到版本化 generated 目录。
 formal-train-family-hybrid-tracked:
     ./scripts/formal-train-family-overlay.ps1 -Tracked -ModelShape family_hybrid_v1
+
+# Leave-one-episode-out（LOEO）验证：对 formal dataset 中每个 >= 20 行的场景轮流整体留出，
+# 重训后检查模型能否在该场景 crisis_start 之前报警。输出 JSON + Markdown 到 artifacts/research/loeo。
+# 用法：`just formal-loeo`（可选追加 `--horizons 20,60 --min-rows-per-fold 20 --output-dir DIR`）。
+formal-loeo:
+    cargo run -p fc-worker -- research pipeline loeo --market-scope financial_system
 
 # 一键训练、发布并激活 formal bundle，然后触发 API reload。
 # 默认走最新 formal dataset；只有显式传 `--dataset-source snapshot` 时才回退旧链路。

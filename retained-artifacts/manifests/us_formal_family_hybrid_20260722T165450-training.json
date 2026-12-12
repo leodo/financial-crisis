@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "retention_id": "us_formal_family_hybrid_20260722T165450-training",
+  "reason": "Rebuilt review-only candidate from formal_v1_sofr_effr_full:20260706_sofr_effr_full_v1 for AI adjudication input recovery",
+  "created_at": "2026-07-22T16:57:12.996Z",
+  "updated_at": "2026-07-22T17:01:44.595Z",
+  "storage": "local_content_addressed_copy",
+  "files": [
+    {
+      "original_path": "artifacts/research/formal-dataset-slices/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice.csv",
+      "retained_object": "retained-artifacts/objects/sha256/f9/f9d9d1dad5d5c194d718039d889a565bb09eeb44260389bc8871ce51671ec0ac",
+      "sha256": "f9d9d1dad5d5c194d718039d889a565bb09eeb44260389bc8871ce51671ec0ac",
+      "size_bytes": 534430270
+    },
+    {
+      "original_path": "artifacts/research/formal-dataset-slices/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice.json",
+      "retained_object": "retained-artifacts/objects/sha256/71/7115d50822cdb6e00fb7448f593d46d9254d14d71e65541a19b4c9114d98c574",
+      "sha256": "7115d50822cdb6e00fb7448f593d46d9254d14d71e65541a19b4c9114d98c574",
+      "size_bytes": 997506661
+    },
+    {
+      "original_path": "artifacts/research/leadtime-audit/episode-adjudication/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-fp-episode-adjudication-60d-manual-review.csv",
+      "retained_object": "retained-artifacts/objects/sha256/2c/2ccab0b771b8502769151cd8d869b2c9ce7900d364de71e5d2731e676b3f81ee",
+      "sha256": "2ccab0b771b8502769151cd8d869b2c9ce7900d364de71e5d2731e676b3f81ee",
+      "size_bytes": 35159
+    },
+    {
+      "original_path": "artifacts/research/leadtime-audit/episode-events/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-fp-episode-adjudication-60d-event-evidence.csv",
+      "retained_object": "retained-artifacts/objects/sha256/e2/e2e714dd848cde24e4ad277feacc5fd7aed6320375b073a95dff1ca344fb5f5e",
+      "sha256": "e2e714dd848cde24e4ad277feacc5fd7aed6320375b073a95dff1ca344fb5f5e",
+      "size_bytes": 169
+    },
+    {
+      "original_path": "artifacts/research/leadtime-audit/episode-evidence/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-fp-episode-adjudication-60d-enriched-manual-review.csv",
+      "retained_object": "retained-artifacts/objects/sha256/18/18f39915c1d06747edac6cb040000c68f401490a3315a3e2959e458317ec55f9",
+      "sha256": "18f39915c1d06747edac6cb040000c68f401490a3315a3e2959e458317ec55f9",
+      "size_bytes": 98594
+    },
+    {
+      "original_path": "artifacts/research/leadtime-audit/episode-evidence/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-fp-episode-adjudication-60d-review-queue.csv",
+      "retained_object": "retained-artifacts/objects/sha256/cf/cfd4a46472ab80b5320b599b10dc296ab472af2e3dd9820fe1010e66c0622e0e",
+      "sha256": "cfd4a46472ab80b5320b599b10dc296ab472af2e3dd9820fe1010e66c0622e0e",
+      "size_bytes": 47566
+    },
+    {
+      "original_path": "artifacts/research/leadtime-audit/episode-evidence/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-fp-episode-adjudication-60d-review-workflow.json",
+      "retained_object": "retained-artifacts/objects/sha256/13/13ccb41e66980c99b4b74ec05ea12ee50be266a90f8762e081ef0a55549e5a20",
+      "sha256": "13ccb41e66980c99b4b74ec05ea12ee50be266a90f8762e081ef0a55549e5a20",
+      "size_bytes": 6091
+    },
+    {
+      "original_path": "artifacts/research/model-bundles/generated/us_formal_family_hybrid_20260722T165450-evaluation.json",
+      "retained_object": "retained-artifacts/objects/sha256/63/637865a6a7ed9cb2f27f443c82744cd0e571f44239c88ca0c9a7933ce35c1fbe",
+      "sha256": "637865a6a7ed9cb2f27f443c82744cd0e571f44239c88ca0c9a7933ce35c1fbe",
+      "size_bytes": 451146
+    },
+    {
+      "original_path": "artifacts/research/model-bundles/generated/us_formal_family_hybrid_20260722T165450.json",
+      "retained_object": "retained-artifacts/objects/sha256/85/85e81d9ce16e6bdf93c6650bacd646b97e80f2d63f336072a8419d3975b7e0b6",
+      "sha256": "85e81d9ce16e6bdf93c6650bacd646b97e80f2d63f336072a8419d3975b7e0b6",
+      "size_bytes": 453003
+    },
+    {
+      "original_path": "artifacts/research/model-releases/generated/us_formal_family_hybrid_20260722T165450.json",
+      "retained_object": "retained-artifacts/objects/sha256/2d/2d7528126ed8e6c2cc2cdbfc2c3ba64af621dbc67f4bed6cd0146c882c2e160d",
+      "sha256": "2d7528126ed8e6c2cc2cdbfc2c3ba64af621dbc67f4bed6cd0146c882c2e160d",
+      "size_bytes": 1372
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval-top-lifecycle-v2-fp-episodes.csv",
+      "retained_object": "retained-artifacts/objects/sha256/c9/c929f6fd53483f23521282c6d7731547b7a65a47f5d03eab6fa06f120ed2460f",
+      "sha256": "c929f6fd53483f23521282c6d7731547b7a65a47f5d03eab6fa06f120ed2460f",
+      "size_bytes": 4372
+    },
+    {
+      "original_path": "artifacts/research/rule-action-policy/us_formal_family_hybrid_20260722T165450-1990-01-01-2026-07-02-formal-probability-slice-rule-action-policy-eval.json",
+      "retained_object": "retained-artifacts/objects/sha256/74/74150c0e2c56e82eb6aea15c5c282a344ff97ac88221b0d28aad8bf6f55ffe53",
+      "sha256": "74150c0e2c56e82eb6aea15c5c282a344ff97ac88221b0d28aad8bf6f55ffe53",
+      "size_bytes": 109339135
+    }
+  ]
+}

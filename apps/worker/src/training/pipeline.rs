@@ -27,12 +27,14 @@ struct PipelineEvaluationReport {
     dataset_label: String,
     model_family: String,
     feature_transform: String,
+    episode_balanced: bool,
     target_label_mode: ProbabilityTargetLabelMode,
     market_scope: String,
     feature_names: Vec<String>,
     training_samples: usize,
     calibration_samples: usize,
     evaluation_samples: usize,
+    actionability_evaluation_samples: usize,
     horizons: Vec<ProbabilityHorizonBundle>,
     actionability: Option<ActionabilityBundle>,
     summary: Option<ProbabilityBundleEvaluation>,
@@ -47,12 +49,14 @@ pub(crate) async fn train_probability_pipeline(
     let training =
         crate::commands::pipeline::load_probability_training_input(store, options).await?;
     log_training_progress(format!(
-        "Loaded probability training input: dataset={} train={} calibration={} evaluation={} features={}",
+        "Loaded probability training input: dataset={} train={} calibration={} evaluation={} actionability_evaluation={} features={} episode_balanced={}",
         training.dataset_label,
         training.train_rows.len(),
         training.calibration_rows.len(),
         training.evaluation_rows.len(),
+        training.actionability_evaluation_rows.len(),
         training.feature_names.len(),
+        options.episode_balanced,
     ));
     let bundle_feature_names = probability_feature_names_for_transform(
         &training.feature_names,
@@ -85,14 +89,16 @@ pub(crate) async fn train_probability_pipeline(
             &overlay_feature_names,
             horizon,
             crisis_prior_label_mode,
+            options.episode_balanced,
         )?;
         log_training_progress(format!("Finished probability horizon {horizon}d."));
         horizons.push(horizon_bundle);
     }
 
     log_training_progress("Training actionability head if eligible...");
-    let actionability = maybe_train_actionability_bundle(&training, &generated_at)?;
-    log_training_progress(if actionability.is_some() {
+    let actionability_training =
+        maybe_train_actionability_bundle(&training, &horizons, &generated_at)?;
+    log_training_progress(if actionability_training.bundle.is_some() {
         "Actionability head enabled for this bundle."
     } else {
         "Actionability head omitted for this bundle."
@@ -100,7 +106,7 @@ pub(crate) async fn train_probability_pipeline(
     let aggregate_evaluation = crate::summarize_bundle_evaluation(&horizons);
     let release_suffix = generated_at.format("%Y%m%dT%H%M%S").to_string();
     let release_id = format!("{}_{}", options.release_prefix, release_suffix);
-    let bundle_note = bundle_note(&training, options, actionability.is_some());
+    let bundle_note = bundle_note(&training, options, &actionability_training);
     let bundle = ProbabilityBundle {
         bundle_id: release_id.clone(),
         market_scope: training.market_scope.clone(),
@@ -114,7 +120,7 @@ pub(crate) async fn train_probability_pipeline(
         note: bundle_note.clone(),
         horizons: horizons.clone(),
         evaluation: Some(aggregate_evaluation.clone()),
-        actionability: actionability.clone(),
+        actionability: actionability_training.bundle.clone(),
     };
 
     let bundle_path = options.output_dir.join(format!("{release_id}.json"));
@@ -168,14 +174,16 @@ pub(crate) async fn train_probability_pipeline(
         dataset_label: training.dataset_label.clone(),
         model_family: options.model_shape.as_str().to_string(),
         feature_transform: options.model_shape.feature_transform().to_string(),
+        episode_balanced: options.episode_balanced,
         target_label_mode: crisis_prior_label_mode,
         market_scope: release.manifest.market_scope.clone(),
         feature_names: bundle_feature_names.clone(),
         training_samples: training.train_rows.len(),
         calibration_samples: training.calibration_rows.len(),
         evaluation_samples: training.evaluation_rows.len(),
+        actionability_evaluation_samples: training.actionability_evaluation_rows.len(),
         horizons,
-        actionability,
+        actionability: actionability_training.bundle.clone(),
         summary: bundle.evaluation.clone(),
     };
 
@@ -301,57 +309,333 @@ fn log_training_progress(message: impl AsRef<str>) {
     let _ = io::stdout().flush();
 }
 
+struct ActionabilityTrainingOutcome {
+    bundle: Option<ActionabilityBundle>,
+    omitted_reason: Option<String>,
+}
+
 fn maybe_train_actionability_bundle(
     training: &ProbabilityTrainingInput,
+    horizons: &[ProbabilityHorizonBundle],
     generated_at: &chrono::DateTime<Utc>,
-) -> anyhow::Result<Option<ActionabilityBundle>> {
+) -> anyhow::Result<ActionabilityTrainingOutcome> {
     if !matches!(training.dataset_source, PipelineDatasetSource::Formal)
         || !training_rows_support_label_mode(
             &training.train_rows,
             &training.calibration_rows,
-            &training.evaluation_rows,
+            &training.actionability_evaluation_rows,
             ProbabilityTargetLabelMode::ActionEpisode,
         )
     {
-        return Ok(None);
+        return Ok(ActionabilityTrainingOutcome {
+            bundle: None,
+            omitted_reason: Some(
+                "dataset does not support episode-native actionability labels".to_string(),
+            ),
+        });
     }
 
-    let candidate = crate::train_actionability_bundle(
+    let trainability_preflight = actionability_trainability_preflight(training);
+    if trainability_preflight.trainable_levels.is_empty() {
+        println!(
+            "Actionability head disabled before fitting because trainability diagnostics failed:"
+        );
+        for rejection in &trainability_preflight.blocked_level_rejections {
+            println!("  - {rejection}");
+        }
+        return Ok(ActionabilityTrainingOutcome {
+            bundle: None,
+            omitted_reason: Some(format!(
+                "trainability preflight failed: {}",
+                trainability_preflight.blocked_level_rejections.join(" | ")
+            )),
+        });
+    }
+    if !trainability_preflight.blocked_level_rejections.is_empty() {
+        println!("Actionability levels skipped by trainability preflight:");
+        for rejection in &trainability_preflight.blocked_level_rejections {
+            println!("  - {rejection}");
+        }
+    }
+
+    let mut candidate = crate::train_actionability_bundle(
         &training.train_rows,
         &training.calibration_rows,
-        &training.evaluation_rows,
+        &training.actionability_evaluation_rows,
         &training.feature_names,
+        horizons,
+        &trainability_preflight.trainable_levels,
         &generated_at.format("%Y%m%dT%H%M%S").to_string(),
     )?;
-    let guard_regressions = crate::actionability_bundle_quality_regressions(&candidate);
-    if guard_regressions.is_empty() {
-        Ok(Some(candidate))
-    } else {
-        println!("Actionability head disabled for this release:");
-        for regression in &guard_regressions {
+    let mut accepted_levels = Vec::new();
+    let mut rejected_regressions = Vec::new();
+    for level in candidate.levels {
+        log_actionability_level_diagnostics(&level);
+        let level_regressions =
+            crate::actionability::actionability_level_quality_regressions(&level);
+        if level_regressions.is_empty() {
+            accepted_levels.push(level);
+        } else {
+            rejected_regressions.extend(level_regressions);
+        }
+    }
+    candidate.levels = accepted_levels;
+
+    if !rejected_regressions.is_empty() {
+        println!("Actionability levels disabled for this release:");
+        for regression in &rejected_regressions {
             println!("  - {regression}");
         }
-        Ok(None)
     }
+
+    if candidate.levels.is_empty() {
+        println!("Actionability head disabled because no level passed quality gates.");
+        Ok(ActionabilityTrainingOutcome {
+            bundle: None,
+            omitted_reason: Some(format!(
+                "evaluation quality gates failed: {}",
+                rejected_regressions.join("; ")
+            )),
+        })
+    } else {
+        Ok(ActionabilityTrainingOutcome {
+            bundle: Some(candidate),
+            omitted_reason: None,
+        })
+    }
+}
+
+struct ActionabilityTrainabilityPreflight {
+    trainable_levels: Vec<crate::actionability::ActionabilityLevelTrainingPlan>,
+    blocked_level_rejections: Vec<String>,
+}
+
+fn actionability_trainability_preflight(
+    training: &ProbabilityTrainingInput,
+) -> ActionabilityTrainabilityPreflight {
+    let levels = [
+        fc_domain::ActionabilityLevel::Prepare,
+        fc_domain::ActionabilityLevel::Hedge,
+        fc_domain::ActionabilityLevel::Defend,
+    ];
+    let mut diagnostics = Vec::new();
+    let mut trainable_levels = Vec::new();
+    let mut blocked_level_rejections = Vec::new();
+
+    for level in levels.iter().copied() {
+        let plan = crate::actionability::actionability_level_training_plan(level);
+        let level_diagnostics = [
+            crate::actionability::actionability_trainability_diagnostic_for_policy(
+                "train",
+                level,
+                &training.train_rows,
+                plan.policy,
+            ),
+            crate::actionability::actionability_trainability_diagnostic_for_policy(
+                "calibration",
+                level,
+                &training.calibration_rows,
+                plan.policy,
+            ),
+            crate::actionability::actionability_trainability_diagnostic_for_policy(
+                "evaluation",
+                level,
+                &training.actionability_evaluation_rows,
+                plan.policy,
+            ),
+        ];
+        let blocking_issues = level_diagnostics
+            .iter()
+            .flat_map(|diagnostic| {
+                crate::actionability::actionability_trainability_blocking_issues(diagnostic)
+                    .into_iter()
+                    .map(|issue| format!("{}:{}", diagnostic.split_name, issue))
+            })
+            .collect::<Vec<_>>();
+        let top_demoted_contributors =
+            actionability_trainability_top_demoted_contributors(&level_diagnostics);
+
+        if blocking_issues.is_empty() {
+            trainable_levels.push(plan);
+        } else {
+            let mut message = format!(
+                "{} trainability blockers under policy {}: {}",
+                crate::actionability_level_text(level),
+                plan.policy.as_str(),
+                blocking_issues.join("; ")
+            );
+            if !top_demoted_contributors.is_empty() {
+                message.push_str("; top_demoted_contributors: ");
+                message.push_str(&top_demoted_contributors.join("|"));
+            }
+            blocked_level_rejections.push(message);
+        }
+        diagnostics.extend(level_diagnostics);
+    }
+
+    for diagnostic in &diagnostics {
+        crate::actionability::log_actionability_trainability_diagnostic(diagnostic);
+    }
+    log_actionability_trainability_policy_probe(training);
+
+    ActionabilityTrainabilityPreflight {
+        trainable_levels,
+        blocked_level_rejections,
+    }
+}
+
+fn log_actionability_trainability_policy_probe(training: &ProbabilityTrainingInput) {
+    let policy =
+        crate::actionability::ActionabilityTrainabilityPolicy::MixedSystemicProtectedPrimaryProbe;
+    println!(
+        "Actionability trainability policy probe: policy={} (diagnostic only; formal training remains strict_independent)",
+        policy.as_str()
+    );
+    for level in [
+        fc_domain::ActionabilityLevel::Prepare,
+        fc_domain::ActionabilityLevel::Hedge,
+        fc_domain::ActionabilityLevel::Defend,
+    ] {
+        let diagnostics = [
+            crate::actionability::actionability_trainability_diagnostic_for_policy(
+                "train",
+                level,
+                &training.train_rows,
+                policy,
+            ),
+            crate::actionability::actionability_trainability_diagnostic_for_policy(
+                "calibration",
+                level,
+                &training.calibration_rows,
+                policy,
+            ),
+            crate::actionability::actionability_trainability_diagnostic_for_policy(
+                "evaluation",
+                level,
+                &training.actionability_evaluation_rows,
+                policy,
+            ),
+        ];
+        for diagnostic in &diagnostics {
+            crate::actionability::log_actionability_trainability_diagnostic(diagnostic);
+        }
+        let remaining_blockers = diagnostics
+            .iter()
+            .flat_map(|diagnostic| {
+                crate::actionability::actionability_trainability_blocking_issues(diagnostic)
+                    .into_iter()
+                    .map(|issue| format!("{}:{issue}", diagnostic.split_name))
+            })
+            .collect::<Vec<_>>();
+        let status = if remaining_blockers.is_empty() {
+            "would_pass_preflight"
+        } else {
+            "still_blocked"
+        };
+        println!(
+            "  actionability_trainability_policy_probe level={} policy={} status={} remaining_blockers={}",
+            crate::actionability_level_text(level),
+            policy.as_str(),
+            status,
+            if remaining_blockers.is_empty() {
+                "none".to_string()
+            } else {
+                remaining_blockers.join(";")
+            }
+        );
+    }
+}
+
+fn actionability_trainability_top_demoted_contributors(
+    diagnostics: &[crate::actionability::ActionabilityTrainabilityDiagnostic],
+) -> Vec<String> {
+    let mut counts = std::collections::BTreeMap::<String, usize>::new();
+    for diagnostic in diagnostics {
+        for item in diagnostic
+            .demoted_protected_positive_scenario_roles
+            .iter()
+            .chain(
+                diagnostic
+                    .demoted_unsupported_positive_scenario_roles
+                    .iter(),
+            )
+        {
+            if let Some((scenario_role, count_text)) = item.rsplit_once('=') {
+                let count = count_text.parse::<usize>().unwrap_or(0);
+                *counts.entry(scenario_role.to_string()).or_default() += count;
+            }
+        }
+    }
+
+    let mut sorted_counts = counts.into_iter().collect::<Vec<_>>();
+    sorted_counts.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+    sorted_counts
+        .into_iter()
+        .take(5)
+        .map(|(scenario_role, count)| format!("{scenario_role}={count}"))
+        .collect::<Vec<_>>()
+}
+
+fn log_actionability_level_diagnostics(level: &fc_domain::ActionabilityLevelBundle) {
+    let Some(summary) = level.evaluation.actionability.as_ref() else {
+        println!(
+            "  actionability_diag {} horizon={} threshold={:.3} no_summary",
+            crate::actionability_level_text(level.level),
+            level.proxy_horizon_days,
+            level.decision_threshold
+        );
+        return;
+    };
+
+    println!(
+        "  actionability_diag {} horizon={} threshold={:.3} predicted={} actual={} false_positive={} precision={} advance={} late={} missed={}",
+        crate::actionability_level_text(level.level),
+        level.proxy_horizon_days,
+        summary.threshold,
+        summary.predicted_positive_count,
+        summary.actual_positive_count,
+        summary.false_positive_count,
+        format_optional_rate(summary.precision_at_threshold),
+        format_optional_rate(summary.advance_warning_rate),
+        format_optional_rate(summary.late_confirmation_rate),
+        format_optional_rate(summary.missed_rate),
+    );
+}
+
+fn format_optional_rate(value: Option<f64>) -> String {
+    value
+        .map(|rate| format!("{:.1}%", rate * 100.0))
+        .unwrap_or_else(|| "n/a".to_string())
 }
 
 fn bundle_note(
     training: &ProbabilityTrainingInput,
     options: &PipelineTrainOptions,
-    actionability_enabled: bool,
+    actionability: &ActionabilityTrainingOutcome,
 ) -> String {
     match training.dataset_source {
-        PipelineDatasetSource::Formal => format!(
-            "Formal bundle trained from persisted formal dataset {} built from raw observations -> feature snapshots -> scenario labels; model_shape={} feature_transform={}; crisis-prior head uses forward-crisis labels, and {}.",
-            training.dataset_label,
-            options.model_shape.as_str(),
-            options.model_shape.feature_transform(),
-            if actionability_enabled {
+        PipelineDatasetSource::Formal => {
+            let actionability_note = if actionability.bundle.is_some() {
                 "actionability head uses episode-native prepare/hedge/defend labels when quality gates pass"
+                    .to_string()
             } else {
-                "independent actionability head was omitted because evaluation quality gates did not pass, so runtime falls back to probability-context fusion"
-            }
-        ),
+                format!(
+                    "independent actionability head was omitted because {}, so runtime falls back to probability-context fusion",
+                    actionability
+                        .omitted_reason
+                        .as_deref()
+                        .unwrap_or("the training pipeline did not produce an accepted actionability bundle")
+                )
+            };
+            format!(
+                "Formal bundle trained from persisted formal dataset {} built from raw observations -> feature snapshots -> scenario labels; model_shape={} feature_transform={} episode_balanced={}; crisis-prior head uses forward-crisis labels, and {}.",
+                training.dataset_label,
+                options.model_shape.as_str(),
+                options.model_shape.feature_transform(),
+                options.episode_balanced,
+                actionability_note
+            )
+        }
         PipelineDatasetSource::Snapshot => {
             "Transitional formal bundle trained from persisted heuristic prediction snapshots, calibrated with chronological holdout slices, and reweighted toward positive warning windows under severe class imbalance. This path is research-only: generated manifests are marked candidate/shadow and must not be activated as formal releases.".to_string()
         }

@@ -7,8 +7,12 @@ $VersionedArtifactRoots = @(
     "reports/formal-dataset"
 )
 
-$IgnoredArtifactRoots = @(
+$ResearchArtifactRoots = @(
     "artifacts/research"
+)
+
+$DisposableArtifactRoots = @(
+    "artifacts/tmp"
 )
 
 function Invoke-GitLines {
@@ -49,9 +53,16 @@ foreach ($root in $VersionedArtifactRoots) {
 }
 
 $ignoredResearchArtifacts = @()
-foreach ($root in $IgnoredArtifactRoots) {
+foreach ($root in $ResearchArtifactRoots) {
     $ignoredResearchArtifacts += Invoke-GitLines @("ls-files", "--others", "-i", "--exclude-standard", "--", $root)
 }
+
+$disposableArtifacts = @()
+foreach ($root in $DisposableArtifactRoots) {
+    $disposableArtifacts += Invoke-GitLines @("ls-files", "--others", "-i", "--exclude-standard", "--", $root)
+}
+
+$retentionManifests = Invoke-GitLines @("ls-files", "--others", "--cached", "--", "retained-artifacts/manifests")
 
 Write-Host "Artifact status"
 Write-Host "==============="
@@ -61,7 +72,11 @@ Write-List "Untracked files in versioned artifact directories:" $untrackedVersio
 Write-Host ""
 Write-List "Ignored generated files in versioned artifact directories:" $ignoredVersionedArtifacts
 Write-Host ""
-Write-List "Ignored research artifacts:" $ignoredResearchArtifacts
+Write-List "Disposable artifacts (safe-clean zone):" $disposableArtifacts
+Write-Host ""
+Write-List "Ignored research artifacts (not safe for bulk cleanup):" $ignoredResearchArtifacts
+Write-Host ""
+Write-List "Retention manifests:" $retentionManifests
 
 if ($stagedVersionedArtifacts.Count -gt 0 -and $env:ALLOW_TRACKED_ARTIFACTS -ne "1") {
     Write-Host ""

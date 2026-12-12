@@ -1,4 +1,6 @@
-use fc_domain::ProbabilityThresholdRepairCandidateDiagnostics;
+use fc_domain::{
+    ProbabilityThresholdRepairCandidateDiagnostics, RegimeSeparationEvaluationSummary,
+};
 
 use super::super::ProbabilityThresholdRegimeHitSummary;
 use super::{
@@ -47,6 +49,22 @@ fn regime_floor_over_tight_base_threshold(horizon_days: u32) -> f64 {
         60 => 0.75,
         20 => 0.85,
         _ => 1.0,
+    }
+}
+
+fn high_confidence_over_tight_repair_floor(horizon_days: u32) -> f64 {
+    match horizon_days {
+        60 => 0.30,
+        20 => 0.68,
+        _ => 0.005,
+    }
+}
+
+fn unsupported_positive_window_fail_closed_threshold(horizon_days: u32) -> Option<f64> {
+    match horizon_days {
+        20 => Some(0.30),
+        60 => Some(0.30),
+        _ => None,
     }
 }
 
@@ -169,6 +187,20 @@ fn threshold_has_usable_positive_window_support(
                 >= hits.cooldown_hit_rate() + regime_floor_min_gap_vs_normal(horizon_days))
 }
 
+fn threshold_has_partial_positive_window_support(
+    hits: ProbabilityThresholdRegimeHitSummary,
+    horizon_days: u32,
+) -> bool {
+    if !matches!(horizon_days, 20 | 60) || hits.positive_window_row_count == 0 {
+        return true;
+    }
+
+    let positive_window_hit_rate = hits.positive_window_hit_rate();
+    hits.positive_window_hit_count > 0
+        && positive_window_hit_rate > hits.normal_hit_rate()
+        && (hits.cooldown_row_count == 0 || positive_window_hit_rate >= hits.cooldown_hit_rate())
+}
+
 pub(in super::super) fn threshold_has_usable_forward_crisis_support(
     hits: ProbabilityThresholdRegimeHitSummary,
     horizon_days: u32,
@@ -180,11 +212,21 @@ pub(in super::super) fn threshold_has_usable_forward_crisis_support(
 fn threshold_has_usable_repair_candidate_support(
     hits: ProbabilityThresholdRegimeHitSummary,
     horizon_days: u32,
+    threshold: f64,
 ) -> bool {
     let positive_window_supported =
         threshold_has_usable_positive_window_support(hits, horizon_days);
     if horizon_days == 20 {
-        return positive_window_supported;
+        return positive_window_supported
+            || (threshold >= high_confidence_over_tight_repair_floor(horizon_days)
+                && threshold_has_partial_positive_window_support(hits, horizon_days)
+                && hits.positive_window_hit_rate() >= 0.05
+                && (hits.positive_window_hit_rate() - hits.normal_hit_rate())
+                    >= regime_floor_min_gap_vs_normal(horizon_days)
+                && (hits.cooldown_row_count == 0
+                    || hits.positive_window_hit_rate()
+                        >= hits.cooldown_hit_rate()
+                            + regime_floor_min_gap_vs_normal(horizon_days)));
     }
 
     threshold_has_usable_early_warning_support(hits, horizon_days) && positive_window_supported
@@ -217,7 +259,7 @@ fn assess_probability_threshold_repair_candidate(
     );
     let reason = if hits.early_warning_hit_count == 0 {
         "no_early_warning_hit"
-    } else if !threshold_has_usable_repair_candidate_support(hits, horizon_days) {
+    } else if !threshold_has_usable_repair_candidate_support(hits, horizon_days, threshold) {
         "regime_support_rejected"
     } else if !evidence.has_true_positive_support() || evidence.predicted_positive_count == 0 {
         "no_positive_support"
@@ -375,7 +417,12 @@ fn threshold_has_over_tight_repair_candidate(
 
         let hits =
             probability_threshold_regime_hit_summary(probabilities, rows, horizon_days, threshold);
-        if !threshold_has_usable_repair_candidate_support(hits, horizon_days) {
+        if matches!(horizon_days, 20 | 60)
+            && threshold < high_confidence_over_tight_repair_floor(horizon_days)
+        {
+            continue;
+        }
+        if !threshold_has_usable_repair_candidate_support(hits, horizon_days, threshold) {
             continue;
         }
 
@@ -465,10 +512,34 @@ pub(crate) fn adjust_probability_decision_threshold_for_regime_support(
         return base_threshold;
     };
 
+    // Policy cap from docs/roadmap/status-assessment-20260705.md bottleneck #1:
+    // the adjusted decision threshold must stay at or below the realized
+    // positive-window average probability on the calibration rows. Without this
+    // cap the repair can clamp the alarm threshold above every score the model
+    // ever produces (the historical 0.99 case), which zeroes out
+    // timely_warning_rate and actionable_precision regardless of model quality.
+    let positive_window_threshold_cap = positive_window_decision_threshold_cap(&regime_summary);
+    let cap_to_positive_window = |threshold: f64| -> f64 {
+        match positive_window_threshold_cap {
+            Some(cap) => crate::round3(threshold.min(cap)),
+            None => crate::round3(threshold),
+        }
+    };
+
     let base_hits =
         probability_threshold_regime_hit_summary(probabilities, rows, horizon_days, base_threshold);
     if threshold_has_usable_forward_crisis_support(base_hits, horizon_days) {
-        return base_threshold;
+        return cap_to_positive_window(base_threshold);
+    }
+    if unsupported_positive_window_fail_closed_threshold(horizon_days)
+        .is_some_and(|floor| base_threshold < floor)
+        && !threshold_has_usable_positive_window_support(base_hits, horizon_days)
+        && !threshold_has_partial_positive_window_support(base_hits, horizon_days)
+    {
+        return cap_to_positive_window(
+            unsupported_positive_window_fail_closed_threshold(horizon_days)
+                .unwrap_or(base_threshold),
+        );
     }
 
     let positive_pool = probability_threshold_positive_evidence(
@@ -481,7 +552,13 @@ pub(crate) fn adjust_probability_decision_threshold_for_regime_support(
     let actual_positive_count = positive_pool.effective_positive_count_for_ceiling();
     let positive_count = positive_pool.effective_positive_mass;
     if positive_count <= 0.0 {
-        return base_threshold;
+        return cap_to_positive_window(base_threshold);
+    }
+    if horizon_days == 20
+        && base_threshold >= regime_floor_over_tight_base_threshold(horizon_days)
+        && positive_pool.actual_positive_count == 0
+    {
+        return cap_to_positive_window(base_threshold);
     }
 
     let early_warning_regime = super::super::super::probability_early_warning_regime(horizon_days);
@@ -494,6 +571,24 @@ pub(crate) fn adjust_probability_decision_threshold_for_regime_support(
 
     let relaxed_prediction_ceiling =
         regime_aware_threshold_prediction_ceiling(actual_positive_count, horizon_days);
+    if !threshold_has_usable_positive_window_support(base_hits, horizon_days)
+        && unsupported_positive_window_fail_closed_threshold(horizon_days)
+            .is_some_and(|floor| base_threshold < floor)
+        && !threshold_has_partial_positive_window_support(base_hits, horizon_days)
+        && !threshold_has_over_tight_repair_candidate(
+            probabilities,
+            labels,
+            rows,
+            horizon_days,
+            base_threshold,
+            relaxed_prediction_ceiling,
+        )
+    {
+        return cap_to_positive_window(
+            unsupported_positive_window_fail_closed_threshold(horizon_days)
+                .unwrap_or(base_threshold),
+        );
+    }
     let early_warning_cap_candidate =
         if early_warning_probability_cap > 0.0 && early_warning_probability_cap < base_threshold {
             Some(crate::round3(early_warning_probability_cap).clamp(0.005, base_threshold))
@@ -531,21 +626,41 @@ pub(crate) fn adjust_probability_decision_threshold_for_regime_support(
             relaxed_prediction_ceiling,
         )
     };
+    if horizon_days == 60
+        && base_hits.cooldown_row_count > 0
+        && base_hits.positive_window_row_count > 0
+        && base_hits.positive_window_hit_count > 0
+        && base_hits.cooldown_hit_rate() >= base_hits.positive_window_hit_rate()
+    {
+        let conservative = conservative_threshold();
+        if conservative > base_threshold {
+            return cap_to_positive_window(crate::round3(conservative).clamp(base_threshold, 0.99));
+        }
+        return cap_to_positive_window(0.99);
+    }
     if regime_summary
         .early_warning_lift_vs_normal
         .unwrap_or_default()
         < 1.5
         && !over_tight_base_threshold
     {
-        return crate::round3(conservative_threshold()).clamp(base_threshold, 0.99);
+        return cap_to_positive_window(
+            crate::round3(conservative_threshold()).clamp(base_threshold, 0.99),
+        );
     }
 
     let beta_sq = probability_threshold_beta_sq(horizon_days);
     let mut best_score = None::<(bool, bool, i64, i64, i64, i64, i64, i64, i64)>;
     let mut best_threshold = base_threshold;
+    let repair_candidate_floor =
+        if horizon_days == 60 || (horizon_days == 20 && over_tight_base_threshold) {
+            high_confidence_over_tight_repair_floor(horizon_days)
+        } else {
+            0.005
+        };
 
     for threshold in probability_threshold_candidates(probabilities) {
-        if threshold >= base_threshold {
+        if threshold >= base_threshold || threshold < repair_candidate_floor {
             continue;
         }
 
@@ -555,7 +670,7 @@ pub(crate) fn adjust_probability_decision_threshold_for_regime_support(
         if hits.early_warning_hit_count == 0 {
             continue;
         }
-        if !threshold_has_usable_repair_candidate_support(hits, horizon_days) {
+        if !threshold_has_usable_repair_candidate_support(hits, horizon_days, threshold) {
             continue;
         }
 
@@ -605,14 +720,38 @@ pub(crate) fn adjust_probability_decision_threshold_for_regime_support(
         best_threshold.min(early_warning_probability_cap)
     } else if best_score.is_some() {
         best_threshold
+    } else if horizon_days == 20 && over_tight_base_threshold {
+        base_threshold
     } else {
         conservative_threshold()
     };
 
     let lower_bound = if best_score.is_some() {
-        0.005
+        match horizon_days {
+            60 => high_confidence_over_tight_repair_floor(horizon_days),
+            _ => 0.005,
+        }
     } else {
         base_threshold
     };
-    crate::round3(repaired_threshold).clamp(lower_bound, 0.99)
+    cap_to_positive_window(crate::round3(repaired_threshold).clamp(lower_bound, 0.99))
+}
+
+/// Returns the realized positive-window average probability as an upper cap for
+/// the adjusted decision threshold, or `None` when the calibration rows carry
+/// no usable positive-window evidence. See bottleneck #1 in
+/// docs/roadmap/status-assessment-20260705.md: a threshold above the positive
+/// window average is unreachable by the model's own positive-window scores and
+/// silently zeroes out every warning metric.
+fn positive_window_decision_threshold_cap(
+    regime_summary: &RegimeSeparationEvaluationSummary,
+) -> Option<f64> {
+    if regime_summary.positive_window_sample_count == 0 {
+        return None;
+    }
+    let average = regime_summary.positive_window_avg_probability;
+    if !average.is_finite() || average <= 0.0 {
+        return None;
+    }
+    Some(crate::round3(average))
 }

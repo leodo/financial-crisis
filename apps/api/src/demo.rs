@@ -34,7 +34,8 @@ use crate::AppData;
 pub(crate) const FORMAL_MAIN_FEATURE_SET_PREFIX: &str = "feature_formal_v1_main";
 pub(crate) const FORMAL_MAIN_TREND_FEATURE_SET_PREFIX: &str = "feature_formal_v1_trend";
 #[cfg_attr(not(test), allow(dead_code))]
-pub(crate) const FORMAL_MAIN_FEATURE_SET_VERSION: &str = "feature_formal_v1_main_20260606_gatefix";
+pub(crate) const FORMAL_MAIN_FEATURE_SET_VERSION: &str =
+    "feature_formal_v1_main_20260704_macrofragility";
 pub(crate) const FORMAL_MAIN_LABEL_VERSION: &str = "formal_label_v1_main";
 
 pub(crate) fn is_formal_main_feature_set(feature_set_version: &str, label_version: &str) -> bool {

@@ -182,6 +182,7 @@ pub(super) async fn load_formal_training_dataset(
             )
         })
         .collect::<Vec<_>>();
+    let mut actionability_evaluation_rows = evaluation_rows.clone();
 
     let topology_repair_summary =
         apply_formal_topology_repairs(&mut train_rows, &mut calibration_rows, &mut evaluation_rows);
@@ -189,6 +190,7 @@ pub(super) async fn load_formal_training_dataset(
     train_rows.sort_by_key(|row| row.as_of_date);
     calibration_rows.sort_by_key(|row| row.as_of_date);
     evaluation_rows.sort_by_key(|row| row.as_of_date);
+    actionability_evaluation_rows.sort_by_key(|row| row.as_of_date);
 
     if train_rows.is_empty() || calibration_rows.is_empty() || evaluation_rows.is_empty() {
         bail!(
@@ -231,6 +233,7 @@ pub(super) async fn load_formal_training_dataset(
         train_rows,
         calibration_rows,
         evaluation_rows,
+        actionability_evaluation_rows,
     })
 }
 
@@ -248,7 +251,7 @@ async fn resolve_formal_training_dataset_key(
     .await
 }
 
-fn formal_row_to_training_row(
+pub(crate) fn formal_row_to_training_row(
     row: &FormalDatasetRowRecord,
     positive_scenarios: &[crate::CrisisScenario],
     context_scenarios: &[crate::CrisisScenario],

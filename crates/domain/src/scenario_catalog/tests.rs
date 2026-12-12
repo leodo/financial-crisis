@@ -21,7 +21,8 @@ fn embedded_catalog_contains_main_and_extension_sets() {
     let ext = catalog
         .scenarios_for_label_set("formal_label_v1_ext_acute")
         .expect("extension label set");
-    assert_eq!(ext.len(), 2);
+    // black_monday_1987, ltcm_1998, + nov_2026_risk_off (added 2026-12-11).
+    assert_eq!(ext.len(), 3);
     let protected_ext = catalog
         .scenarios_for_label_set("formal_label_v1_ext_stress")
         .expect("protected extension label set");

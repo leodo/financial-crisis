@@ -3,6 +3,7 @@ pub(crate) const DEFAULT_RELEASE_PROBABILITY_SLICE_OUTPUT_DIR: &str =
     "artifacts/research/release-probability-slices";
 pub(crate) const DEFAULT_FORMAL_PROBABILITY_COMPARE_OUTPUT_DIR: &str =
     "artifacts/research/formal-probability-compares";
+pub(crate) const DEFAULT_RELEASE_EVAL_REPORT_OUTPUT_DIR: &str = "artifacts/research/eval-report";
 pub(crate) const DEFAULT_FORMAL_DATASET_SUMMARY_OUTPUT_DIR: &str =
     "artifacts/research/formal-dataset";
 pub(crate) const DEFAULT_FORMAL_DATASET_SLICE_OUTPUT_DIR: &str =

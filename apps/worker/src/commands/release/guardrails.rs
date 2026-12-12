@@ -15,7 +15,10 @@ pub(crate) fn build_release_actionability_review(
     let Some(actionability) = bundle.actionability.as_ref() else {
         return Ok(disabled_actionability_review(
             release,
-            "This release has no independent actionability head; release review only applies runtime guardrails.",
+            format!(
+                "This release has no independent actionability head; release review only applies runtime guardrails. Bundle note: {}",
+                bundle.note
+            ),
         ));
     };
 
@@ -102,6 +105,13 @@ pub(crate) fn compare_actionability_guardrails(
     for level in &review.levels {
         let level_name = crate::actionability_level_text(level.level);
         let policy = crate::actionability_guardrail_policy(level.level, level.proxy_horizon_days);
+
+        if level.threshold < policy.min_decision_threshold {
+            regressions.push(format!(
+                "actionability {level_name} decision threshold {:.3} is below required {:.3}",
+                level.threshold, policy.min_decision_threshold
+            ));
+        }
 
         if level.scenario_count < policy.min_scenario_count {
             regressions.push(format!(
@@ -259,6 +269,11 @@ fn probability_threshold_acceptance_regression(
 
     if horizon.positive_window_sample_count > 0
         && threshold > horizon.positive_window_avg_probability + 0.005
+        && !mandatory_role_positive_window_supports_threshold(
+            bundle,
+            horizon.horizon_days,
+            threshold,
+        )
     {
         return Some(format!(
             "{}d decision threshold {} sits above positive_window avg {} in bundle evaluation",
@@ -289,6 +304,24 @@ fn probability_threshold_acceptance_regression(
     }
 
     None
+}
+
+fn mandatory_role_positive_window_supports_threshold(
+    bundle: &fc_domain::ProbabilityBundle,
+    horizon_days: u32,
+    threshold: f64,
+) -> bool {
+    bundle
+        .evaluation
+        .as_ref()
+        .into_iter()
+        .flat_map(|evaluation| &evaluation.role_regime_separation_summaries)
+        .any(|summary| {
+            summary.horizon_days == horizon_days
+                && summary.scenario_training_role == "mandatory"
+                && summary.positive_window_sample_count > 0
+                && threshold <= summary.positive_window_avg_probability + 0.005
+        })
 }
 
 pub(crate) fn compare_operational_guardrails(
@@ -640,6 +673,47 @@ mod tests {
         }
     }
 
+    fn formal_release_with_bundle(bundle: &fc_domain::ProbabilityBundle) -> ModelReleaseRecord {
+        let bundle_path = std::env::temp_dir().join(format!(
+            "fc-actionability-review-{}.json",
+            chrono::Utc::now()
+                .timestamp_nanos_opt()
+                .unwrap_or_default()
+                .unsigned_abs()
+        ));
+        std::fs::write(&bundle_path, serde_json::to_string_pretty(bundle).unwrap()).unwrap();
+        ModelReleaseRecord {
+            manifest: fc_domain::ModelReleaseManifest {
+                release_id: bundle.bundle_id.clone(),
+                market_scope: bundle.market_scope.clone(),
+                status: "approved".to_string(),
+                probability_mode: bundle.probability_mode.clone(),
+                serving_status: "healthy".to_string(),
+                bundle_uri: bundle_path.to_string_lossy().to_string(),
+                feature_set_version: crate::DEFAULT_FORMAL_FEATURE_SET_VERSION.to_string(),
+                label_version: "formal_label_v1_main".to_string(),
+                prob_model_version: "prob".to_string(),
+                calibration_version: "calib".to_string(),
+                posture_policy_version: "posture".to_string(),
+                action_playbook_version: "playbook".to_string(),
+                point_in_time_mode: "best_effort".to_string(),
+                training_range_start: None,
+                training_range_end: None,
+                calibration_range_start: None,
+                calibration_range_end: None,
+                evaluation_range_start: None,
+                evaluation_range_end: None,
+                brier_score: None,
+                log_loss: None,
+                ece: None,
+                note: "test formal release".to_string(),
+            },
+            created_at: chrono::Utc::now(),
+            activated_at: None,
+            retired_at: None,
+        }
+    }
+
     fn runtime_separation_summary(
         horizon_days: u32,
         positive_window_avg_probability: f64,
@@ -715,6 +789,39 @@ mod tests {
         assert!(review.guard_passed);
         assert!(review.levels.is_empty());
         assert!(review.note.contains("heuristic MVP"));
+    }
+
+    #[test]
+    fn actionability_review_preserves_disabled_bundle_trainability_note() {
+        let bundle = fc_domain::ProbabilityBundle {
+            bundle_id: "candidate_without_actionability_head".to_string(),
+            market_scope: "financial_system".to_string(),
+            probability_mode: "formal_bundle_v1".to_string(),
+            model_family: fc_domain::PROBABILITY_MODEL_FAMILY_LINEAR_V1.to_string(),
+            feature_transform: fc_domain::PROBABILITY_FEATURE_TRANSFORM_IDENTITY_V1.to_string(),
+            created_at: chrono::Utc::now(),
+            feature_names: Vec::new(),
+            monotonic_min_gap_5d_to_20d: 0.02,
+            monotonic_min_gap_20d_to_60d: 0.03,
+            note: "independent actionability head was omitted because trainability preflight failed: prepare trainability blockers: train:insufficient_independent_eligible_episodes:2<4; top_demoted_contributors: us_dotcom_unwind_2000(candidate_optional)=776|us_funding_stress_2011(extension_only)=582".to_string(),
+            horizons: Vec::new(),
+            evaluation: None,
+            actionability: None,
+        };
+        let release = formal_release_with_bundle(&bundle);
+        let bundle_path = release.manifest.bundle_uri.clone();
+
+        let review = build_release_actionability_review(&release)
+            .expect("formal bundle without actionability should still build disabled review");
+
+        let _ = std::fs::remove_file(bundle_path);
+        assert!(!review.enabled);
+        assert!(review.guard_passed);
+        assert!(review.levels.is_empty());
+        assert!(review.note.contains("Bundle note:"));
+        assert!(review.note.contains("trainability preflight failed"));
+        assert!(review.note.contains("top_demoted_contributors"));
+        assert!(review.note.contains("us_dotcom_unwind_2000"));
     }
 
     #[test]

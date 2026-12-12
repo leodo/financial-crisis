@@ -103,7 +103,7 @@ fn time_to_risk_bucket_keeps_months_for_long_window_prepare_continuity() {
         53.5,
         62.6,
         42.3,
-        43.8,
+        48.3,
         40.0,
         &quiet_jpy_carry(20.0),
         ProbabilityActionThresholds {
@@ -169,7 +169,7 @@ fn time_to_risk_bucket_uses_support_actionability_for_continuity_without_trigger
         53.5,
         62.6,
         42.3,
-        43.8,
+        48.3,
         40.0,
         &quiet_jpy_carry(20.0),
         ProbabilityActionThresholds {
@@ -385,4 +385,39 @@ fn time_to_risk_bucket_promotes_months_for_probability_plateau_without_actionabi
     );
 
     assert_eq!(bucket, TimeToRiskBucket::Months);
+}
+
+#[test]
+fn time_to_risk_bucket_blocks_low_actionability_probability_plateau_without_trigger_confirmation() {
+    let bucket = build_time_to_risk_bucket(
+        &ProbabilityBlock {
+            p_5d: 0.009,
+            p_20d: 0.876,
+            p_60d: 0.726,
+        },
+        Some(0.726),
+        Some(&ActionabilityBlock {
+            prepare: 0.177,
+            hedge: 0.08,
+            defend: 0.0,
+        }),
+        Some(&ActionabilityBlock {
+            prepare: 0.177,
+            hedge: 0.08,
+            defend: 0.0,
+        }),
+        49.3,
+        55.2,
+        42.0,
+        56.0,
+        34.0,
+        &quiet_jpy_carry(20.0),
+        ProbabilityActionThresholds {
+            prepare_p60d: 0.12,
+            hedge_p20d: 0.06,
+            defend_p5d: 0.05,
+        },
+    );
+
+    assert_eq!(bucket, TimeToRiskBucket::Normal);
 }

@@ -33,7 +33,21 @@
 
 ## 2. 生成工件分级
 
-### 2.1 A 类：临时实验工件
+### 2.1 A0 类：可清理临时工件
+
+用途：
+
+- smoke test；
+- 可随时重跑的中间文件；
+- 不被任何文档、release、裁决或结论引用的 scratch output。
+
+规则：
+
+- 只输出到 `artifacts/tmp/**`；
+- 这是唯一默认允许批量清理的 artifact 目录；
+- 一旦被研究结论引用，就必须移出该目录或进入 retention gate。
+
+### 2.2 A1 类：工作研究工件
 
 用途：
 
@@ -47,7 +61,8 @@
 - 默认输出到 `artifacts/research/**`
 - 由 `.gitignore` 忽略
 - 可以重复覆盖
-- 不作为仓库内长期证据
+- 忽略不等于可删除，不允许把整个目录当临时目录批量清理
+- 被 release、裁决或结论引用前，必须用 retention manifest 固化不可重建依赖
 
 默认目录：
 
@@ -58,7 +73,7 @@ artifacts/research/release-review
 artifacts/research/formal-dataset
 ```
 
-### 2.2 B 类：可追踪研究证据
+### 2.3 B 类：可追踪研究证据
 
 用途：
 
@@ -71,6 +86,8 @@ artifacts/research/formal-dataset
 - 显式输出到版本化目录
 - 进入 Git 前，必须能回答“为什么这份证据值得长期保留”
 - 不允许把整轮实验的所有副产物都直接推进来
+- 大文件保存在 `retained-artifacts/objects/**` 的本地内容寻址副本；对应
+  `retained-artifacts/manifests/**` 记录原路径、SHA-256、大小和保留理由
 
 目录：
 
@@ -79,7 +96,7 @@ reports/release-review
 reports/formal-dataset
 ```
 
-### 2.3 C 类：长期基线工件
+### 2.4 C 类：长期基线工件
 
 用途：
 
