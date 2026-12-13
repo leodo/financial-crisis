@@ -4,7 +4,6 @@ import {
   ClipboardCheck,
   Database,
   History,
-  Layers3,
   ShieldCheck
 } from "lucide-react";
 import type {
@@ -12,17 +11,17 @@ import type {
   AssessmentMethodResponse,
   AssessmentSnapshot,
   BacktestScenarioSummary,
+  DailySummaryResponse,
   IndicatorRisk,
   PostureGuidance,
+  RiskCurveResponse,
   RiskSnapshot
 } from "../../types";
 import {
   compactTechnicalId,
-  formatPercentPrecise,
   formatProbabilityBasisPoints,
   formatProbabilityDecimal,
-  formatProbabilityPercentExact,
-  timeBucketLabel
+  formatProbabilityPercentExact
 } from "../../format";
 import {
   ClauseList,
@@ -30,14 +29,15 @@ import {
 } from "./components";
 import { decisionContent } from "./content";
 import { SimpleHorizontalBarChart, SimpleLineChart } from "../../simpleCharts";
+import { navigateToView } from "../../navigation";
 import {
   BulletList,
   DetailRows,
+  GroupHeader,
   MetricGrid,
   RuleBox,
   SurfaceHeader
 } from "../shared/panelHelpers";
-import type { MetricItem } from "../shared/panelHelpers";
 import {
   DecisionActionPlanPanel,
   DecisionAnalogPanel,
@@ -47,17 +47,14 @@ import {
   DecisionReliefPanel,
   DecisionWhyNowPanel
 } from "./panels";
+import { DecisionActionChecklist } from "./ActionChecklist";
 import {
   DecisionHeroSummary,
   DecisionPosturePlaybook,
   DecisionPrelude,
   DecisionRiskHorizon
 } from "./sections";
-import {
-  currentMvpRiskState,
-  mvpProbabilityInputIsAuditOnly,
-  mvpRiskStateDisplayLabel
-} from "./mvpRiskState";
+import { mvpProbabilityInputIsAuditOnly } from "./mvpRiskState";
 import {
   probabilityDiagnosticAnomalyHorizons,
   probabilityModelFinalHorizonValues,
@@ -70,9 +67,13 @@ import {
   probabilityRuntimeReferenceNote
 } from "./signalLayerBuilders";
 import { useDecisionViewModel } from "./useDecisionViewModel";
+import DecisionDailySummary from "./DecisionDailySummary";
+import DecisionRiskCurve from "./DecisionRiskCurve";
 
 export default function DecisionView({
   assessment,
+  dailySummary,
+  riskCurve,
   history,
   method,
   posture,
@@ -81,6 +82,8 @@ export default function DecisionView({
   indicators
 }: {
   assessment: AssessmentSnapshot;
+  dailySummary?: DailySummaryResponse;
+  riskCurve?: RiskCurveResponse;
   history: AssessmentHistoryPoint[];
   method: AssessmentMethodResponse;
   posture: PostureGuidance;
@@ -91,6 +94,8 @@ export default function DecisionView({
   const {
     probabilityTrend,
     recentChangeSummary,
+    overallScoreHistoryPosition,
+    recentPostureChange,
     layerScoreChart,
     analogChart,
     currentRiskBand,
@@ -133,16 +138,21 @@ export default function DecisionView({
 
   return (
     <section className="workspace">
-      <DecisionOperatorBrief
-        assessment={assessment}
-        recentChangeMetrics={recentChangeSummary.metrics}
-        overallScoreText={overallScoreText}
-      />
+      <DecisionDailySummary summary={dailySummary} />
+
+      <DecisionRiskCurve curve={riskCurve} />
 
       <DecisionHeroSummary
         assessment={assessment}
         posture={posture}
         heroMetrics={heroMetrics}
+        recentChangeMetrics={recentChangeSummary.metrics.slice(0, 3)}
+      />
+
+      <DecisionActionChecklist
+        assessment={assessment}
+        posture={posture}
+        nextWatchItems={recentChangeSummary.interpretation.nextWatchItems}
       />
 
       <DecisionPrelude
@@ -153,18 +163,72 @@ export default function DecisionView({
 
       <section className="dashboard-columns">
         <div className="dashboard-column">
-          <section className="surface number-audit-surface">
-            <SurfaceHeader title="当前数字说明" icon={ClipboardCheck} />
-            <NumberAuditRows rows={numberAuditRows} />
-          </section>
+          <GroupHeader
+            subtitle="结论怎么来的：证据分层、数字口径与驱动解释"
+            title="① 为什么"
+          />
 
           <section className="surface">
             <SurfaceHeader title="当前结论怎么来的" icon={BadgeInfo} />
             <SignalLayerRows rows={signalLayerRows} />
           </section>
 
-          <section className="surface">
+          <section className="surface number-audit-surface">
+            <SurfaceHeader title="当前数字说明" icon={ClipboardCheck} />
+            <NumberAuditRows rows={numberAuditRows} />
+          </section>
+
+          <DecisionWhyNowPanel
+            assessment={assessment}
+            posture={posture}
+            drivers={whyNowDrivers}
+          />
+
+          <DecisionReliefPanel assessment={assessment} posture={posture} overview={overview} />
+
+          <details className="surface collapsible-surface">
+            <summary className="collapsible-summary">
+              <span className="collapsible-summary-text">
+                <strong>风险层拆解</strong>
+                <span className="collapse-hint">点击展开</span>
+              </span>
+              <button
+                className="collapsible-link"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  navigateToView({ view: "drivers" });
+                }}
+                title="跳到风险驱动页查看维度解释"
+                type="button"
+              >
+                在风险驱动页查看维度解释 →
+              </button>
+            </summary>
+            <div className="collapsible-body">
+              <SimpleHorizontalBarChart model={layerScoreChart} />
+              <div className="legend-note">
+                结构性风险决定脆弱性底色，触发性风险决定窗口压缩速度，外部冲击决定是否出现共振放大。
+              </div>
+            </div>
+          </details>
+
+          <GroupHeader
+            subtitle="变化、强度位置、概率轨迹与历史类比"
+            title="② 离多远"
+          />
+
+          <section className="surface" id="today-week-changes">
             <SurfaceHeader title="今日与本周变化" icon={History} />
+            {recentPostureChange.found ? (
+              <article className="change-insight-card change-insight-card-posture">
+                <span>最近档位变化</span>
+                <strong>{recentPostureChange.headline}</strong>
+                <p>{recentPostureChange.detail}</p>
+              </article>
+            ) : (
+              <RuleBox label="最近档位变化">{recentPostureChange.emptyText}</RuleBox>
+            )}
             <MetricGrid items={recentChangeSummary.metrics} />
             <div className="change-insight-grid" aria-label="趋势变化行动解读">
               <article className="change-insight-card change-insight-card-primary">
@@ -223,6 +287,9 @@ export default function DecisionView({
                 <div className="score-value">{overallScoreText}</div>
                 <p>{currentRiskBand.description}</p>
               </div>
+              {overallScoreHistoryPosition ? (
+                <p className="score-history-position">{overallScoreHistoryPosition}</p>
+              ) : null}
               <div className="score-band-list">
                 {scoreBandRows.map((band) => {
                   return (
@@ -243,20 +310,7 @@ export default function DecisionView({
             </div>
           </section>
 
-          <section className="surface">
-            <SurfaceHeader title="关键免费数据源是否可信" icon={Database} />
-            <DetailRows
-              items={freeDataReliabilityRows.map((item) => ({
-                id: item.id,
-                title: item.title,
-                detail: item.detail,
-                meta: item.meta,
-                note: item.note
-              }))}
-            />
-          </section>
-
-          <section className="surface">
+          <section className="surface" id="probability-trend">
             <SurfaceHeader
               title={probabilityReferenceOnly ? "概率轨迹（参考）" : "概率轨迹"}
               icon={History}
@@ -317,23 +371,12 @@ export default function DecisionView({
             )}
           </section>
 
-          <DecisionWhyNowPanel
-            assessment={assessment}
-            posture={posture}
-            drivers={whyNowDrivers}
-          />
-
-          <DecisionReliefPanel assessment={assessment} posture={posture} overview={overview} />
-
-          <section className="surface">
-            <SurfaceHeader title="风险层拆解" icon={Layers3} />
-            <SimpleHorizontalBarChart model={layerScoreChart} />
-            <div className="legend-note">
-              结构性风险决定脆弱性底色，触发性风险决定窗口压缩速度，外部冲击决定是否出现共振放大。
-            </div>
-          </section>
-
           <DecisionAnalogPanel analogChart={analogChart} analogRows={analogRows} />
+
+          <GroupHeader
+            subtitle="数据缺口、免费源与回测证据"
+            title="③ 多可信"
+          />
 
           <section className="surface">
             <SurfaceHeader title="可信度与数据缺口" icon={Database} />
@@ -342,6 +385,38 @@ export default function DecisionView({
             <RuleBox label="历史轨迹证据层">{historyEvidenceNote}</RuleBox>
             <MetricGrid items={historyEvidenceMetrics} />
           </section>
+
+          <details className="surface collapsible-surface">
+            <summary className="collapsible-summary">
+              <span className="collapsible-summary-text">
+                <strong>关键免费数据源是否可信</strong>
+                <span className="collapse-hint">点击展开</span>
+              </span>
+              <button
+                className="collapsible-link"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  navigateToView({ view: "sources" });
+                }}
+                title="跳到数据可信度页查看完整版"
+                type="button"
+              >
+                在数据可信度页查看完整版 →
+              </button>
+            </summary>
+            <div className="collapsible-body">
+              <DetailRows
+                items={freeDataReliabilityRows.map((item) => ({
+                  id: item.id,
+                  title: item.title,
+                  detail: item.detail,
+                  meta: item.meta,
+                  note: item.note
+                }))}
+              />
+            </div>
+          </details>
 
           <DecisionBacktestSummaryPanel
             assessment={assessment}
@@ -362,7 +437,7 @@ export default function DecisionView({
 
           <DecisionPosturePlaybook assessment={assessment} />
 
-          <section className="surface">
+          <section className="surface" id="execution-clauses">
             <SurfaceHeader title="当前执行条款" icon={ShieldCheck} />
             <ClauseList
               title="已触发"
@@ -392,98 +467,6 @@ export default function DecisionView({
       </section>
     </section>
   );
-}
-
-function DecisionOperatorBrief({
-  assessment,
-  recentChangeMetrics,
-  overallScoreText
-}: {
-  assessment: AssessmentSnapshot;
-  recentChangeMetrics: MetricItem[];
-  overallScoreText: string;
-}) {
-  const probabilityReferenceOnly = mvpProbabilityInputIsAuditOnly(assessment);
-  const mvpState = currentMvpRiskState(assessment);
-  const todayChange = recentChangeMetrics.find((item) => item.label.includes("今日总风险"));
-  const weekChange = recentChangeMetrics.find((item) => item.label.includes("近一周总风险"));
-  const externalChange = recentChangeMetrics.find((item) => item.label.includes("外部冲击"));
-  const actionCopy = probabilityReferenceOnly
-    ? "观察，不自动交易"
-    : assessment.position_guidance.governance.auto_execution_allowed
-      ? "可执行前复核"
-      : "人工复核后执行";
-
-  return (
-    <section className="surface operator-brief-surface" aria-label="当前操作摘要">
-      <SurfaceHeader title="当前操作摘要" icon={ShieldCheck} />
-      <div className="operator-brief-grid">
-        <article className="operator-brief-card operator-brief-card-primary">
-          <span>主判断</span>
-          <strong>
-            {probabilityReferenceOnly
-              ? mvpRiskStateDisplayLabel(mvpState.label)
-              : timeBucketLabel(assessment.time_to_risk_bucket)}
-          </strong>
-          <small>
-            <HighlightedAuditText
-              className="inline-number-value"
-              text={`总风险 ${overallScoreText} 分；正式概率当前${
-                probabilityReferenceOnly ? "仅作参考" : "可参与判断"
-              }。`}
-            />
-          </small>
-        </article>
-        <article className="operator-brief-card">
-          <span>今日 / 本周</span>
-          <strong>
-            <HighlightedChangeValue value={todayChange?.value ?? "—"} />
-            <span className="operator-change-separator">/</span>
-            <HighlightedChangeValue value={weekChange?.value ?? "—"} />
-          </strong>
-          <small>
-            <HighlightedAuditText
-              className="inline-number-value"
-              text={`${externalChange ? `外部冲击 ${externalChange.value}；` : ""}用来判断风险是升温还是降温。`}
-            />
-          </small>
-        </article>
-        <article className="operator-brief-card">
-          <span>离动作窗口</span>
-          <strong>
-            {probabilityReferenceOnly ? "未进入动作窗口" : timeBucketLabel(assessment.time_to_risk_bucket)}
-          </strong>
-          <small>
-            {probabilityReferenceOnly
-              ? "不按低概率判断风险很远，主看规则层、事件和关键数据是否共振。"
-              : "按正式概率、事件确认和数据新鲜度综合判断。"}
-          </small>
-        </article>
-        <article className="operator-brief-card operator-brief-card-action">
-          <span>现在做什么</span>
-          <strong>{actionCopy}</strong>
-          <small>
-            <HighlightedAuditText
-              className="inline-number-value"
-              text={`风险资产 ${formatPercentPrecise(
-                assessment.position_guidance.target_equity_exposure_pct / 100
-              )} / 现金 ${formatPercentPrecise(
-                assessment.position_guidance.target_cash_pct / 100
-              )} / 对冲 ${formatPercentPrecise(
-                assessment.position_guidance.hedge_ratio_pct / 100
-              )} / 期权 ${formatPercentPrecise(
-                assessment.position_guidance.option_overlay_pct / 100
-              )}`}
-            />
-          </small>
-        </article>
-      </div>
-    </section>
-  );
-}
-
-function HighlightedChangeValue({ value }: { value: string }) {
-  return <span className={`operator-change-value ${changeValueToneClassName(value)}`}>{value}</span>;
 }
 
 function NumberAuditRows({ rows }: { rows: DecisionNumberAuditRow[] }) {

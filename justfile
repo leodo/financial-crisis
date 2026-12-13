@@ -586,6 +586,29 @@ refresh-latest-full:
     cargo run -p fc-worker -- refresh latest-free --skip-world-bank --include-gdelt
     ./scripts/dev-status.ps1
 
+# 规则驱动的每日总结：直接读本地 SQLite 最新快照，生成结构化 JSON + Markdown 留档。
+# 零外部依赖（纯 Python 标准库），不调用任何大模型；每份报告按 as_of 留档可追溯。
+# 带 --fail-on-quality，质检不过时返回非零码，便于定时任务告警。
+daily-summary:
+    python ./scripts/daily-summary.py --db data/fc-local.sqlite --out-json data/daily-summary.json --archive-dir reports/daily-summary --fail-on-quality
+
+# 先刷新最新数据，再生成每日总结（推荐定时入口）。
+refresh-and-summary:
+    cargo run -p fc-worker -- refresh latest-free --mvp-key-only --fast-lookback-days 14 --fred-chunk-days 15 --skip-world-bank
+    python ./scripts/daily-summary.py --db data/fc-local.sqlite --out-json data/daily-summary.json --archive-dir reports/daily-summary --fail-on-quality
+    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json
+    ./scripts/dev-status.ps1
+
+# 生成全历史风险曲线数据（1960 至今月度评分 + 危机极点 + 当前位置），供决策面板图表使用。
+# 零外部依赖，直接读本地 SQLite 历史回放评估点。
+risk-curve:
+    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json
+
+# 调整"对比度曲线"参数重算（只影响展示层，不改原始评分）。
+# k 为幂次（越大危机越尖），pct 为低端锚点分位（越小平静期压得越平）。
+risk-curve-tune k="2.2" pct="0.20":
+    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --contrast-k {{k}} --contrast-anchor-pct {{pct}}
+
 # 注册 Windows 计划任务，定时执行数据刷新 + 健康报告 + 部署检查。
 # Interval 格式：ISO 8601 持续时间，默认 PT1H（每小时）。
 # 示例：just schedule-refresh PT30M（每 30 分钟）, just schedule-refresh PT2H（每 2 小时）。

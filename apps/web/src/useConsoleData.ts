@@ -12,6 +12,8 @@ const liveQueryOptions = {
 
 export interface ConsoleReadyData {
   assessment: Awaited<ReturnType<typeof api.assessmentCurrent>>;
+  dailySummary: Awaited<ReturnType<typeof api.dailySummary>>;
+  historyCurve: Awaited<ReturnType<typeof api.historyCurve>>;
   riskThresholds: Awaited<ReturnType<typeof api.riskAlertThresholds>>;
   assessmentHistory: Awaited<ReturnType<typeof api.assessmentHistory>>;
   posture: Awaited<ReturnType<typeof api.assessmentPosture>>;
@@ -27,6 +29,8 @@ export interface ConsoleReadyData {
 
 export interface ConsoleDataSnapshot {
   assessment?: ConsoleReadyData["assessment"];
+  dailySummary?: ConsoleReadyData["dailySummary"];
+  historyCurve?: ConsoleReadyData["historyCurve"];
   riskThresholds?: ConsoleReadyData["riskThresholds"];
   assessmentHistory?: ConsoleReadyData["assessmentHistory"];
   posture?: ConsoleReadyData["posture"];
@@ -52,6 +56,16 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
   const systemHealth = useQuery({
     queryKey: ["system-health"],
     queryFn: api.systemHealth,
+    ...liveQueryOptions
+  });
+  const dailySummary = useQuery({
+    queryKey: ["daily-summary"],
+    queryFn: api.dailySummary,
+    ...liveQueryOptions
+  });
+  const historyCurve = useQuery({
+    queryKey: ["history-curve"],
+    queryFn: api.historyCurve,
     ...liveQueryOptions
   });
   const riskThresholds = useQuery({
@@ -128,6 +142,8 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
 
   const data: ConsoleDataSnapshot = {
     assessment: assessment.data,
+    dailySummary: dailySummary.data,
+    historyCurve: historyCurve.data,
     riskThresholds: riskThresholds.data,
     assessmentHistory: assessmentHistory.data,
     posture: posture.data,
@@ -144,6 +160,8 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
   const queries = {
     assessment,
     systemHealth,
+    dailySummary,
+    historyCurve,
     riskThresholds,
     assessmentHistory,
     posture,

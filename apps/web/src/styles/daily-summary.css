@@ -1,0 +1,449 @@
+/* 规则驱动「最新总结」卡片 —— 决策面板最顶部 */
+
+.daily-summary-surface {
+  background: #ffffff;
+  border: 1px solid #dde4e9;
+  border-left: 4px solid #2f6fed;
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.daily-summary-surface.daily-posture-prepare,
+.daily-summary-surface.daily-posture-watch {
+  border-left-color: #d99a2b;
+}
+
+.daily-summary-surface.daily-posture-hedge {
+  border-left-color: #e07b39;
+}
+
+.daily-summary-surface.daily-posture-defend {
+  border-left-color: #d1443f;
+}
+
+.daily-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e8edf1;
+}
+
+.daily-summary-head > div {
+  display: grid;
+  gap: 4px;
+}
+
+.daily-summary-head strong {
+  color: #182127;
+  font-size: 16px;
+}
+
+.daily-summary-head span {
+  color: #6a7883;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.daily-quality-chip {
+  flex: 0 0 auto;
+  color: #2f6fed;
+  background: #eef4fe;
+  border: 1px solid #d5e3fc;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 一句话结论 */
+.daily-tldr {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #f5f9ff;
+  border: 1px solid #dce8fb;
+}
+
+.daily-tldr.daily-tone-watch {
+  background: #fffaf0;
+  border-color: #f2e3bd;
+}
+
+.daily-tldr.daily-tone-risk {
+  background: #fff5f4;
+  border-color: #f2d2cf;
+}
+
+.daily-tldr.daily-tone-ok {
+  background: #f2fbf6;
+  border-color: #cfe9d9;
+}
+
+.daily-tldr-icon {
+  flex: 0 0 auto;
+  color: #2f6fed;
+  padding-top: 2px;
+}
+
+.daily-tldr-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.daily-kicker {
+  color: #5b6b77;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.daily-tldr-body p {
+  margin: 0;
+  color: #182127;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.daily-tldr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.daily-tag {
+  color: #2f6fed;
+  background: #ffffff;
+  border: 1px solid #d5e3fc;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.daily-tag-muted {
+  color: #6a7883;
+  border-color: #dde4e9;
+}
+
+/* 分段折叠区 */
+.daily-sections {
+  display: grid;
+  gap: 8px;
+}
+
+.daily-section {
+  padding: 0;
+  overflow: hidden;
+}
+
+.daily-section[open] {
+  padding: 0;
+}
+
+.daily-section-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.daily-section-summary::-webkit-details-marker {
+  display: none;
+}
+
+.daily-section-summary:hover {
+  background: #f7fafd;
+}
+
+.daily-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #182127;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.daily-section-title svg {
+  color: #2f6fed;
+}
+
+.daily-section-subtitle {
+  color: #6a7883;
+  font-size: 12px;
+  flex: 1;
+}
+
+.daily-section-caret {
+  color: #8b98a2;
+  font-size: 11px;
+}
+
+.daily-section-body {
+  padding: 2px 14px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.daily-p {
+  margin: 0;
+  color: #35434d;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.daily-block-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #2f6fed;
+  font-size: 12px;
+}
+
+.daily-bullets ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.daily-bullets li {
+  color: #35434d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 指标网格 */
+.daily-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  border: 1px solid #e8edf1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.daily-metric {
+  display: grid;
+  gap: 3px;
+  padding: 9px 11px;
+  border-left: 1px solid #e8edf1;
+}
+
+.daily-metric:first-child {
+  border-left: 0;
+}
+
+.daily-metric span {
+  color: #6a7883;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.daily-metric strong {
+  color: #182127;
+  font-size: 16px;
+}
+
+.daily-metric small {
+  color: #8b98a2;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* callout */
+.daily-callout {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: #f6f8fa;
+  border: 1px solid #e8edf1;
+}
+
+.daily-callout svg {
+  flex: 0 0 auto;
+  color: #6a7883;
+  margin-top: 1px;
+}
+
+.daily-callout > div {
+  display: grid;
+  gap: 3px;
+}
+
+.daily-callout strong {
+  color: #35434d;
+  font-size: 12px;
+}
+
+.daily-callout span {
+  color: #52616b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.daily-callout.daily-tone-watch {
+  background: #fffaf0;
+  border-color: #f2e3bd;
+}
+
+.daily-callout.daily-tone-risk {
+  background: #fff5f4;
+  border-color: #f2d2cf;
+}
+
+/* 时间线 */
+.daily-timeline {
+  display: grid;
+  gap: 6px;
+}
+
+.daily-timeline-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border-left: 3px solid #cbd5dd;
+}
+
+.daily-timeline-row.daily-tone-watch {
+  border-left-color: #d99a2b;
+}
+
+.daily-timeline-row.daily-tone-current {
+  border-left-color: #2f6fed;
+  background: #f5f9ff;
+}
+
+.daily-timeline-date {
+  flex: 0 0 auto;
+  color: #6a7883;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-timeline-row > div {
+  display: grid;
+  gap: 3px;
+}
+
+.daily-timeline-row strong {
+  color: #182127;
+  font-size: 13px;
+}
+
+.daily-timeline-row p {
+  margin: 0;
+  color: #52616b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 情景 */
+.daily-scenarios {
+  display: grid;
+  gap: 8px;
+}
+
+.daily-scenario {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #e8edf1;
+  border-left: 3px solid #cbd5dd;
+}
+
+.daily-scenario.daily-tone-risk {
+  border-left-color: #d1443f;
+  background: #fff8f7;
+}
+
+.daily-scenario.daily-tone-ok {
+  border-left-color: #2e9e63;
+  background: #f4fbf7;
+}
+
+.daily-scenario-head {
+  display: grid;
+  gap: 3px;
+}
+
+.daily-scenario-head strong {
+  color: #182127;
+  font-size: 13px;
+}
+
+.daily-scenario-head span {
+  color: #6a7883;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.daily-scenario p {
+  margin: 6px 0 0;
+  color: #35434d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 建议 */
+.daily-action {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f7fafd;
+  border: 1px solid #e3ebf1;
+}
+
+.daily-action-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #2f6fed;
+}
+
+.daily-action-head strong {
+  font-size: 13px;
+}
+
+.daily-action p {
+  margin: 6px 0 4px;
+  color: #35434d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.daily-action small {
+  color: #6a7883;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.daily-footnote {
+  color: #8b98a2;
+  font-size: 11px;
+  line-height: 1.5;
+  padding-top: 4px;
+  border-top: 1px dashed #e8edf1;
+}
+
+@media (max-width: 720px) {
+  .daily-summary-head {
+    flex-direction: column;
+  }
+
+  .daily-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

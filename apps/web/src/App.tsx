@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -29,6 +29,10 @@ import {
 import { useConsoleData, type ConsoleReadyData, type ConsoleDataSnapshot } from "./useConsoleData";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RecoveryPanel } from "./components/RecoveryPanel";
+import { RiskLevelChip, type RiskChipScale } from "./components/RiskLevelChip";
+import StickyStageBar from "./components/StickyStageBar";
+import { describeRecentPostureChange } from "./views/shared/postureChangeHistory";
+import { onNavigateToView } from "./navigation";
 import { navItems, renderActiveView, type View } from "./viewRegistry";
 
 const VIEW_DATA_KEYS: Record<View, Array<keyof ConsoleReadyData>> = {
@@ -44,6 +48,8 @@ const VIEW_DATA_KEYS: Record<View, Array<keyof ConsoleReadyData>> = {
 
 const DATASET_LABELS: Record<keyof ConsoleReadyData, string> = {
   assessment: "当前评估快照",
+  dailySummary: "每日总结",
+  historyCurve: "历史风险曲线",
   riskThresholds: "业务提醒阈值",
   assessmentHistory: "概率轨迹",
   posture: "执行节奏建议",
@@ -132,18 +138,59 @@ interface OperationalStatusItem {
   value: string;
   detail: string;
   tone: "ok" | "watch" | "risk";
+  chip?: {
+    scale: RiskChipScale;
+    level: string;
+    label: string;
+    auditOnly?: boolean;
+  };
+}
+
+type OperationalTone = OperationalStatusItem["tone"];
+
+const TONE_RANK: Record<OperationalTone, number> = { ok: 0, watch: 1, risk: 2 };
+
+function worstTone(...tones: OperationalTone[]): OperationalTone {
+  return tones.reduce((worst, tone) => (TONE_RANK[tone] > TONE_RANK[worst] ? tone : worst), "ok" as OperationalTone);
+}
+
+/** 建议 1：顶栏"主结论"卡 tone 改为由风险档位派生，而不是只反映运行模式。 */
+export function riskToneFromTimeBucket(bucket: string): OperationalTone {
+  if (bucket === "now") {
+    return "risk";
+  }
+  if (bucket === "weeks") {
+    return "watch";
+  }
+  return "ok";
+}
+
+export function riskToneFromPosture(posture: string): OperationalTone {
+  if (posture === "defend") {
+    return "risk";
+  }
+  if (posture === "prepare" || posture === "hedge") {
+    return "watch";
+  }
+  return "ok";
+}
+
+function mvpCodeToPostureLevel(code: string): string {
+  return code === "observe" ? "normal" : code;
 }
 
 function buildOperationalStatusItems({
   assessment,
   sourceIssueLabels,
   probabilityAuditOnly,
-  riskThresholds
+  riskThresholds,
+  recentPostureChangeHeadline
 }: {
   assessment: ConsoleDataSnapshot["assessment"];
   sourceIssueLabels: string[];
   probabilityAuditOnly: boolean;
   riskThresholds: ConsoleDataSnapshot["riskThresholds"];
+  recentPostureChangeHeadline?: string | null;
 }): OperationalStatusItem[] {
   if (!assessment) {
     return [];
@@ -167,19 +214,43 @@ function buildOperationalStatusItems({
       : sourceIssueLabels.length > 0
         ? "watch"
         : "ok";
+  const mvpState = currentMvpRiskState(assessment);
+  const postureChangeNote = recentPostureChangeHeadline
+    ? ` 最近档位变化：${recentPostureChangeHeadline}。`
+    : "";
+
+  const mainConclusion: OperationalStatusItem = probabilityAuditOnly
+    ? {
+        id: "mvp-state",
+        label: "主结论",
+        value: mvpRiskStateDisplayLabel(mvpState.label),
+        detail: `正式概率参考态，主看规则层、事件确认和关键数据。${postureChangeNote}`,
+        tone: riskToneFromPosture(mvpState.code),
+        chip: {
+          scale: "posture",
+          level: mvpCodeToPostureLevel(mvpState.code),
+          label: mvpRiskStateDisplayLabel(mvpState.label),
+          auditOnly: true
+        }
+      }
+    : {
+        id: "mvp-state",
+        label: "主结论",
+        value: timeBucketLabel(assessment.time_to_risk_bucket),
+        detail: `正式概率可参与，但仍需人工确认。${postureChangeNote}`,
+        tone: worstTone(
+          riskToneFromTimeBucket(assessment.time_to_risk_bucket),
+          riskToneFromPosture(assessment.posture)
+        ),
+        chip: {
+          scale: "timeBucket",
+          level: assessment.time_to_risk_bucket,
+          label: timeBucketLabel(assessment.time_to_risk_bucket)
+        }
+      };
 
   return [
-    {
-      id: "mvp-state",
-      label: "主结论",
-      value: probabilityAuditOnly
-        ? mvpRiskStateDisplayLabel(currentMvpRiskState(assessment).label)
-        : timeBucketLabel(assessment.time_to_risk_bucket),
-      detail: probabilityAuditOnly
-        ? "正式概率参考态，主看规则层、事件确认和关键数据。"
-        : "正式概率可参与，但仍需人工确认。",
-      tone: probabilityAuditOnly ? "watch" : "ok"
-    },
+    mainConclusion,
     {
       id: "freshness",
       label: "数据新鲜度",
@@ -221,18 +292,34 @@ function OperationalStatusStrip({ items }: { items: OperationalStatusItem[] }) {
     return null;
   }
 
-  const hasRisk = items.some((item) => item.tone === "risk");
-  const hasWatch = items.some((item) => item.tone === "watch");
-  const summary = hasRisk
-    ? "需要先处理"
-    : hasWatch
-      ? "参考态运行"
-      : "运行正常";
+  // 建议 1：summary 拆成"运行状态"与"风险档位"两个维度，避免风险高但运行正常时只显示"运行正常"。
+  const mainItem = items.find((item) => item.id === "mvp-state") ?? null;
+  const operationalItems = items.filter((item) => item.id !== "mvp-state");
+  const operationalTone = operationalItems.reduce<OperationalTone>(
+    (worst, item) => worstTone(worst, item.tone),
+    "ok"
+  );
+  const riskTone = mainItem?.tone ?? operationalTone;
+  const stripTone = worstTone(operationalTone, riskTone);
+  const operationalLabel =
+    operationalTone === "ok" ? "运行正常" : operationalTone === "watch" ? "运行信号需关注" : "需要先处理";
+  const riskLabel = mainItem
+    ? mainItem.chip?.auditOnly
+      ? `参考态主结论 ${mainItem.value}`
+      : riskTone === "risk"
+        ? `风险处于 ${mainItem.value} 档`
+        : `风险处于 ${mainItem.value} 档`
+    : null;
+  const summary = riskLabel ? `${operationalLabel} · ${riskLabel}` : operationalLabel;
 
   return (
     <section
       className={`operational-status-strip ${
-        hasRisk ? "operational-status-risk" : hasWatch ? "operational-status-watch" : "operational-status-ok"
+        stripTone === "risk"
+          ? "operational-status-risk"
+          : stripTone === "watch"
+            ? "operational-status-watch"
+            : "operational-status-ok"
       }`}
       aria-label="顶部运营状态总览"
     >
@@ -244,6 +331,15 @@ function OperationalStatusStrip({ items }: { items: OperationalStatusItem[] }) {
         {items.map((item) => (
           <article className={`operational-status-card operational-status-card-${item.tone}`} key={item.id}>
             <span>{item.label}</span>
+            {item.chip ? (
+              <RiskLevelChip
+                scale={item.chip.scale}
+                level={item.chip.level}
+                label={item.chip.label}
+                auditOnly={item.chip.auditOnly}
+                className="operational-status-card-chip"
+              />
+            ) : null}
             <strong>{item.value}</strong>
             <small>{item.detail}</small>
           </article>
@@ -255,6 +351,14 @@ function OperationalStatusStrip({ items }: { items: OperationalStatusItem[] }) {
 
 export default function App() {
   const [view, setView] = useState<View>(() => initialViewFromLocation());
+  // 跨视图 focus 跳转联动（批次 3 / 建议 9a）：视图内链接通过 navigation.ts 广播，这里切视图。
+  useEffect(
+    () =>
+      onNavigateToView((target) => {
+        setView(target.view);
+      }),
+    []
+  );
   const requiredKeys = VIEW_DATA_KEYS[view];
   const {
     assessment,
@@ -271,6 +375,8 @@ export default function App() {
     }
   > = {
     assessment: queries.assessment,
+    dailySummary: queries.dailySummary,
+    historyCurve: queries.historyCurve,
     assessmentHistory: queries.assessmentHistory,
     riskThresholds: queries.riskThresholds,
     posture: queries.posture,
@@ -285,6 +391,8 @@ export default function App() {
   };
   const queryErrors: Partial<Record<keyof ConsoleReadyData, unknown>> = {
     assessment: queries.assessment.error,
+    dailySummary: queries.dailySummary.error,
+    historyCurve: queries.historyCurve.error,
     riskThresholds: queries.riskThresholds.error,
     assessmentHistory: queries.assessmentHistory.error,
     posture: queries.posture.error,
@@ -377,15 +485,23 @@ export default function App() {
       `关键数据 ${assessment.data.runtime.latest_key_indicator_at ?? assessment.data.runtime.latest_observation_at ?? "—"}`
     ].filter((item): item is string => item !== null);
   }, [assessment.data, riskWindowSummaryLabel, sourceIssueSummary]);
+  const recentPostureChangeHeadline = useMemo(() => {
+    if (!data.assessmentHistory) {
+      return null;
+    }
+    const change = describeRecentPostureChange(data.assessmentHistory);
+    return change.found ? change.headline : null;
+  }, [data.assessmentHistory]);
   const operationalStatusItems = useMemo(
     () =>
       buildOperationalStatusItems({
         assessment: assessment.data,
         sourceIssueLabels,
         probabilityAuditOnly,
-        riskThresholds: data.riskThresholds
+        riskThresholds: data.riskThresholds,
+        recentPostureChangeHeadline: recentPostureChangeHeadline
       }),
-    [assessment.data, data.riskThresholds, probabilityAuditOnly, sourceIssueLabels]
+    [assessment.data, data.riskThresholds, probabilityAuditOnly, sourceIssueLabels, recentPostureChangeHeadline]
   );
   const handleViewChange = (nextView: View) => {
     setView(nextView);
@@ -477,6 +593,14 @@ export default function App() {
         </header>
 
         {assessment.data ? <OperationalStatusStrip items={operationalStatusItems} /> : null}
+
+        {assessment.data ? (
+          <StickyStageBar
+            asOfDate={assessment.data.as_of_date}
+            chip={operationalStatusItems[0]?.chip ?? null}
+            view={view}
+          />
+        ) : null}
 
         {isAssessmentUnavailable && (
           <RecoveryPanel

@@ -9,9 +9,13 @@ use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+mod daily_summary;
+mod history_curve;
 mod research_audit;
 mod source_status;
 
+pub(crate) use daily_summary::daily_summary;
+pub(crate) use history_curve::history_curve;
 pub(crate) use research_audit::research_audit;
 pub(crate) use source_status::sources;
 

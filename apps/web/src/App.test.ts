@@ -1,4 +1,48 @@
 import { describe, it, expect } from "vitest";
+import { riskToneFromPosture, riskToneFromTimeBucket } from "./App";
+import { shouldShowStickyStageBar } from "./components/StickyStageBar";
+
+// ----- 建议 1：主结论卡 tone 随风险档位派生 -----
+
+describe("riskToneFromTimeBucket", () => {
+  it("maps normal and months buckets to ok", () => {
+    expect(riskToneFromTimeBucket("normal")).toBe("ok");
+    expect(riskToneFromTimeBucket("months")).toBe("ok");
+  });
+
+  it("maps weeks to watch and now to risk", () => {
+    expect(riskToneFromTimeBucket("weeks")).toBe("watch");
+    expect(riskToneFromTimeBucket("now")).toBe("risk");
+  });
+});
+
+describe("riskToneFromPosture", () => {
+  it("no longer renders defend as green (production defend must not be ok)", () => {
+    expect(riskToneFromPosture("defend")).toBe("risk");
+  });
+
+  it("maps prepare and hedge to watch, normal to ok", () => {
+    expect(riskToneFromPosture("prepare")).toBe("watch");
+    expect(riskToneFromPosture("hedge")).toBe("watch");
+    expect(riskToneFromPosture("normal")).toBe("ok");
+  });
+});
+
+// ----- 批次 4 / 建议 9b：sticky 档位条可见性纯函数 -----
+
+describe("shouldShowStickyStageBar", () => {
+  it("stays hidden while the user is still inside the first screen", () => {
+    expect(shouldShowStickyStageBar(0, 900)).toBe(false);
+    expect(shouldShowStickyStageBar(700, 900)).toBe(false);
+    // 边界：恰好在阈值上不显示（严格大于）
+    expect(shouldShowStickyStageBar(852, 900)).toBe(false);
+  });
+
+  it("appears once the user scrolls past the first screen anchor", () => {
+    expect(shouldShowStickyStageBar(853, 900)).toBe(true);
+    expect(shouldShowStickyStageBar(1500, 900)).toBe(true);
+  });
+});
 
 // ----- formatErrorText -----
 

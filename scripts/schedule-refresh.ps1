@@ -27,7 +27,7 @@ if ($Existing) {
 }
 
 $RefreshCommand = @"
-cd /d "$Root" && just refresh-latest && just daily-health-report-save && just deploy-check-save
+cd /d "$Root" && just refresh-latest && just daily-summary && just daily-health-report-save && just deploy-check-save
 "@
 
 $Action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoLogo -NoProfile -ExecutionPolicy Bypass -Command `"$RefreshCommand`" -WindowStyle Hidden"

@@ -97,6 +97,14 @@ pub fn router(state: Arc<AppState>) -> Router {
             axum::routing::get(handlers::assessment_method),
         )
         .route(
+            "/api/assessment/daily-summary",
+            axum::routing::get(handlers::daily_summary),
+        )
+        .route(
+            "/api/assessment/history-curve",
+            axum::routing::get(handlers::history_curve),
+        )
+        .route(
             "/api/research/audit",
             axum::routing::get(handlers::research_audit),
         )

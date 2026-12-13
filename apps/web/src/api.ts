@@ -3,6 +3,7 @@ import type {
   AssessmentHistoryPoint,
   AssessmentMethodResponse,
   AssessmentSnapshot,
+  DailySummaryResponse,
   BacktestScenarioSummary,
   BacktestWindowPoint,
   DataSource,
@@ -11,6 +12,7 @@ import type {
   PostureGuidance,
   ResearchAuditResponse,
   RiskAlertThresholds,
+  RiskCurveResponse,
   RiskSnapshot,
   ServiceHealthResponse
 } from "./types";
@@ -118,6 +120,8 @@ export const api = {
   assessmentHistory: () => getJson<AssessmentHistoryPoint[]>("/api/assessment/history"),
   assessmentPosture: () => getJson<PostureGuidance>("/api/assessment/posture"),
   assessmentMethod: () => getJson<AssessmentMethodResponse>("/api/assessment/method"),
+  dailySummary: () => getJson<DailySummaryResponse>("/api/assessment/daily-summary"),
+  historyCurve: () => getJson<RiskCurveResponse>("/api/assessment/history-curve"),
   researchAudit: () => getJson<ResearchAuditResponse>("/api/research/audit"),
   systemReload: () =>
     sendJson<{ status: string; data_mode: string; as_of_date: string; generated_at: string }>(

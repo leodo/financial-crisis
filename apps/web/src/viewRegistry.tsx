@@ -103,6 +103,8 @@ const viewRegistry: Record<View, (data: ConsoleReadyData) => ReactElement> = {
   decision: (data) => (
     <DecisionView
       assessment={data.assessment}
+      dailySummary={data.dailySummary}
+      riskCurve={data.historyCurve}
       history={data.assessmentHistory}
       method={data.method}
       posture={data.posture}
