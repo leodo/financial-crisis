@@ -245,6 +245,10 @@ export default function DecisionAcuteChannel({ channel }: { channel?: AcuteChann
           ? ` 并集真预警 ${dual.union.pre_warning_count}/${dual.union.episodes_total}、噪声 ${(dual.union.noise * 100).toFixed(1)}%（两通道错误月份取并集，通常高于单通道）。`
           : ""}
       </p>
+      <p className="acute-channel-footnote is-muted">
+        #024 复算（2026-12-13）：报警精确率 23.1%，低于 26.0% 的窗内月基准（0.84x，p=0.79）——
+        报警月更多落在危机期内而不是预警窗，因此本条通道只宜作同期压力监测，不能当先兆预警。
+      </p>
     </section>
   );
 }

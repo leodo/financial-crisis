@@ -264,6 +264,7 @@ def main() -> None:
             if any("structural_d126" in item for item in coefficients)
             else None,
             "alarm_series": [int(value) for value in alarms],
+            "score_series": [round(float(value), 6) for value in score],
             "matched_budget": matched,
             "rate_policy": rate_policy,
         }

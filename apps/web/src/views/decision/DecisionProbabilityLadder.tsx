@@ -198,6 +198,11 @@ export default function DecisionProbabilityLadder({
       </div>
 
       <p className="probability-ladder-footnote is-muted">
+        #024 复算（2026-12-13）：报警精确率约为随机基准的 1.35 倍（等价配置区间 1.05–1.6x）——
+        召回数字受「一年一报即覆盖全年」的饱和效应放大，不能作为先兆能力的证据。
+        {loo ? ` 留一事件 ${loo.pre_warning_count}/${loo.events_total} 同样只作口径对照。` : ""}
+      </p>
+      <p className="probability-ladder-footnote is-muted">
         同噪声预算约 {((ladderRecall?.noise ?? 0) * 100).toFixed(1)}% 下，阶梯的 20d 事件召回{" "}
         {ladderRecall ? `${ladderRecall.pre_warning_count}/${ladderRecall.events_total}` : "—"}
         {loo ? `；留一事件复核 ${loo.pre_warning_count}/${loo.events_total}（${percent(loo.pre_warning_rate, 0)}）` : ""}
