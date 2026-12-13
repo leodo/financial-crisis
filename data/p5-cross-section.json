@@ -1,0 +1,1754 @@
+{
+ "generated_at": "2026-12-13",
+ "design": {
+  "caliber": "A1（L-V 系统性银行危机，World Bank GFDD.OI.19 为主，Reinhart 交叉核对）",
+  "label_rule": "参考时点后窗口内任一年被标记为银行危机即正例",
+  "lookback_quarters": 12,
+  "bootstrap": 2000,
+  "permutations": 5000,
+  "seed": 20261213,
+  "excluded": [
+   "XM"
+  ]
+ },
+ "gate": {
+  "auc_e2_min": 0.65,
+  "auc_e1_min": 0.6,
+  "rank_stability_min": 0.4,
+  "topk_lift_min": 1.8,
+  "topk": 10
+ },
+ "checks": {
+  "auc_e2": {
+   "value": 0.73,
+   "threshold": ">=0.65",
+   "pass": true
+  },
+  "auc_e1": {
+   "value": 0.684,
+   "threshold": ">=0.6",
+   "pass": true
+  },
+  "rank_stability": {
+   "value": -0.1,
+   "threshold": ">=0.4",
+   "pass": false
+  },
+  "topk_lift_e2": {
+   "value": 1.4,
+   "threshold": ">=1.8",
+   "pass": false
+  }
+ },
+ "checks_passed": 2,
+ "checks_total": 4,
+ "episodes": {
+  "E1_1991": {
+   "label": "1990–1994（北欧/拉美/转型）",
+   "window": [
+    1990,
+    1994
+   ],
+   "ref_quarter": "1989-Q4",
+   "n_countries": 30,
+   "positives": 5,
+   "base_rate": 0.167,
+   "single_features": {
+    "gap_level": {
+     "n": 30,
+     "positives": 5,
+     "auc": 0.56,
+     "auc_lo": 0.161,
+     "auc_hi": 0.901,
+     "perm_p": 0.3463
+    },
+    "credit_ratio": {
+     "n": 30,
+     "positives": 5,
+     "auc": 0.496,
+     "auc_lo": 0.143,
+     "auc_hi": 0.851,
+     "perm_p": 0.5243
+    },
+    "gap_chg_3y": {
+     "n": 29,
+     "positives": 5,
+     "auc": 0.4,
+     "auc_lo": 0.074,
+     "auc_hi": 0.78,
+     "perm_p": 0.7522
+    },
+    "credit_growth_3y": {
+     "n": 30,
+     "positives": 5,
+     "auc": 0.504,
+     "auc_lo": 0.173,
+     "auc_hi": 0.827,
+     "perm_p": 0.4953
+    },
+    "property_growth_3y": {
+     "n": 22,
+     "positives": 3,
+     "auc": 0.561,
+     "auc_lo": 0.0,
+     "auc_hi": 0.952,
+     "perm_p": 0.3923
+    }
+   },
+   "composite": {
+    "keys": [
+     "gap_level",
+     "property_growth_3y"
+    ],
+    "n": 22,
+    "positives": 3,
+    "base_rate": 0.136,
+    "auc": 0.684,
+    "auc_lo": 0.15,
+    "auc_hi": 1.0,
+    "perm_p": 0.1802,
+    "topk": 10,
+    "topk_hits": 2,
+    "topk_precision": 0.2,
+    "topk_lift": 1.47,
+    "loo": {
+     "min": 0.526,
+     "max": 0.921
+    }
+   },
+   "gap_only": {
+    "keys": [
+     "gap_level"
+    ],
+    "n": 30,
+    "positives": 5,
+    "base_rate": 0.167,
+    "auc": 0.56,
+    "auc_lo": 0.176,
+    "auc_hi": 0.929,
+    "perm_p": 0.3517,
+    "topk": 10,
+    "topk_hits": 2,
+    "topk_precision": 0.2,
+    "topk_lift": 1.2
+   },
+   "credit_level_only": {
+    "keys": [
+     "credit_ratio"
+    ],
+    "n": 30,
+    "positives": 5,
+    "base_rate": 0.167,
+    "auc": 0.496,
+    "auc_lo": 0.143,
+    "auc_hi": 0.832,
+    "perm_p": 0.5199,
+    "topk": 10,
+    "topk_hits": 2,
+    "topk_precision": 0.2,
+    "topk_lift": 1.2
+   },
+   "variants": {
+    "gap+property（预注册主指标）": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y"
+     ],
+     "n": 22,
+     "positives": 3,
+     "base_rate": 0.136,
+     "auc": 0.684,
+     "auc_lo": 0.167,
+     "auc_hi": 1.0,
+     "perm_p": 0.1696,
+     "topk": 10,
+     "topk_hits": 2,
+     "topk_precision": 0.2,
+     "topk_lift": 1.47
+    },
+    "gap+property+credit_growth": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y",
+      "credit_growth_3y"
+     ],
+     "n": 22,
+     "positives": 3,
+     "base_rate": 0.136,
+     "auc": 0.702,
+     "auc_lo": 0.263,
+     "auc_hi": 1.0,
+     "perm_p": 0.1546,
+     "topk": 10,
+     "topk_hits": 2,
+     "topk_precision": 0.2,
+     "topk_lift": 1.47
+    },
+    "gap+property+gapchg": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y",
+      "gap_chg_3y"
+     ],
+     "n": 21,
+     "positives": 3,
+     "base_rate": 0.143,
+     "auc": 0.63,
+     "auc_lo": 0.111,
+     "auc_hi": 1.0,
+     "perm_p": 0.2671,
+     "topk": 10,
+     "topk_hits": 2,
+     "topk_precision": 0.2,
+     "topk_lift": 1.4
+    },
+    "ratio+property（事后对照）": {
+     "keys": [
+      "credit_ratio",
+      "property_growth_3y"
+     ],
+     "n": 22,
+     "positives": 3,
+     "base_rate": 0.136,
+     "auc": 0.614,
+     "auc_lo": 0.286,
+     "auc_hi": 0.857,
+     "perm_p": 0.2971,
+     "topk": 10,
+     "topk_hits": 2,
+     "topk_precision": 0.2,
+     "topk_lift": 1.47
+    }
+   },
+   "alternative_catalogs": {
+    "reinhart_banking": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y"
+     ],
+     "n": 22,
+     "positives": 11,
+     "base_rate": 0.5,
+     "auc": 0.669,
+     "auc_lo": 0.436,
+     "auc_hi": 0.876,
+     "perm_p": 0.0904,
+     "topk": 10,
+     "topk_hits": 6,
+     "topk_precision": 0.6,
+     "topk_lift": 1.2
+    },
+    "union": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y"
+     ],
+     "n": 22,
+     "positives": 6,
+     "base_rate": 0.273,
+     "auc": 0.875,
+     "auc_lo": 0.682,
+     "auc_hi": 1.0,
+     "perm_p": 0.0026,
+     "topk": 10,
+     "topk_hits": 5,
+     "topk_precision": 0.5,
+     "topk_lift": 1.83
+    }
+   },
+   "ref_sensitivity": {
+    "ref_quarter": "1989-Q4",
+    "alt_refs": {
+     "1988-Q4": {
+      "auc": 0.926,
+      "n": 21
+     },
+     "1990-Q4": {
+      "auc": 0.587,
+      "n": 24
+     }
+    }
+   },
+   "ranking": {
+    "positives": [
+     {
+      "country": "SWE",
+      "score": 1.39,
+      "gap_level": 28.091,
+      "property_growth_3y": 33.166,
+      "years_in_window": [
+       1991,
+       1992,
+       1993,
+       1994
+      ]
+     },
+     {
+      "country": "FIN",
+      "score": 0.6,
+      "gap_level": 7.372,
+      "property_growth_3y": 49.949,
+      "years_in_window": [
+       1991,
+       1992,
+       1993,
+       1994
+      ]
+     },
+     {
+      "country": "NOR",
+      "score": -0.68,
+      "gap_level": 13.514,
+      "property_growth_3y": -21.98,
+      "years_in_window": [
+       1991,
+       1992,
+       1993
+      ]
+     }
+    ],
+    "negatives": [
+     {
+      "country": "GBR",
+      "score": 1.29,
+      "gap_level": 19.539,
+      "property_growth_3y": 50.02,
+      "years_in_window": []
+     },
+     {
+      "country": "ESP",
+      "score": 0.72,
+      "gap_level": 1.143,
+      "property_growth_3y": 70.983,
+      "years_in_window": []
+     },
+     {
+      "country": "JPN",
+      "score": 0.72,
+      "gap_level": 21.168,
+      "property_growth_3y": 20.69,
+      "years_in_window": []
+     },
+     {
+      "country": "CHE",
+      "score": 0.48,
+      "gap_level": 19.447,
+      "property_growth_3y": 14.333,
+      "years_in_window": []
+     },
+     {
+      "country": "HKG",
+      "score": 0.39,
+      "gap_level": 6.555,
+      "property_growth_3y": 42.879,
+      "years_in_window": []
+     },
+     {
+      "country": "AUS",
+      "score": 0.25,
+      "gap_level": 9.765,
+      "property_growth_3y": 28.808,
+      "years_in_window": []
+     },
+     {
+      "country": "ITA",
+      "score": 0.23,
+      "gap_level": 10.528,
+      "property_growth_3y": 26.022,
+      "years_in_window": []
+     },
+     {
+      "country": "AUT",
+      "score": 0.23,
+      "gap_level": 1.52,
+      "property_growth_3y": 48.315,
+      "years_in_window": []
+     }
+    ]
+   }
+  },
+  "E2_2008": {
+   "label": "2006–2010（全球金融危机）",
+   "window": [
+    2006,
+    2010
+   ],
+   "ref_quarter": "2006-Q4",
+   "n_countries": 43,
+   "positives": 18,
+   "base_rate": 0.419,
+   "single_features": {
+    "gap_level": {
+     "n": 43,
+     "positives": 18,
+     "auc": 0.713,
+     "auc_lo": 0.549,
+     "auc_hi": 0.862,
+     "perm_p": 0.0114
+    },
+    "credit_ratio": {
+     "n": 43,
+     "positives": 18,
+     "auc": 0.784,
+     "auc_lo": 0.626,
+     "auc_hi": 0.91,
+     "perm_p": 0.0008
+    },
+    "gap_chg_3y": {
+     "n": 39,
+     "positives": 16,
+     "auc": 0.44,
+     "auc_lo": 0.248,
+     "auc_hi": 0.628,
+     "perm_p": 0.7291
+    },
+    "credit_growth_3y": {
+     "n": 43,
+     "positives": 18,
+     "auc": 0.691,
+     "auc_lo": 0.511,
+     "auc_hi": 0.848,
+     "perm_p": 0.0176
+    },
+    "property_growth_3y": {
+     "n": 34,
+     "positives": 17,
+     "auc": 0.609,
+     "auc_lo": 0.413,
+     "auc_hi": 0.793,
+     "perm_p": 0.1434
+    }
+   },
+   "composite": {
+    "keys": [
+     "gap_level",
+     "property_growth_3y"
+    ],
+    "n": 34,
+    "positives": 17,
+    "base_rate": 0.5,
+    "auc": 0.73,
+    "auc_lo": 0.536,
+    "auc_hi": 0.882,
+    "perm_p": 0.0124,
+    "topk": 10,
+    "topk_hits": 7,
+    "topk_precision": 0.7,
+    "topk_lift": 1.4,
+    "loo": {
+     "min": 0.713,
+     "max": 0.761
+    }
+   },
+   "gap_only": {
+    "keys": [
+     "gap_level"
+    ],
+    "n": 43,
+    "positives": 18,
+    "base_rate": 0.419,
+    "auc": 0.713,
+    "auc_lo": 0.552,
+    "auc_hi": 0.862,
+    "perm_p": 0.0078,
+    "topk": 10,
+    "topk_hits": 7,
+    "topk_precision": 0.7,
+    "topk_lift": 1.67
+   },
+   "credit_level_only": {
+    "keys": [
+     "credit_ratio"
+    ],
+    "n": 43,
+    "positives": 18,
+    "base_rate": 0.419,
+    "auc": 0.784,
+    "auc_lo": 0.629,
+    "auc_hi": 0.911,
+    "perm_p": 0.0012,
+    "topk": 10,
+    "topk_hits": 7,
+    "topk_precision": 0.7,
+    "topk_lift": 1.67
+   },
+   "variants": {
+    "gap+property（预注册主指标）": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y"
+     ],
+     "n": 34,
+     "positives": 17,
+     "base_rate": 0.5,
+     "auc": 0.73,
+     "auc_lo": 0.554,
+     "auc_hi": 0.883,
+     "perm_p": 0.0126,
+     "topk": 10,
+     "topk_hits": 7,
+     "topk_precision": 0.7,
+     "topk_lift": 1.4
+    },
+    "gap+property+credit_growth": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y",
+      "credit_growth_3y"
+     ],
+     "n": 34,
+     "positives": 17,
+     "base_rate": 0.5,
+     "auc": 0.765,
+     "auc_lo": 0.592,
+     "auc_hi": 0.91,
+     "perm_p": 0.0036,
+     "topk": 10,
+     "topk_hits": 8,
+     "topk_precision": 0.8,
+     "topk_lift": 1.6
+    },
+    "gap+property+gapchg": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y",
+      "gap_chg_3y"
+     ],
+     "n": 31,
+     "positives": 16,
+     "base_rate": 0.516,
+     "auc": 0.625,
+     "auc_lo": 0.419,
+     "auc_hi": 0.816,
+     "perm_p": 0.1254,
+     "topk": 10,
+     "topk_hits": 6,
+     "topk_precision": 0.6,
+     "topk_lift": 1.16
+    },
+    "ratio+property（事后对照）": {
+     "keys": [
+      "credit_ratio",
+      "property_growth_3y"
+     ],
+     "n": 34,
+     "positives": 17,
+     "base_rate": 0.5,
+     "auc": 0.696,
+     "auc_lo": 0.5,
+     "auc_hi": 0.875,
+     "perm_p": 0.0218,
+     "topk": 10,
+     "topk_hits": 7,
+     "topk_precision": 0.7,
+     "topk_lift": 1.4
+    }
+   },
+   "alternative_catalogs": {
+    "reinhart_banking": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y"
+     ],
+     "n": 34,
+     "positives": 14,
+     "base_rate": 0.412,
+     "auc": 0.707,
+     "auc_lo": 0.516,
+     "auc_hi": 0.869,
+     "perm_p": 0.0214,
+     "topk": 10,
+     "topk_hits": 6,
+     "topk_precision": 0.6,
+     "topk_lift": 1.46
+    },
+    "union": {
+     "keys": [
+      "gap_level",
+      "property_growth_3y"
+     ],
+     "n": 34,
+     "positives": 17,
+     "base_rate": 0.5,
+     "auc": 0.73,
+     "auc_lo": 0.54,
+     "auc_hi": 0.885,
+     "perm_p": 0.0114,
+     "topk": 10,
+     "topk_hits": 7,
+     "topk_precision": 0.7,
+     "topk_lift": 1.4
+    }
+   },
+   "ref_sensitivity": {
+    "ref_quarter": "2006-Q4",
+    "alt_refs": {
+     "2005-Q4": {
+      "auc": 0.746,
+      "n": 33
+     },
+     "2007-Q4": {
+      "auc": 0.654,
+      "n": 35
+     }
+    }
+   },
+   "ranking": {
+    "positives": [
+     {
+      "country": "RUS",
+      "score": 1.71,
+      "gap_level": 6.123,
+      "property_growth_3y": 93.405,
+      "years_in_window": [
+       2008,
+       2009
+      ]
+     },
+     {
+      "country": "DNK",
+      "score": 1.71,
+      "gap_level": 36.788,
+      "property_growth_3y": 56.988,
+      "years_in_window": [
+       2008,
+       2009
+      ]
+     },
+     {
+      "country": "IRL",
+      "score": 1.48,
+      "gap_level": 52.398,
+      "property_growth_3y": 28.165,
+      "years_in_window": [
+       2008,
+       2009,
+       2010
+      ]
+     },
+     {
+      "country": "ESP",
+      "score": 1.4,
+      "gap_level": 44.367,
+      "property_growth_3y": 34.108,
+      "years_in_window": [
+       2008,
+       2009,
+       2010
+      ]
+     },
+     {
+      "country": "GRC",
+      "score": 0.51,
+      "gap_level": 21.342,
+      "property_growth_3y": 20.709,
+      "years_in_window": [
+       2008,
+       2009,
+       2010
+      ]
+     },
+     {
+      "country": "FRA",
+      "score": 0.42,
+      "gap_level": 3.366,
+      "property_growth_3y": 37.877,
+      "years_in_window": [
+       2008,
+       2009
+      ]
+     },
+     {
+      "country": "SWE",
+      "score": 0.33,
+      "gap_level": 6.016,
+      "property_growth_3y": 30.458,
+      "years_in_window": [
+       2008,
+       2009
+      ]
+     },
+     {
+      "country": "USA",
+      "score": 0.25,
+      "gap_level": 10.108,
+      "property_growth_3y": 21.957,
+      "years_in_window": [
+       2007,
+       2008,
+       2009,
+       2010
+      ]
+     },
+     {
+      "country": "GBR",
+      "score": 0.14,
+      "gap_level": 7.852,
+      "property_growth_3y": 19.852,
+      "years_in_window": [
+       2007,
+       2008,
+       2009,
+       2010
+      ]
+     },
+     {
+      "country": "ITA",
+      "score": 0.13,
+      "gap_level": 12.263,
+      "property_growth_3y": 14.168,
+      "years_in_window": [
+       2008,
+       2009
+      ]
+     },
+     {
+      "country": "BEL",
+      "score": 0.03,
+      "gap_level": -1.463,
+      "property_growth_3y": 25.753,
+      "years_in_window": [
+       2008,
+       2009,
+       2010
+      ]
+     },
+     {
+      "country": "HUN",
+      "score": -0.05,
+      "gap_level": 20.823,
+      "property_growth_3y": -4.042,
+      "years_in_window": [
+       2008,
+       2009,
+       2010
+      ]
+     }
+    ],
+    "negatives": [
+     {
+      "country": "ZAF",
+      "score": 1.33,
+      "gap_level": 11.799,
+      "property_growth_3y": 69.389,
+      "years_in_window": []
+     },
+     {
+      "country": "NZL",
+      "score": 0.49,
+      "gap_level": 12.814,
+      "property_growth_3y": 29.769,
+      "years_in_window": []
+     },
+     {
+      "country": "HKG",
+      "score": 0.36,
+      "gap_level": -0.388,
+      "property_growth_3y": 39.42,
+      "years_in_window": []
+     },
+     {
+      "country": "NOR",
+      "score": 0.27,
+      "gap_level": 2.569,
+      "property_growth_3y": 31.928,
+      "years_in_window": []
+     },
+     {
+      "country": "FIN",
+      "score": 0.11,
+      "gap_level": 8.039,
+      "property_growth_3y": 18.352,
+      "years_in_window": []
+     },
+     {
+      "country": "AUS",
+      "score": -0.01,
+      "gap_level": 16.842,
+      "property_growth_3y": 2.388,
+      "years_in_window": []
+     },
+     {
+      "country": "CAN",
+      "score": -0.05,
+      "gap_level": -4.046,
+      "property_growth_3y": 25.094,
+      "years_in_window": []
+     },
+     {
+      "country": "BRA",
+      "score": -0.07,
+      "gap_level": 2.187,
+      "property_growth_3y": 17.057,
+      "years_in_window": []
+     }
+    ]
+   }
+  }
+ },
+ "cross_episode_stability": {
+  "common_countries": 22,
+  "spearman_composite": -0.1,
+  "spearman_gap_level": -0.119,
+  "both_crisis": [
+   "SWE"
+  ],
+  "countries": {
+   "AUS": {
+    "score_e1": 0.25,
+    "score_e2": -0.01,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   },
+   "AUT": {
+    "score_e1": 0.23,
+    "score_e2": -0.64,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "BEL": {
+    "score_e1": -0.05,
+    "score_e2": 0.03,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "CAN": {
+    "score_e1": 0.15,
+    "score_e2": -0.05,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   },
+   "CHE": {
+    "score_e1": 0.48,
+    "score_e2": -0.34,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "DEU": {
+    "score_e1": -1.22,
+    "score_e2": -0.78,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "DNK": {
+    "score_e1": -0.63,
+    "score_e2": 1.71,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "ESP": {
+    "score_e1": 0.72,
+    "score_e2": 1.4,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "FIN": {
+    "score_e1": 0.6,
+    "score_e2": 0.11,
+    "crisis_e1": 1,
+    "crisis_e2": 0
+   },
+   "FRA": {
+    "score_e1": 0.11,
+    "score_e2": 0.42,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "GBR": {
+    "score_e1": 1.29,
+    "score_e2": 0.14,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "HKG": {
+    "score_e1": 0.39,
+    "score_e2": 0.36,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   },
+   "IRL": {
+    "score_e1": -0.88,
+    "score_e2": 1.48,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "ITA": {
+    "score_e1": 0.23,
+    "score_e2": 0.13,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "JPN": {
+    "score_e1": 0.72,
+    "score_e2": -1.16,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   },
+   "KOR": {
+    "score_e1": -0.69,
+    "score_e2": -0.59,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   },
+   "NLD": {
+    "score_e1": -0.44,
+    "score_e2": -0.55,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "NOR": {
+    "score_e1": -0.68,
+    "score_e2": 0.27,
+    "crisis_e1": 1,
+    "crisis_e2": 0
+   },
+   "NZL": {
+    "score_e1": -0.67,
+    "score_e2": 0.49,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   },
+   "SWE": {
+    "score_e1": 1.39,
+    "score_e2": 0.33,
+    "crisis_e1": 1,
+    "crisis_e2": 1
+   },
+   "USA": {
+    "score_e1": -0.36,
+    "score_e2": 0.25,
+    "crisis_e1": 0,
+    "crisis_e2": 1
+   },
+   "ZAF": {
+    "score_e1": -0.94,
+    "score_e2": 1.33,
+    "crisis_e1": 0,
+    "crisis_e2": 0
+   }
+  }
+ },
+ "panel": {
+  "E1_1991": [
+   {
+    "country": "IND",
+    "gap_level": -0.714,
+    "credit_ratio": 58.367,
+    "gap_chg_3y": -1.67,
+    "credit_growth_3y": 6.103,
+    "property_growth_3y": null,
+    "years_in_window": [
+     1993
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "NZL",
+    "gap_level": -0.444,
+    "credit_ratio": 94.99,
+    "gap_chg_3y": -22.455,
+    "credit_growth_3y": -4.51,
+    "property_growth_3y": 13.8,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "BEL",
+    "gap_level": 5.287,
+    "credit_ratio": 91.945,
+    "gap_chg_3y": 12.789,
+    "credit_growth_3y": 15.048,
+    "property_growth_3y": 26.616,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "AUT",
+    "gap_level": 1.52,
+    "credit_ratio": 99.146,
+    "gap_chg_3y": 3.799,
+    "credit_growth_3y": 11.278,
+    "property_growth_3y": 48.315,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "FRA",
+    "gap_level": 9.595,
+    "credit_ratio": 120.597,
+    "gap_chg_3y": 10.474,
+    "credit_growth_3y": 14.114,
+    "property_growth_3y": 22.733,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "AUS",
+    "gap_level": 9.765,
+    "credit_ratio": 119.294,
+    "gap_chg_3y": -4.472,
+    "credit_growth_3y": 12.373,
+    "property_growth_3y": 28.808,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "HKG",
+    "gap_level": 6.555,
+    "credit_ratio": 156.457,
+    "gap_chg_3y": null,
+    "credit_growth_3y": 18.521,
+    "property_growth_3y": 42.879,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "ITA",
+    "gap_level": 10.528,
+    "credit_ratio": 64.985,
+    "gap_chg_3y": 7.686,
+    "credit_growth_3y": 12.667,
+    "property_growth_3y": 26.022,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "KOR",
+    "gap_level": -1.459,
+    "credit_ratio": 105.068,
+    "gap_chg_3y": -3.728,
+    "credit_growth_3y": 3.103,
+    "property_growth_3y": 15.364,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "PRT",
+    "gap_level": -28.447,
+    "credit_ratio": 82.345,
+    "gap_chg_3y": 2.166,
+    "credit_growth_3y": -17.478,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "CHE",
+    "gap_level": 19.447,
+    "credit_ratio": 193.867,
+    "gap_chg_3y": 13.215,
+    "credit_growth_3y": 17.89,
+    "property_growth_3y": 14.333,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "GRC",
+    "gap_level": -3.626,
+    "credit_ratio": 43.038,
+    "gap_chg_3y": 0.152,
+    "credit_growth_3y": -5.769,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "MYS",
+    "gap_level": 1.129,
+    "credit_ratio": 120.444,
+    "gap_chg_3y": -20.407,
+    "credit_growth_3y": -0.144,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "SWE",
+    "gap_level": 28.091,
+    "credit_ratio": 149.036,
+    "gap_chg_3y": 17.129,
+    "credit_growth_3y": 28.263,
+    "property_growth_3y": 33.166,
+    "years_in_window": [
+     1991,
+     1992,
+     1993,
+     1994
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "DNK",
+    "gap_level": 13.685,
+    "credit_ratio": 164.403,
+    "gap_chg_3y": -5.729,
+    "credit_growth_3y": 7.17,
+    "property_growth_3y": -19.932,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "IDN",
+    "gap_level": 9.625,
+    "credit_ratio": 55.609,
+    "gap_chg_3y": -0.547,
+    "credit_growth_3y": 25.741,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "THA",
+    "gap_level": 8.295,
+    "credit_ratio": 108.87,
+    "gap_chg_3y": 6.813,
+    "credit_growth_3y": 22.19,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "HUN",
+    "gap_level": -9.89,
+    "credit_ratio": 61.146,
+    "gap_chg_3y": -7.195,
+    "credit_growth_3y": -8.253,
+    "property_growth_3y": null,
+    "years_in_window": [
+     1991,
+     1992,
+     1993,
+     1994
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "JPN",
+    "gap_level": 21.168,
+    "credit_ratio": 201.05,
+    "gap_chg_3y": 12.359,
+    "credit_growth_3y": 19.493,
+    "property_growth_3y": 20.69,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "NOR",
+    "gap_level": 13.514,
+    "credit_ratio": 176.062,
+    "gap_chg_3y": -7.711,
+    "credit_growth_3y": 8.908,
+    "property_growth_3y": -21.98,
+    "years_in_window": [
+     1991,
+     1992,
+     1993
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "DEU",
+    "gap_level": -5.016,
+    "credit_ratio": 111.934,
+    "gap_chg_3y": -0.938,
+    "credit_growth_3y": 0.07,
+    "property_growth_3y": 0.893,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "FIN",
+    "gap_level": 7.372,
+    "credit_ratio": 115.463,
+    "gap_chg_3y": 2.82,
+    "credit_growth_3y": 12.715,
+    "property_growth_3y": 49.949,
+    "years_in_window": [
+     1991,
+     1992,
+     1993,
+     1994
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "CAN",
+    "gap_level": 7.035,
+    "credit_ratio": 128.725,
+    "gap_chg_3y": 12.404,
+    "credit_growth_3y": 15.176,
+    "property_growth_3y": 31.311,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "NLD",
+    "gap_level": 2.949,
+    "credit_ratio": 185.757,
+    "gap_chg_3y": 8.138,
+    "credit_growth_3y": 15.408,
+    "property_growth_3y": 15.311,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "ZAF",
+    "gap_level": -0.538,
+    "credit_ratio": 54.953,
+    "gap_chg_3y": 0.6,
+    "credit_growth_3y": -1.258,
+    "property_growth_3y": 2.032,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "SGP",
+    "gap_level": -12.381,
+    "credit_ratio": 128.928,
+    "gap_chg_3y": -1.367,
+    "credit_growth_3y": -4.417,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "USA",
+    "gap_level": 5.331,
+    "credit_ratio": 125.247,
+    "gap_chg_3y": -4.328,
+    "credit_growth_3y": 4.91,
+    "property_growth_3y": 12.759,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "ESP",
+    "gap_level": 1.143,
+    "credit_ratio": 86.93,
+    "gap_chg_3y": 10.262,
+    "credit_growth_3y": 6.166,
+    "property_growth_3y": 70.983,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "IRL",
+    "gap_level": -5.316,
+    "credit_ratio": 70.602,
+    "gap_chg_3y": -4.472,
+    "credit_growth_3y": -7.18,
+    "property_growth_3y": 16.623,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "GBR",
+    "gap_level": 19.539,
+    "credit_ratio": 107.074,
+    "gap_chg_3y": 5.593,
+    "credit_growth_3y": 26.232,
+    "property_growth_3y": 50.02,
+    "years_in_window": [],
+    "crisis": 0
+   }
+  ],
+  "E2_2008": [
+   {
+    "country": "IND",
+    "gap_level": 18.595,
+    "credit_ratio": 97.18,
+    "gap_chg_3y": 13.128,
+    "credit_growth_3y": 37.321,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "NZL",
+    "gap_level": 12.814,
+    "credit_ratio": 184.128,
+    "gap_chg_3y": 17.514,
+    "credit_growth_3y": 22.518,
+    "property_growth_3y": 29.769,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "BEL",
+    "gap_level": -1.463,
+    "credit_ratio": 159.073,
+    "gap_chg_3y": -11.365,
+    "credit_growth_3y": 2.191,
+    "property_growth_3y": 25.753,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "AUT",
+    "gap_level": -5.823,
+    "credit_ratio": 136.626,
+    "gap_chg_3y": -6.993,
+    "credit_growth_3y": -0.249,
+    "property_growth_3y": 0.315,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "FRA",
+    "gap_level": 3.366,
+    "credit_ratio": 155.405,
+    "gap_chg_3y": 4.539,
+    "credit_growth_3y": 7.441,
+    "property_growth_3y": 37.877,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "AUS",
+    "gap_level": 16.842,
+    "credit_ratio": 178.217,
+    "gap_chg_3y": 7.888,
+    "credit_growth_3y": 16.921,
+    "property_growth_3y": 2.388,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "LUX",
+    "gap_level": 1.103,
+    "credit_ratio": 208.944,
+    "gap_chg_3y": null,
+    "credit_growth_3y": 18.436,
+    "property_growth_3y": null,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "RUS",
+    "gap_level": 6.123,
+    "credit_ratio": 48.183,
+    "gap_chg_3y": null,
+    "credit_growth_3y": 37.868,
+    "property_growth_3y": 93.405,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "CHL",
+    "gap_level": -18.286,
+    "credit_ratio": 87.63,
+    "gap_chg_3y": -11.246,
+    "credit_growth_3y": -13.035,
+    "property_growth_3y": 12.105,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "TUR",
+    "gap_level": 7.54,
+    "credit_ratio": 35.69,
+    "gap_chg_3y": 13.496,
+    "credit_growth_3y": 78.913,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "HKG",
+    "gap_level": -0.388,
+    "credit_ratio": 176.24,
+    "gap_chg_3y": 4.239,
+    "credit_growth_3y": 4.424,
+    "property_growth_3y": 39.42,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "ITA",
+    "gap_level": 12.263,
+    "credit_ratio": 103.345,
+    "gap_chg_3y": 3.488,
+    "credit_growth_3y": 17.437,
+    "property_growth_3y": 14.168,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "KOR",
+    "gap_level": -5.452,
+    "credit_ratio": 142.207,
+    "gap_chg_3y": 8.936,
+    "credit_growth_3y": 3.026,
+    "property_growth_3y": 2.088,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "PRT",
+    "gap_level": 15.777,
+    "credit_ratio": 184.239,
+    "gap_chg_3y": -12.963,
+    "credit_growth_3y": 9.947,
+    "property_growth_3y": -2.493,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "CHE",
+    "gap_level": -7.452,
+    "credit_ratio": 189.064,
+    "gap_chg_3y": -1.562,
+    "credit_growth_3y": -2.171,
+    "property_growth_3y": 16.121,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "GRC",
+    "gap_level": 21.342,
+    "credit_ratio": 94.822,
+    "gap_chg_3y": 5.335,
+    "credit_growth_3y": 33.753,
+    "property_growth_3y": 20.709,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "MYS",
+    "gap_level": -38.208,
+    "credit_ratio": 144.747,
+    "gap_chg_3y": -6.225,
+    "credit_growth_3y": -12.669,
+    "property_growth_3y": 1.257,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "COL",
+    "gap_level": 2.443,
+    "credit_ratio": 41.746,
+    "gap_chg_3y": null,
+    "credit_growth_3y": -5.139,
+    "property_growth_3y": 15.616,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "SWE",
+    "gap_level": 6.016,
+    "credit_ratio": 171.758,
+    "gap_chg_3y": 6.257,
+    "credit_growth_3y": 8.772,
+    "property_growth_3y": 30.458,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "DNK",
+    "gap_level": 36.788,
+    "credit_ratio": 226.391,
+    "gap_chg_3y": 25.947,
+    "credit_growth_3y": 27.541,
+    "property_growth_3y": 56.988,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "IDN",
+    "gap_level": -10.408,
+    "credit_ratio": 32.249,
+    "gap_chg_3y": 16.065,
+    "credit_growth_3y": 3.194,
+    "property_growth_3y": -15.023,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "MEX",
+    "gap_level": -0.38,
+    "credit_ratio": 24.425,
+    "gap_chg_3y": 4.587,
+    "credit_growth_3y": 2.982,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "ARG",
+    "gap_level": -11.99,
+    "credit_ratio": 26.902,
+    "gap_chg_3y": -12.984,
+    "credit_growth_3y": -37.492,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "CHN",
+    "gap_level": -6.449,
+    "credit_ratio": 109.209,
+    "gap_chg_3y": -18.902,
+    "credit_growth_3y": -8.192,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "SAU",
+    "gap_level": 0.815,
+    "credit_ratio": 38.678,
+    "gap_chg_3y": 2.416,
+    "credit_growth_3y": 17.25,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "THA",
+    "gap_level": -38.373,
+    "credit_ratio": 133.603,
+    "gap_chg_3y": 20.684,
+    "credit_growth_3y": -3.057,
+    "property_growth_3y": 2.774,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "HUN",
+    "gap_level": 20.823,
+    "credit_ratio": 93.621,
+    "gap_chg_3y": 5.808,
+    "credit_growth_3y": 29.944,
+    "property_growth_3y": -4.042,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "JPN",
+    "gap_level": -15.835,
+    "credit_ratio": 161.328,
+    "gap_chg_3y": 11.14,
+    "credit_growth_3y": -4.562,
+    "property_growth_3y": -11.726,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "ISR",
+    "gap_level": -4.39,
+    "credit_ratio": 122.162,
+    "gap_chg_3y": -1.6,
+    "credit_growth_3y": 4.526,
+    "property_growth_3y": -4.225,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "BRA",
+    "gap_level": 2.187,
+    "credit_ratio": 50.059,
+    "gap_chg_3y": null,
+    "credit_growth_3y": 3.378,
+    "property_growth_3y": 17.057,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "NOR",
+    "gap_level": 2.569,
+    "credit_ratio": 180.975,
+    "gap_chg_3y": -3.971,
+    "credit_growth_3y": 2.52,
+    "property_growth_3y": 31.928,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "DEU",
+    "gap_level": -5.54,
+    "credit_ratio": 146.068,
+    "gap_chg_3y": -11.792,
+    "credit_growth_3y": -4.281,
+    "property_growth_3y": -6.173,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "FIN",
+    "gap_level": 8.039,
+    "credit_ratio": 140.008,
+    "gap_chg_3y": 9.931,
+    "credit_growth_3y": 11.647,
+    "property_growth_3y": 18.352,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "CAN",
+    "gap_level": -4.046,
+    "credit_ratio": 153.806,
+    "gap_chg_3y": 0.972,
+    "credit_growth_3y": 1.574,
+    "property_growth_3y": 25.094,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "NLD",
+    "gap_level": -9.555,
+    "credit_ratio": 276.358,
+    "gap_chg_3y": -15.59,
+    "credit_growth_3y": 0.61,
+    "property_growth_3y": 8.773,
+    "years_in_window": [
+     2008,
+     2009
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "ZAF",
+    "gap_level": 11.799,
+    "credit_ratio": 75.912,
+    "gap_chg_3y": 10.388,
+    "credit_growth_3y": 23.765,
+    "property_growth_3y": 69.389,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "CZE",
+    "gap_level": 7.84,
+    "credit_ratio": 64.626,
+    "gap_chg_3y": 10.531,
+    "credit_growth_3y": 7.698,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "SGP",
+    "gap_level": -22.07,
+    "credit_ratio": 135.026,
+    "gap_chg_3y": -28.525,
+    "credit_growth_3y": -19.469,
+    "property_growth_3y": 11.717,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "USA",
+    "gap_level": 10.108,
+    "credit_ratio": 163.861,
+    "gap_chg_3y": 2.353,
+    "credit_growth_3y": 9.742,
+    "property_growth_3y": 21.957,
+    "years_in_window": [
+     2007,
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "ESP",
+    "gap_level": 44.367,
+    "credit_ratio": 201.473,
+    "gap_chg_3y": 15.893,
+    "credit_growth_3y": 35.878,
+    "property_growth_3y": 34.108,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "IRL",
+    "gap_level": 52.398,
+    "credit_ratio": 213.69,
+    "gap_chg_3y": 37.482,
+    "credit_growth_3y": 51.173,
+    "property_growth_3y": 28.165,
+    "years_in_window": [
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   },
+   {
+    "country": "POL",
+    "gap_level": -0.023,
+    "credit_ratio": 49.849,
+    "gap_chg_3y": -1.296,
+    "credit_growth_3y": 4.565,
+    "property_growth_3y": null,
+    "years_in_window": [],
+    "crisis": 0
+   },
+   {
+    "country": "GBR",
+    "gap_level": 7.852,
+    "credit_ratio": 172.168,
+    "gap_chg_3y": 0.193,
+    "credit_growth_3y": 11.29,
+    "property_growth_3y": 19.852,
+    "years_in_window": [
+     2007,
+     2008,
+     2009,
+     2010
+    ],
+    "crisis": 1
+   }
+  ]
+ }
+}
