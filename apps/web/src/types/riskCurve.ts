@@ -123,7 +123,11 @@ export interface RiskCurveTracks {
     method: string;
     window: string;
     noise_budget: number;
-    detect_window_months: number[];
+    /** 阈值选择时使用的命中窗口，含危机期内（[start-12, end+3]）。 */
+    detect_window?: string;
+    /** 严格预警窗口：危机起点之前（[start-12, start-1]）。 */
+    pre_warning_window?: string;
+    threshold_objective?: string;
     noise_definition: string;
   };
   structural: RiskCurveTrack;
@@ -135,16 +139,85 @@ export interface RiskCurveTracks {
   };
 }
 
+export type RiskCurveEpisodeStatus = "pre" | "late" | "none";
+
+/** 逐事件判定：预警命中（危机前）/ 事后命中（危机中或之后）/ 漏报。 */
+export interface RiskCurveEpisodeDetail {
+  label: string;
+  start: string;
+  end: string;
+  status: RiskCurveEpisodeStatus;
+  first_alarm_month: string | null;
+  /** 首次报警相对起点的月数，正为提前、负为滞后。 */
+  offset_months: number | null;
+}
+
 export interface RiskCurveBacktestEntry {
   definition: string;
   threshold?: number;
   threshold_structural?: number | null;
   threshold_trigger?: number | null;
-  detection: number;
+  /** 危机起点前 12 个月内报警的比例（真预警）。 */
+  pre_warning_detection: number;
+  /** 含危机期内命中的比例（历史可比口径）。 */
+  any_detection: number;
+  /** 仅危机起点之后才首次报警的比例。 */
+  late_detection?: number;
+  pre_warning_count?: number;
+  late_count?: number;
+  missed_count?: number;
+  episodes_total?: number;
   lead_months: number | null;
   noise: number;
   crisis_peak_min: number | null;
   crisis_peak_max: number | null;
+  episodes_detail?: RiskCurveEpisodeDetail[];
+}
+
+export interface RiskCurveWalkForwardOOS {
+  pre_warning_detection: number;
+  any_detection: number;
+  late_detection: number;
+  pre_warning_count: number;
+  late_count: number;
+  missed_count: number;
+  episodes_total: number;
+  lead_months: number | null;
+  noise: number;
+  episodes_detail: RiskCurveEpisodeDetail[];
+}
+
+export interface RiskCurveWalkForward {
+  available: boolean;
+  reason?: string;
+  method?: string;
+  objective?: string;
+  window_months?: number;
+  noise_budget?: number;
+  first_eval_year?: number;
+  thresholds?: {
+    year: number;
+    threshold?: number;
+    structural_threshold?: number;
+    trigger_threshold?: number;
+  }[];
+  stability?: {
+    mean?: number;
+    stdev?: number;
+    min?: number;
+    max?: number;
+    structural_mean?: number;
+    structural_stdev?: number;
+    structural_min?: number;
+    structural_max?: number;
+    trigger_mean?: number;
+    trigger_stdev?: number;
+    trigger_min?: number;
+    trigger_max?: number;
+  };
+  out_of_sample?: RiskCurveWalkForwardOOS;
+  episodes_covered?: string[];
+  note?: string;
 }
 
 export interface RiskCurveBacktest {
@@ -152,4 +225,9 @@ export interface RiskCurveBacktest {
   raw: RiskCurveBacktestEntry;
   envelope: RiskCurveBacktestEntry;
   resonance: RiskCurveBacktestEntry;
+  walk_forward?: {
+    raw?: RiskCurveWalkForward;
+    envelope?: RiskCurveWalkForward;
+    resonance?: RiskCurveWalkForward;
+  };
 }

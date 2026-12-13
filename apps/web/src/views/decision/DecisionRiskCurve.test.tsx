@@ -98,7 +98,9 @@ const curve: RiskCurveResponse = {
       method: "grid_search_max_detection_under_noise_budget",
       window: "1985-01..2026-12",
       noise_budget: 0.025,
-      detect_window_months: [-12, 3],
+      detect_window: "[start-12, end+3]",
+      pre_warning_window: "[start-12, start-1]",
+      threshold_objective: "any_detection",
       noise_definition: "平静期月份被标记的比例"
     },
     structural: {
@@ -132,21 +134,59 @@ const curve: RiskCurveResponse = {
     }
   },
   backtest: {
-    criteria: { detection: "危机窗口内至少报警一次" },
+    criteria: { pre_warning_detection: "危机起点前 12 个月内至少报警一次" },
     raw: {
       definition: "原始评分 ≥ 阈值",
-      threshold: 58.4,
-      detection: 0.78,
-      lead_months: 0.3,
-      noise: 0.025,
+      threshold: 58.5,
+      episodes_total: 9,
+      pre_warning_detection: 0.22,
+      any_detection: 0.78,
+      late_detection: 0.56,
+      pre_warning_count: 2,
+      late_count: 5,
+      missed_count: 2,
+      lead_months: 10,
+      noise: 0.022,
       crisis_peak_min: 58.2,
-      crisis_peak_max: 72.5
+      crisis_peak_max: 72.5,
+      episodes_detail: [
+        {
+          label: "1987 黑色星期一",
+          start: "1987-10",
+          end: "1988-01",
+          status: "none",
+          first_alarm_month: null,
+          offset_months: null
+        },
+        {
+          label: "2008 全球金融危机",
+          start: "2007-08",
+          end: "2009-06",
+          status: "late",
+          first_alarm_month: "2007-11",
+          offset_months: -3
+        },
+        {
+          label: "2011 欧债危机",
+          start: "2011-07",
+          end: "2011-12",
+          status: "pre",
+          first_alarm_month: "2010-07",
+          offset_months: 12
+        }
+      ]
     },
     envelope: {
       definition: "极值包络 ≥ 阈值",
       threshold: 62.5,
-      detection: 0.78,
-      lead_months: 1,
+      episodes_total: 9,
+      pre_warning_detection: 0.22,
+      any_detection: 0.78,
+      late_detection: 0.56,
+      pre_warning_count: 2,
+      late_count: 5,
+      missed_count: 2,
+      lead_months: 10,
       noise: 0.025,
       crisis_peak_min: 58.2,
       crisis_peak_max: 72.5
@@ -155,11 +195,39 @@ const curve: RiskCurveResponse = {
       definition: "结构 + 触发同时越阈",
       threshold_structural: 64.8,
       threshold_trigger: 34.6,
-      detection: 1,
-      lead_months: 0.7,
+      episodes_total: 9,
+      pre_warning_detection: 0.33,
+      any_detection: 1,
+      late_detection: 0.67,
+      pre_warning_count: 3,
+      late_count: 6,
+      missed_count: 0,
+      lead_months: 7.7,
       noise: 0.02,
       crisis_peak_min: 58.2,
       crisis_peak_max: 72.5
+    },
+    walk_forward: {
+      raw: {
+        available: true,
+        method: "expanding_window_threshold",
+        objective: "pre_warning_detection",
+        first_eval_year: 1995,
+        thresholds: [{ year: 1995, threshold: 52.9 }],
+        stability: { mean: 57.8, stdev: 2.76, min: 52.9, max: 62.7 },
+        out_of_sample: {
+          pre_warning_detection: 0.29,
+          any_detection: 0.86,
+          late_detection: 0.57,
+          pre_warning_count: 2,
+          late_count: 4,
+          missed_count: 1,
+          episodes_total: 7,
+          lead_months: 10,
+          noise: 0.063,
+          episodes_detail: []
+        }
+      }
     }
   }
 };
@@ -183,8 +251,19 @@ describe("DecisionRiskCurve", () => {
     expect(screen.getAllByText("2008 全球金融危机").length).toBeGreaterThan(0);
     expect(screen.getAllByText("2020 COVID").length).toBeGreaterThan(0);
     expect(screen.getByText(/不参与 posture 判定/)).toBeInTheDocument();
-    expect(screen.getByText(/危机检测率 原始/)).toBeInTheDocument();
-    expect(screen.getByText(/78%/)).toBeInTheDocument();
+    // 预警与事后必须分开报，不能再合成一个"检测率"当预警能力
+    expect(screen.getByText(/真预警（危机起点前 12 个月内报警）/)).toBeInTheDocument();
+    expect(screen.getByText(/不代表预警能力/)).toBeInTheDocument();
+  });
+
+  it("逐事件给出提前 / 滞后 / 漏报，并提示滚动原点复核", () => {
+    render(<DecisionRiskCurve curve={curve} />);
+    expect(screen.getByText(/逐事件/)).toBeInTheDocument();
+    expect(screen.getByText(/1987 黑色星期一 漏报/)).toBeInTheDocument();
+    expect(screen.getByText(/2011 欧债危机 提前 12 月/)).toBeInTheDocument();
+    expect(screen.getByText(/2008 全球金融危机 滞后 3 月/)).toBeInTheDocument();
+    expect(screen.getByText(/滚动原点复核/)).toBeInTheDocument();
+    expect(screen.getByText(/样本外真预警 2\/7/)).toBeInTheDocument();
   });
 
   it("双轨视图模式按钮存在并显示当前未共振原因", () => {

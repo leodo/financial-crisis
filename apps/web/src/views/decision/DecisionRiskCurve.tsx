@@ -1,6 +1,6 @@
 import { useState, type PointerEvent, type ReactNode } from "react";
 
-import type { RiskCurvePoint, RiskCurveResponse } from "../../types";
+import type { RiskCurveEpisodeDetail, RiskCurvePoint, RiskCurveResponse } from "../../types";
 import { ChartColumnIncreasing, Database } from "lucide-react";
 import { SurfaceHeader } from "../shared/panelHelpers";
 
@@ -43,6 +43,16 @@ function yearToMonthLabel(year: number): string {
   const m = Math.round((year - y) * 12) + 1;
   const clamped = Math.min(12, Math.max(1, m));
   return `${y}-${String(clamped).padStart(2, "0")}`;
+}
+
+/** 逐事件口径文案：提前 / 滞后 / 漏报。 */
+function describeEpisode(item: RiskCurveEpisodeDetail): string {
+  if (item.status === "none" || item.offset_months === null) {
+    return `${item.label} 漏报`;
+  }
+  if (item.offset_months > 0) return `${item.label} 提前 ${item.offset_months} 月`;
+  if (item.offset_months < 0) return `${item.label} 滞后 ${Math.abs(item.offset_months)} 月`;
+  return `${item.label} 当期报警`;
 }
 
 interface CurvePlotProps {
@@ -385,6 +395,15 @@ export default function DecisionRiskCurve({ curve }: { curve?: RiskCurveResponse
   const sepRaw = curve.separation?.raw ?? null;
   const sepContrast = curve.separation?.contrast ?? null;
 
+  const rawDetail = backtest?.raw.episodes_detail ?? [];
+  const wf = backtest?.walk_forward?.raw;
+  const wfOos = wf?.available ? wf.out_of_sample : undefined;
+  const wfStability = wf?.stability;
+  const walkForwardNote =
+    wf?.available && wfOos && wfStability && wfStability.min !== undefined
+      ? `滚动原点复核：每年只用该年之前的月份重选阈值（${wf.first_eval_year} 起，原始阈值 ${wfStability.min}–${wfStability.max}、σ ${wfStability.stdev}），样本外真预警 ${wfOos.pre_warning_count}/${wfOos.episodes_total}、噪声 ${(wfOos.noise * 100).toFixed(1)}%。阈值能随时间漂移说明全样本单一阈值偏乐观，实盘应以滚动阈值为准。`
+      : null;
+
   const legend: { className: string; text: string }[] = [];
   if (showRaw) legend.push({ className: "risk-curve-swatch-line", text: "原始评分（主口径）" });
   if (showRaw && envelope)
@@ -638,13 +657,28 @@ export default function DecisionRiskCurve({ curve }: { curve?: RiskCurveResponse
 
       {backtest ? (
         <p className="risk-curve-footnote is-muted">
-          回测（同一误报预算约 {Math.round(backtest.resonance.noise * 100)}%）：危机检测率 原始{" "}
-          {Math.round(backtest.raw.detection * 100)}% · 包络{" "}
-          {Math.round(backtest.envelope.detection * 100)}% · 双轨共振{" "}
-          {Math.round(backtest.resonance.detection * 100)}%，共振平均提前{" "}
-          {backtest.resonance.lead_months ?? "—"} 个月。检测口径：危机窗口前 12 个月至后 3
-          个月内至少报警一次。
+          回测（噪声预算约 {Math.round(backtest.raw.noise * 100)}%）：真预警（危机起点前 12
+          个月内报警）原始 {backtest.raw.pre_warning_count}/{backtest.raw.episodes_total} · 包络{" "}
+          {backtest.envelope.pre_warning_count}/{backtest.envelope.episodes_total} · 双轨共振{" "}
+          {backtest.resonance.pre_warning_count}/{backtest.resonance.episodes_total}；事后确认（爆发后才报警）
+          {backtest.raw.late_count}/{backtest.envelope.late_count}/{backtest.resonance.late_count}，
+          漏报 {backtest.raw.missed_count}/{backtest.envelope.missed_count}/
+          {backtest.resonance.missed_count}。含事后命中的"检测率"为{" "}
+          {Math.round(backtest.raw.any_detection * 100)}% /{" "}
+          {Math.round(backtest.envelope.any_detection * 100)}% /{" "}
+          {Math.round(backtest.resonance.any_detection * 100)}
+          %，不代表预警能力。
         </p>
+      ) : null}
+
+      {rawDetail.length ? (
+        <p className="risk-curve-footnote is-muted">
+          逐事件：{rawDetail.map((item) => describeEpisode(item)).join(" · ")}
+        </p>
+      ) : null}
+
+      {walkForwardNote ? (
+        <p className="risk-curve-footnote is-muted">{walkForwardNote}</p>
       ) : null}
 
       {contrast ? (

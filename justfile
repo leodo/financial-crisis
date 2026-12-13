@@ -602,12 +602,12 @@ refresh-and-summary:
 # 生成全历史风险曲线数据（1960 至今月度评分 + 危机极点 + 当前位置），供决策面板图表使用。
 # 零外部依赖，直接读本地 SQLite 历史回放评估点。
 risk-curve:
-    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json
+    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --report-dir reports/risk-curve
 
 # 调整"对比度曲线"参数重算（只影响展示层，不改原始评分）。
 # k 为幂次（越大危机越尖），pct 为低端锚点分位（越小平静期压得越平）。
 risk-curve-tune k="2.2" pct="0.20":
-    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --contrast-k {{k}} --contrast-anchor-pct {{pct}}
+    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --contrast-k {{k}} --contrast-anchor-pct {{pct}} --report-dir reports/risk-curve
 
 # 注册 Windows 计划任务，定时执行数据刷新 + 健康报告 + 部署检查。
 # Interval 格式：ISO 8601 持续时间，默认 PT1H（每小时）。

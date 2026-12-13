@@ -107,47 +107,208 @@ def build_episodes(monthly: dict[str, float], months: list[str]) -> list[dict[st
     return episodes
 
 
-def build_backtest(months: list[str], envelope: dict[str, float]):
-    """构造回测器：给定报警标志，返回检测率 / 提前量 / 平静期噪声 / 峰值区间。"""
+def month_index(month: str) -> int:
+    return int(month[:4]) * 12 + int(month[5:7]) - 1
+
+
+def episode_hits(
+    months: list[str],
+    flags: dict[str, bool],
+    episodes: list[dict[str, str]] | None = None,
+) -> list[dict[str, object]]:
+    """逐事件判定：预警命中（start 之前）/ 事后命中（start 起至 end+3）/ 漏报。
+
+    预警窗口 = [start-12, start-1]；事后窗口 = [start, end+3]。
+    这两个必须分开统计：合并统计会把"崩了几个月才发现"算成预警成功。
+    """
+    details: list[dict[str, object]] = []
+    for ep in episodes if episodes is not None else CRISIS_EPISODES:
+        start, end = ep["start"], ep["end"]
+        pre_window = (month_shift(start, -12), month_shift(start, -1))
+        post_window = (start, month_shift(end, 3))
+        pre_hits = [m for m in months if pre_window[0] <= m <= pre_window[1] and flags.get(m)]
+        post_hits = [m for m in months if post_window[0] <= m <= post_window[1] and flags.get(m)]
+        if pre_hits:
+            first, status = pre_hits[0], "pre"
+        elif post_hits:
+            first, status = post_hits[0], "late"
+        else:
+            first, status = None, "none"
+        details.append(
+            {
+                "label": ep["label"],
+                "start": start,
+                "end": end,
+                "status": status,
+                "first_alarm_month": first,
+                "offset_months": (month_index(start) - month_index(first)) if first else None,
+            }
+        )
+    return details
+
+
+def summarize_hits(details: list[dict[str, object]]) -> dict[str, object]:
+    total = len(details) or 1
+    pre = [d for d in details if d["status"] == "pre"]
+    late = [d for d in details if d["status"] == "late"]
+    none = [d for d in details if d["status"] == "none"]
+    leads = [d["offset_months"] for d in pre if d["offset_months"] is not None]
+    return {
+        "episodes_total": len(details),
+        "pre_warning_detection": round(len(pre) / total, 2),
+        "any_detection": round((len(pre) + len(late)) / total, 2),
+        "late_detection": round(len(late) / total, 2),
+        "pre_warning_count": len(pre),
+        "late_count": len(late),
+        "missed_count": len(none),
+        "lead_months": round(statistics.mean(leads), 1) if leads else None,
+        "lead_months_max": max(leads) if leads else None,
+        # 兼容旧字段：detection 语义 = 含危机期内命中（历史可比口径）
+        "detection": round((len(pre) + len(late)) / total, 2),
+    }
+
+
+def build_backtest(
+    months: list[str],
+    envelope: dict[str, float],
+    episodes: list[dict[str, str]] | None = None,
+):
+    """构造回测器：给定报警标志，返回预警/事后双指标 + 逐事件明细 + 噪声 + 峰值区间。"""
+
+    scope = episodes if episodes is not None else CRISIS_EPISODES
 
     def evaluate(flags: dict[str, bool]) -> dict[str, object]:
-        detected = 0
-        leads: list[int] = []
-        for ep in CRISIS_EPISODES:
-            start, end = ep["start"], ep["end"]
-            window = [m for m in months if month_shift(start, -12) <= m <= month_shift(end, 3)]
-            hit = [m for m in window if flags.get(m)]
-            if hit:
-                detected += 1
-                start_idx = int(start[:4]) * 12 + int(start[5:7]) - 1
-                hit_idx = int(hit[0][:4]) * 12 + int(hit[0][5:7]) - 1
-                leads.append(start_idx - hit_idx)
+        details = episode_hits(months, flags, scope)
+        summary = summarize_hits(details)
         calm = [m for m in months if not in_crisis(m)]
         noise = sum(1 for m in calm if flags.get(m)) / len(calm) if calm else 0.0
         peaks = [
             max(envelope[m] for m in months if ep["start"] <= m <= ep["end"])
-            for ep in CRISIS_EPISODES
+            for ep in scope
             if any(ep["start"] <= m <= ep["end"] for m in months)
         ]
         return {
-            "detection": round(detected / len(CRISIS_EPISODES), 2),
-            "lead_months": round(statistics.mean(leads), 1) if leads else None,
+            **summary,
             "noise": round(noise, 3),
             "crisis_peak_min": round(min(peaks), 1) if peaks else None,
             "crisis_peak_max": round(max(peaks), 1) if peaks else None,
+            "episodes_detail": details,
         }
 
     return evaluate
 
 
-def pick_threshold(series: dict[str, float], evaluate, noise_budget: float):
-    """在平静期噪声不超过预算的前提下，取检测率最高的阈值（即满足预算的最低阈值）。"""
+def pick_threshold(
+    series: dict[str, float],
+    evaluate,
+    noise_budget: float,
+    objective: str = "any_detection",
+):
+    """在平静期噪声不超过预算的前提下，最大化指定检测口径的阈值。
+
+    objective：
+    - `any_detection`：含危机期内命中（历史可比口径，保持既有阈值不跳变）；
+    - `pre_warning_detection`：仅统计危机起点之前的报警（真预警口径，用于 walk-forward）。
+    """
+    best: tuple[tuple[float, float], float, dict[str, object]] | None = None
     for thr in sorted(set(series.values())):
         result = evaluate({m: v >= thr for m, v in series.items()})
-        if result["noise"] <= noise_budget:
-            return thr, result
-    thr = max(series.values())
-    return thr, evaluate({m: v >= thr for m, v in series.items()})
+        if result["noise"] > noise_budget:
+            continue
+        key = (float(result.get(objective, 0.0)), -float(result["noise"]))
+        if best is None or key > best[0]:
+            best = (key, thr, result)
+    if best is None:
+        thr = max(series.values())
+        return thr, evaluate({m: v >= thr for m, v in series.items()})
+    return best[1], best[2]
+
+
+def walk_forward_thresholds(
+    series: dict[str, float],
+    envelope: dict[str, float],
+    dense_months: list[str],
+    noise_budget: float,
+    objective: str = "pre_warning_detection",
+    start_year: int = 1995,
+    min_train_months: int = 120,
+) -> dict[str, object]:
+    """滚动原点（expanding window）阈值：每年只用当年之前的月份定阈值，再看后续年份表现。
+
+    这是对"阈值是否靠未来信息定出来"的直接检验：如果阈值轨迹剧烈漂移，
+    说明全样本网格搜索出来的单一阈值不可实盘复现。
+    """
+    years = sorted({int(m[:4]) for m in dense_months if int(m[:4]) >= start_year})
+    thresholds: list[dict[str, object]] = []
+    thr_by_year: dict[int, float] = {}
+    for year in years:
+        train_months = [m for m in dense_months if m < f"{year}-01"]
+        if len(train_months) < min_train_months:
+            continue
+        train_env = {m: envelope[m] for m in train_months}
+        train_eval = build_backtest(train_months, train_env)
+        thr, _ = pick_threshold(
+            {m: series[m] for m in train_months}, train_eval, noise_budget, objective
+        )
+        thr_by_year[year] = round(thr, 1)
+        thresholds.append({"year": year, "threshold": round(thr, 1)})
+
+    if not thr_by_year:
+        return {"available": False, "reason": "可用训练窗口不足，无法做 walk-forward"}
+
+    # 用每年自己的阈值给该年份打标，再用全部评估月份统一计算指标
+    first_year = min(thr_by_year)
+    eval_months = [m for m in dense_months if int(m[:4]) >= first_year]
+    flags = {
+        m: series[m] >= thr_by_year[int(m[:4])]
+        for m in eval_months
+        if int(m[:4]) in thr_by_year
+    }
+    covered = [
+        ep
+        for ep in CRISIS_EPISODES
+        if ep["start"] >= month_shift(f"{first_year}-01", -12)
+    ]
+    eval_bt = build_backtest(eval_months, {m: envelope[m] for m in eval_months}, covered)
+    result = eval_bt(flags)
+
+    values = list(thr_by_year.values())
+    return {
+        "available": True,
+        "method": "expanding_window_threshold",
+        "objective": objective,
+        "window_months": 12,
+        "noise_budget": noise_budget,
+        "first_eval_year": first_year,
+        "min_train_months": min_train_months,
+        "thresholds": thresholds,
+        "stability": {
+            "mean": round(statistics.mean(values), 1),
+            "stdev": round(statistics.pstdev(values), 2),
+            "min": min(values),
+            "max": max(values),
+        },
+        "out_of_sample": {
+            key: result[key]
+            for key in (
+                "pre_warning_detection",
+                "any_detection",
+                "late_detection",
+                "pre_warning_count",
+                "late_count",
+                "missed_count",
+                "episodes_total",
+                "lead_months",
+                "noise",
+                "episodes_detail",
+            )
+        },
+        "episodes_covered": [ep["label"] for ep in covered],
+        "note": (
+            "每年阈值只用该年之前的月份定出（expanding window），再用该阈值给当年打标；"
+            "评价口径为严格预警（危机起点前 12 个月内报警）。"
+        ),
+    }
 
 
 def pick_resonance(
@@ -156,10 +317,11 @@ def pick_resonance(
     trigger: dict[str, float],
     evaluate,
     noise_budget: float,
+    objective: str = "any_detection",
 ):
     """网格搜索双轨阈值：结构 p55-p85 × 触发 p55-p80。
 
-    在噪声不超过预算的组合里，优先检测率最高，其次噪声最低。
+    在噪声不超过预算的组合里，优先检测率最高（objective 指定口径），其次噪声最低。
     """
     s_sorted = sorted(structural.values())
     t_sorted = sorted(trigger.values())
@@ -173,9 +335,12 @@ def pick_resonance(
             )
             if result["noise"] > noise_budget:
                 continue
-            if best is None or (result["detection"], -result["noise"]) > (
-                best["result"]["detection"],
-                -best["result"]["noise"],
+            if best is None or (
+                float(result.get(objective, 0.0)),
+                -float(result["noise"]),
+            ) > (
+                float(best["result"].get(objective, 0.0)),
+                -float(best["result"]["noise"]),
             ):
                 best = {
                     "result": result,
@@ -185,6 +350,184 @@ def pick_resonance(
                     "trigger_percentile": t_pct,
                 }
     return best
+
+
+def walk_forward_resonance(
+    structural: dict[str, float],
+    trigger: dict[str, float],
+    envelope: dict[str, float],
+    dense_months: list[str],
+    noise_budget: float,
+    objective: str = "pre_warning_detection",
+    start_year: int = 1995,
+    min_train_months: int = 120,
+) -> dict[str, object]:
+    """双轨共振的滚动原点检验：结构/触发双阈值每年只用历史数据重选。"""
+    years = sorted({int(m[:4]) for m in dense_months if int(m[:4]) >= start_year})
+    thresholds: list[dict[str, object]] = []
+    thr_by_year: dict[int, tuple[float, float]] = {}
+    for year in years:
+        train_months = [m for m in dense_months if m < f"{year}-01"]
+        if len(train_months) < min_train_months:
+            continue
+        train_eval = build_backtest(train_months, {m: envelope[m] for m in train_months})
+        picked = pick_resonance(
+            train_months,
+            {m: structural[m] for m in train_months},
+            {m: trigger[m] for m in train_months},
+            train_eval,
+            noise_budget,
+            objective,
+        )
+        if not picked:
+            continue
+        thr_by_year[year] = (
+            picked["structural_threshold"],
+            picked["trigger_threshold"],
+        )
+        thresholds.append(
+            {
+                "year": year,
+                "structural_threshold": picked["structural_threshold"],
+                "trigger_threshold": picked["trigger_threshold"],
+            }
+        )
+
+    if not thr_by_year:
+        return {"available": False, "reason": "可用训练窗口不足，无法做 walk-forward"}
+
+    first_year = min(thr_by_year)
+    eval_months = [m for m in dense_months if int(m[:4]) >= first_year]
+    flags = {}
+    for m in eval_months:
+        year = int(m[:4])
+        if year not in thr_by_year:
+            continue
+        s_thr, t_thr = thr_by_year[year]
+        flags[m] = structural[m] >= s_thr and trigger[m] >= t_thr
+    covered = [
+        ep
+        for ep in CRISIS_EPISODES
+        if ep["start"] >= month_shift(f"{first_year}-01", -12)
+    ]
+    eval_bt = build_backtest(eval_months, {m: envelope[m] for m in eval_months}, covered)
+    result = eval_bt(flags)
+
+    s_values = [v[0] for v in thr_by_year.values()]
+    t_values = [v[1] for v in thr_by_year.values()]
+    return {
+        "available": True,
+        "method": "expanding_window_resonance",
+        "objective": objective,
+        "window_months": 12,
+        "noise_budget": noise_budget,
+        "first_eval_year": first_year,
+        "min_train_months": min_train_months,
+        "thresholds": thresholds,
+        "stability": {
+            "structural_mean": round(statistics.mean(s_values), 1),
+            "structural_stdev": round(statistics.pstdev(s_values), 2),
+            "structural_min": min(s_values),
+            "structural_max": max(s_values),
+            "trigger_mean": round(statistics.mean(t_values), 1),
+            "trigger_stdev": round(statistics.pstdev(t_values), 2),
+            "trigger_min": min(t_values),
+            "trigger_max": max(t_values),
+        },
+        "out_of_sample": {
+            key: result[key]
+            for key in (
+                "pre_warning_detection",
+                "any_detection",
+                "late_detection",
+                "pre_warning_count",
+                "late_count",
+                "missed_count",
+                "episodes_total",
+                "lead_months",
+                "noise",
+                "episodes_detail",
+            )
+        },
+        "episodes_covered": [ep["label"] for ep in covered],
+        "note": (
+            "结构与触发双阈值每年只用该年之前的数据重选（expanding window）；"
+            "评价口径为严格预警（危机起点前 12 个月内报警）。"
+        ),
+    }
+
+
+def render_report(payload: dict[str, object], args) -> str:
+    """把一次回测结果写成 Markdown，便于每轮重算后留档比对。"""
+    bt = payload["backtest"]
+    lines: list[str] = []
+    lines.append(f"# 风险曲线回测留档（{payload['as_of_date']}）")
+    lines.append("")
+    lines.append(f"- 生成时间：{payload['generated_at']}")
+    lines.append(f"- 数据源：`{payload['source']}`（{payload['method']}）")
+    lines.append(f"- 噪声预算：{args.noise_budget:.1%}；密集样本自 {DENSE_FROM} 起")
+    lines.append(
+        f"- 当前原始评分 {payload['current']['score']}（月度均值 "
+        f"{payload['current']['month_score']}，历史分位 {payload['current']['percentile']}%）"
+    )
+    lines.append("")
+    lines.append("## 三定义回测（全样本阈值）")
+    lines.append("")
+    lines.append("| 定义 | 阈值 | 预警命中 | 事后命中 | 漏报 | 含事后 | 提前期 | 噪声 |")
+    lines.append("|---|---|---|---|---|---|---|---|")
+    for key, label in (("raw", "原始月均"), ("envelope", "极值包络"), ("resonance", "双轨共振")):
+        entry = bt[key]
+        if key == "resonance":
+            thr = f"{entry.get('threshold_structural')}/{entry.get('threshold_trigger')}"
+        else:
+            thr = entry.get("threshold")
+        lead = entry.get("lead_months")
+        lines.append(
+            f"| {label} | {thr} | {entry['pre_warning_count']}/{entry['episodes_total']}"
+            f"（{entry['pre_warning_detection']:.0%}） | {entry['late_count']} | "
+            f"{entry['missed_count']} | {entry['any_detection']:.0%} | "
+            f"{lead if lead is not None else '—'} | {entry['noise']:.1%} |"
+        )
+    lines.append("")
+    lines.append("## 逐事件判定（原始月均口径）")
+    lines.append("")
+    lines.append("| 事件 | 起点 | 状态 | 首次报警 | 偏移（正=提前） |")
+    lines.append("|---|---|---|---|---|")
+    for item in bt["raw"]["episodes_detail"]:
+        status = {"pre": "预警", "late": "事后", "none": "漏报"}[item["status"]]
+        lines.append(
+            f"| {item['label']} | {item['start']} | {status} | "
+            f"{item['first_alarm_month'] or '—'} | {item['offset_months'] or '—'} |"
+        )
+    lines.append("")
+    lines.append("## 滚动原点（walk-forward）")
+    lines.append("")
+    lines.append("| 定义 | 预警命中 | 事后 | 漏报 | 噪声 | 阈值轨迹 |")
+    lines.append("|---|---|---|---|---|---|")
+    for key, label in (("raw", "原始月均"), ("envelope", "极值包络"), ("resonance", "双轨共振")):
+        wf = bt["walk_forward"][key]
+        if not wf.get("available"):
+            lines.append(f"| {label} | 不可用 | — | — | — | {wf.get('reason')} |")
+            continue
+        oos = wf["out_of_sample"]
+        stability = wf["stability"]
+        if key == "resonance":
+            spread = (
+                f"结构 {stability['structural_min']}–{stability['structural_max']} "
+                f"(σ{stability['structural_stdev']}) / 触发 {stability['trigger_min']}–"
+                f"{stability['trigger_max']} (σ{stability['trigger_stdev']})"
+            )
+        else:
+            spread = f"{stability['min']}–{stability['max']} (σ{stability['stdev']})"
+        lines.append(
+            f"| {label} | {oos['pre_warning_count']}/{oos['episodes_total']}"
+            f"（{oos['pre_warning_detection']:.0%}） | {oos['late_count']} | "
+            f"{oos['missed_count']} | {oos['noise']:.1%} | {spread} |"
+        )
+    lines.append("")
+    lines.append("> 预警命中 = 危机起点前 12 个月内至少报警一次；事后命中 = 起点之后才首次报警。")
+    lines.append("> 阈值选择沿用 any_detection 口径以保持历史可比，walk-forward 使用严格口径重选。")
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
@@ -208,6 +551,11 @@ def main() -> None:
         type=float,
         default=0.025,
         help="平静期噪声预算（被标记月份占比上限），用于在同等误报下比较检测率",
+    )
+    parser.add_argument(
+        "--report-dir",
+        default="",
+        help="可选：把本次回测写成 Markdown 留档（目录下 YYYY-MM-DD.md）；留空则不写",
     )
     args = parser.parse_args()
 
@@ -286,6 +634,20 @@ def main() -> None:
         dense_months, dense_struct, dense_trigger, evaluate, args.noise_budget
     )
 
+    # ---- 滚动原点检验：阈值是否靠未来信息定出来 ----
+    raw_wf = walk_forward_thresholds(
+        {m: monthly[m] for m in dense_months},
+        dense_envelope,
+        dense_months,
+        args.noise_budget,
+    )
+    env_wf = walk_forward_thresholds(
+        dense_envelope, dense_envelope, dense_months, args.noise_budget
+    )
+    res_wf = walk_forward_resonance(
+        dense_struct, dense_trigger, dense_envelope, dense_months, args.noise_budget
+    )
+
     resonance_months: list[str] = []
     if resonance:
         resonance_months = [
@@ -307,7 +669,9 @@ def main() -> None:
             "method": "grid_search_max_detection_under_noise_budget",
             "window": f"{DENSE_FROM}..{months[-1]}",
             "noise_budget": args.noise_budget,
-            "detect_window_months": [-12, 3],
+            "detect_window": "[start-12, end+3]",
+            "pre_warning_window": "[start-12, start-1]",
+            "threshold_objective": "any_detection",
             "noise_definition": "平静期月份被标记的比例",
         },
         "structural": {
@@ -339,9 +703,15 @@ def main() -> None:
 
     backtest = {
         "criteria": {
-            "detection": "危机窗口 [start-12, start+3] 内至少报警一次",
-            "lead_months": "首次报警距危机窗口起点的月数（正为提前）",
+            "pre_warning_detection": "危机起点前 12 个月内（[start-12, start-1]）至少报警一次 = 真预警",
+            "any_detection": "危机窗口 [start-12, end+3] 内至少报警一次 = 含爆发后确认",
+            "late_detection": "仅统计危机起点之后（[start, end+3]）才首次报警的比例",
+            "lead_months": "仅统计预警命中的首次报警距起点月数（正为提前，负为滞后）",
             "noise": "平静期月份被标记的比例（越低越干净）",
+            "threshold_objective": (
+                "阈值在 any_detection 口径下选取（保持与历史报告可比）；"
+                "pre_warning_detection 仅用于评估，不参与阈值选择"
+            ),
         },
         "raw": {
             "definition": "原始评分月度均值 ≥ 阈值",
@@ -361,13 +731,26 @@ def main() -> None:
                 resonance["result"]
                 if resonance
                 else {
+                    "episodes_total": len(CRISIS_EPISODES),
+                    "pre_warning_detection": 0.0,
+                    "any_detection": 0.0,
+                    "late_detection": 0.0,
+                    "pre_warning_count": 0,
+                    "late_count": 0,
+                    "missed_count": len(CRISIS_EPISODES),
                     "detection": 0.0,
                     "lead_months": None,
                     "noise": 1.0,
                     "crisis_peak_min": None,
                     "crisis_peak_max": None,
+                    "episodes_detail": [],
                 }
             ),
+        },
+        "walk_forward": {
+            "raw": raw_wf,
+            "envelope": env_wf,
+            "resonance": res_wf,
         },
     }
 
@@ -456,24 +839,62 @@ def main() -> None:
         f"最高={anchor_high:.1f} k={args.contrast_k}，当前 {contrast_monthly[months[-1]]}"
     )
     print(
-        f"回测 raw       检测={raw_bt['detection']*100:.0f}% 提前={raw_bt['lead_months']} "
-        f"噪声={raw_bt['noise']*100:.1f}% 阈值={raw_thr:.1f}"
+        f"回测 raw       预警={raw_bt['pre_warning_count']}/{raw_bt['episodes_total']} "
+        f"({raw_bt['pre_warning_detection']*100:.0f}%) 事后={raw_bt['late_count']} "
+        f"漏报={raw_bt['missed_count']} 含事后={raw_bt['any_detection']*100:.0f}% "
+        f"提前={raw_bt['lead_months']} 噪声={raw_bt['noise']*100:.1f}% 阈值={raw_thr:.1f}"
     )
     print(
-        f"回测 envelope  检测={env_bt['detection']*100:.0f}% 提前={env_bt['lead_months']} "
-        f"噪声={env_bt['noise']*100:.1f}% 阈值={env_thr:.1f}"
+        f"回测 envelope  预警={env_bt['pre_warning_count']}/{env_bt['episodes_total']} "
+        f"({env_bt['pre_warning_detection']*100:.0f}%) 事后={env_bt['late_count']} "
+        f"漏报={env_bt['missed_count']} 含事后={env_bt['any_detection']*100:.0f}% "
+        f"提前={env_bt['lead_months']} 噪声={env_bt['noise']*100:.1f}% 阈值={env_thr:.1f}"
     )
     if resonance:
         r = resonance["result"]
         print(
-            f"回测 resonance 检测={r['detection']*100:.0f}% 提前={r['lead_months']} "
-            f"噪声={r['noise']*100:.1f}% 阈值 结构{resonance['structural_threshold']}"
-            f"/触发{resonance['trigger_threshold']}"
+            f"回测 resonance 预警={r['pre_warning_count']}/{r['episodes_total']} "
+            f"({r['pre_warning_detection']*100:.0f}%) 事后={r['late_count']} "
+            f"漏报={r['missed_count']} 含事后={r['any_detection']*100:.0f}% "
+            f"提前={r['lead_months']} 噪声={r['noise']*100:.1f}% 阈值 结构"
+            f"{resonance['structural_threshold']}/触发{resonance['trigger_threshold']}"
         )
         print(
             f"当前双轨：结构 {structural[months[-1]]:.1f} / 触发 {trigger[months[-1]]:.1f} "
             f"→ 共振 {'YES' if tracks['resonance']['current'] else 'NO'}"
         )
+
+    for name, wf in (("raw", raw_wf), ("envelope", env_wf), ("resonance", res_wf)):
+        if not wf.get("available"):
+            print(f"walk-forward {name:<9} 不可用：{wf.get('reason')}")
+            continue
+        oos = wf["out_of_sample"]
+        stability = wf["stability"]
+        if name == "resonance":
+            spread = (
+                f"结构 {stability['structural_min']}–{stability['structural_max']}"
+                f"(σ{stability['structural_stdev']}) / 触发 {stability['trigger_min']}–"
+                f"{stability['trigger_max']}(σ{stability['trigger_stdev']})"
+            )
+        else:
+            spread = (
+                f"阈值 {stability['min']}–{stability['max']}(σ{stability['stdev']}, "
+                f"均值 {stability['mean']})"
+            )
+        print(
+            f"walk-forward {name:<9} 预警={oos['pre_warning_count']}/{oos['episodes_total']} "
+            f"({oos['pre_warning_detection']*100:.0f}%) 滞后={oos['late_count']} "
+            f"漏报={oos['missed_count']} 噪声={oos['noise']*100:.1f}% {spread}"
+        )
+
+    if args.report_dir:
+        report_dir = Path(args.report_dir)
+        report_dir.mkdir(parents=True, exist_ok=True)
+        report_path = report_dir / f"{payload['as_of_date']}.md"
+        report_path.write_text(
+            render_report(payload, args), encoding="utf-8"
+        )
+        print(f"已写入报告 {report_path}")
 
 
 if __name__ == "__main__":
