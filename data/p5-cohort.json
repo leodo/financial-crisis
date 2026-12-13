@@ -1,0 +1,1144 @@
+{
+ "generated_at": "2026-12-13",
+ "design": {
+  "caliber": "A1（L-V 系统性银行危机，World Bank GFDD.OI.19）",
+  "cohort_rule": "起始年 y → 参考时点 (y-1)-Q4 → 标签为 [y, y+2] 内是否有标记",
+  "exclusion": "参考时点已在危机中（[y-3, y-1] 有标记）的国家不进入该队列",
+  "bootstrap": 2000,
+  "permutations": 2000,
+  "seed": 20261213,
+  "min_countries": 8,
+  "year_range": [
+   1985,
+   2021
+  ]
+ },
+ "gate": {
+  "pooled_c_min": 0.65,
+  "ci_lo_min": 0.5,
+  "cohort_win_share_min": 0.6,
+  "pre_gfc_min": 0.6
+ },
+ "checks": {
+  "pooled_c": {
+   "value": 0.667,
+   "threshold": ">=0.65",
+   "pass": true
+  },
+  "ci_lo": {
+   "value": 0.567,
+   "threshold": ">0.5",
+   "pass": true
+  },
+  "cohort_win_share": {
+   "value": 0.75,
+   "threshold": ">=0.6",
+   "pass": true
+  },
+  "pre_gfc": {
+   "value": 0.608,
+   "threshold": ">=0.6",
+   "pass": true
+  }
+ },
+ "checks_passed": 4,
+ "checks_total": 4,
+ "meta": {
+  "cohort_years": [
+   1989,
+   1990,
+   1991,
+   1992,
+   1993,
+   1995,
+   1996,
+   1997,
+   1998,
+   2000,
+   2007,
+   2008
+  ],
+  "skipped": [
+   {
+    "year": 1985,
+    "n": 27,
+    "positives": 0,
+    "dropped_ongoing": 1
+   },
+   {
+    "year": 1986,
+    "n": 28,
+    "positives": 1,
+    "dropped_ongoing": 1
+   },
+   {
+    "year": 1987,
+    "n": 29,
+    "positives": 1,
+    "dropped_ongoing": 0
+   },
+   {
+    "year": 1988,
+    "n": 29,
+    "positives": 1,
+    "dropped_ongoing": 0
+   },
+   {
+    "year": 1994,
+    "n": 27,
+    "positives": 1,
+    "dropped_ongoing": 5
+   },
+   {
+    "year": 2001,
+    "n": 29,
+    "positives": 1,
+    "dropped_ongoing": 7
+   },
+   {
+    "year": 2002,
+    "n": 31,
+    "positives": 0,
+    "dropped_ongoing": 6
+   },
+   {
+    "year": 2003,
+    "n": 33,
+    "positives": 0,
+    "dropped_ongoing": 6
+   },
+   {
+    "year": 2009,
+    "n": 25,
+    "positives": 0,
+    "dropped_ongoing": 18
+   },
+   {
+    "year": 2011,
+    "n": 25,
+    "positives": 0,
+    "dropped_ongoing": 18
+   },
+   {
+    "year": 2014,
+    "n": 33,
+    "positives": 0,
+    "dropped_ongoing": 10
+   }
+  ],
+  "countries_total": 43
+ },
+ "results": {
+  "gap_level": {
+   "cohorts": 12,
+   "observations": 366,
+   "positives": 73,
+   "pairs": 1779,
+   "pooled_c": 0.66,
+   "ci_cohort": {
+    "lo": 0.583,
+    "hi": 0.7,
+    "median": 0.659
+   },
+   "ci_country": {
+    "lo": 0.539,
+    "hi": 0.776,
+    "median": 0.663
+   },
+   "perm_p": 0.0005,
+   "cohort_auc_median": 0.64,
+   "cohort_win_share": 0.833,
+   "cohort_aucs": [
+    0.74,
+    0.64,
+    0.504,
+    0.42,
+    0.538,
+    0.635,
+    0.568,
+    0.667,
+    0.652,
+    0.5,
+    0.713,
+    0.74
+   ],
+   "cohort_pairs": {
+    "1989": 100,
+    "1990": 100,
+    "1991": 125,
+    "1992": 50,
+    "1993": 52,
+    "1995": 126,
+    "1996": 132,
+    "1997": 144,
+    "1998": 46,
+    "2000": 54,
+    "2007": 450,
+    "2008": 400
+   },
+   "gfc_pair_share": 0.478,
+   "pooled_c_without_2008": 0.637,
+   "pooled_c_pre_gfc": 0.601,
+   "pre_gfc_pairs": 929,
+   "pre_gfc_ci": {
+    "lo": 0.542,
+    "hi": 0.651,
+    "median": 0.6
+   },
+   "pre_gfc_perm_p": 0.0245,
+   "drop_one_cohort": {
+    "1989": 0.656,
+    "1990": 0.662,
+    "1991": 0.672,
+    "1992": 0.667,
+    "1993": 0.664,
+    "1995": 0.662,
+    "1996": 0.668,
+    "1997": 0.66,
+    "1998": 0.661,
+    "2000": 0.666,
+    "2007": 0.643,
+    "2008": 0.637
+   }
+  },
+  "credit_ratio": {
+   "cohorts": 12,
+   "observations": 366,
+   "positives": 73,
+   "pairs": 1779,
+   "pooled_c": 0.632,
+   "ci_cohort": {
+    "lo": 0.442,
+    "hi": 0.723,
+    "median": 0.626
+   },
+   "ci_country": {
+    "lo": 0.524,
+    "hi": 0.748,
+    "median": 0.633
+   },
+   "perm_p": 0.001,
+   "cohort_auc_median": 0.61,
+   "cohort_win_share": 0.667,
+   "cohort_aucs": [
+    0.63,
+    0.61,
+    0.528,
+    0.02,
+    0.058,
+    0.579,
+    0.659,
+    0.667,
+    0.087,
+    0.019,
+    0.784,
+    0.792
+   ],
+   "cohort_pairs": {
+    "1989": 100,
+    "1990": 100,
+    "1991": 125,
+    "1992": 50,
+    "1993": 52,
+    "1995": 126,
+    "1996": 132,
+    "1997": 144,
+    "1998": 46,
+    "2000": 54,
+    "2007": 450,
+    "2008": 400
+   },
+   "gfc_pair_share": 0.478,
+   "pooled_c_without_2008": 0.586,
+   "pooled_c_pre_gfc": 0.49,
+   "pre_gfc_pairs": 929,
+   "pre_gfc_ci": {
+    "lo": 0.315,
+    "hi": 0.593,
+    "median": 0.491
+   },
+   "pre_gfc_perm_p": 0.5792,
+   "drop_one_cohort": {
+    "1989": 0.633,
+    "1990": 0.634,
+    "1991": 0.64,
+    "1992": 0.65,
+    "1993": 0.65,
+    "1995": 0.636,
+    "1996": 0.63,
+    "1997": 0.629,
+    "1998": 0.647,
+    "2000": 0.652,
+    "2007": 0.581,
+    "2008": 0.586
+   }
+  },
+  "gap_chg_3y": {
+   "cohorts": 12,
+   "observations": 344,
+   "positives": 63,
+   "pairs": 1444,
+   "pooled_c": 0.469,
+   "ci_cohort": {
+    "lo": 0.404,
+    "hi": 0.535,
+    "median": 0.467
+   },
+   "ci_country": {
+    "lo": 0.335,
+    "hi": 0.605,
+    "median": 0.47
+   },
+   "perm_p": 0.7441,
+   "cohort_auc_median": 0.44,
+   "cohort_win_share": 0.273,
+   "cohort_aucs": [
+    0.729,
+    0.427,
+    0.365,
+    0.2,
+    0.32,
+    0.44,
+    0.571,
+    0.652,
+    0.167,
+    0.44,
+    0.467
+   ],
+   "cohort_pairs": {
+    "1989": 96,
+    "1990": 96,
+    "1991": 115,
+    "1992": 25,
+    "1993": 25,
+    "1995": 100,
+    "1996": 105,
+    "1997": 115,
+    "1998": 0,
+    "2000": 54,
+    "2007": 368,
+    "2008": 345
+   },
+   "gfc_pair_share": 0.494,
+   "pooled_c_without_2008": 0.47,
+   "pooled_c_pre_gfc": 0.484,
+   "pre_gfc_pairs": 731,
+   "pre_gfc_ci": {
+    "lo": 0.358,
+    "hi": 0.583,
+    "median": 0.483
+   },
+   "pre_gfc_perm_p": 0.5947,
+   "drop_one_cohort": {
+    "1989": 0.45,
+    "1990": 0.472,
+    "1991": 0.478,
+    "1992": 0.474,
+    "1993": 0.471,
+    "1995": 0.471,
+    "1996": 0.461,
+    "1997": 0.453,
+    "1998": 0.469,
+    "2000": 0.481,
+    "2007": 0.479,
+    "2008": 0.47
+   }
+  },
+  "credit_growth_3y": {
+   "cohorts": 12,
+   "observations": 366,
+   "positives": 73,
+   "pairs": 1779,
+   "pooled_c": 0.664,
+   "ci_cohort": {
+    "lo": 0.608,
+    "hi": 0.698,
+    "median": 0.665
+   },
+   "ci_country": {
+    "lo": 0.539,
+    "hi": 0.781,
+    "median": 0.664
+   },
+   "perm_p": 0.0005,
+   "cohort_auc_median": 0.682,
+   "cohort_win_share": 0.917,
+   "cohort_aucs": [
+    0.73,
+    0.53,
+    0.488,
+    0.52,
+    0.577,
+    0.762,
+    0.652,
+    0.688,
+    0.87,
+    0.611,
+    0.691,
+    0.682
+   ],
+   "cohort_pairs": {
+    "1989": 100,
+    "1990": 100,
+    "1991": 125,
+    "1992": 50,
+    "1993": 52,
+    "1995": 126,
+    "1996": 132,
+    "1997": 144,
+    "1998": 46,
+    "2000": 54,
+    "2007": 450,
+    "2008": 400
+   },
+   "gfc_pair_share": 0.478,
+   "pooled_c_without_2008": 0.658,
+   "pooled_c_pre_gfc": 0.643,
+   "pre_gfc_pairs": 929,
+   "pre_gfc_ci": {
+    "lo": 0.573,
+    "hi": 0.708,
+    "median": 0.643
+   },
+   "pre_gfc_perm_p": 0.0045,
+   "drop_one_cohort": {
+    "1989": 0.66,
+    "1990": 0.672,
+    "1991": 0.677,
+    "1992": 0.668,
+    "1993": 0.666,
+    "1995": 0.656,
+    "1996": 0.665,
+    "1997": 0.662,
+    "1998": 0.658,
+    "2000": 0.666,
+    "2007": 0.655,
+    "2008": 0.658
+   }
+  },
+  "property_growth_3y": {
+   "cohorts": 12,
+   "observations": 282,
+   "positives": 53,
+   "pairs": 944,
+   "pooled_c": 0.517,
+   "ci_cohort": {
+    "lo": 0.419,
+    "hi": 0.577,
+    "median": 0.514
+   },
+   "ci_country": {
+    "lo": 0.357,
+    "hi": 0.67,
+    "median": 0.513
+   },
+   "perm_p": 0.3888,
+   "cohort_auc_median": 0.507,
+   "cohort_win_share": 0.5,
+   "cohort_aucs": [
+    0.706,
+    0.556,
+    0.367,
+    0.417,
+    0.458,
+    0.316,
+    0.609,
+    0.507
+   ],
+   "cohort_pairs": {
+    "1989": 51,
+    "1990": 54,
+    "1991": 60,
+    "1992": 0,
+    "1993": 0,
+    "1995": 72,
+    "1996": 72,
+    "1997": 76,
+    "1998": 0,
+    "2000": 0,
+    "2007": 289,
+    "2008": 270
+   },
+   "gfc_pair_share": 0.592,
+   "pooled_c_without_2008": 0.521,
+   "pooled_c_pre_gfc": 0.455,
+   "pre_gfc_pairs": 385,
+   "pre_gfc_ci": {
+    "lo": 0.369,
+    "hi": 0.57,
+    "median": 0.454
+   },
+   "pre_gfc_perm_p": 0.7511,
+   "drop_one_cohort": {
+    "1989": 0.506,
+    "1990": 0.515,
+    "1991": 0.527,
+    "1992": 0.517,
+    "1993": 0.517,
+    "1995": 0.525,
+    "1996": 0.522,
+    "1997": 0.535,
+    "1998": 0.517,
+    "2000": 0.517,
+    "2007": 0.476,
+    "2008": 0.521
+   }
+  },
+  "composite": {
+   "cohorts": 12,
+   "observations": 282,
+   "positives": 53,
+   "pairs": 944,
+   "pooled_c": 0.667,
+   "ci_cohort": {
+    "lo": 0.567,
+    "hi": 0.723,
+    "median": 0.667
+   },
+   "ci_country": {
+    "lo": 0.499,
+    "hi": 0.822,
+    "median": 0.675
+   },
+   "perm_p": 0.0005,
+   "cohort_auc_median": 0.685,
+   "cohort_win_share": 0.75,
+   "cohort_aucs": [
+    0.922,
+    0.685,
+    0.583,
+    0.472,
+    0.5,
+    0.592,
+    0.73,
+    0.685
+   ],
+   "cohort_pairs": {
+    "1989": 51,
+    "1990": 54,
+    "1991": 60,
+    "1992": 0,
+    "1993": 0,
+    "1995": 72,
+    "1996": 72,
+    "1997": 76,
+    "1998": 0,
+    "2000": 0,
+    "2007": 289,
+    "2008": 270
+   },
+   "gfc_pair_share": 0.592,
+   "pooled_c_without_2008": 0.66,
+   "pooled_c_pre_gfc": 0.608,
+   "pre_gfc_pairs": 385,
+   "pre_gfc_ci": {
+    "lo": 0.515,
+    "hi": 0.73,
+    "median": 0.604
+   },
+   "pre_gfc_perm_p": 0.083,
+   "drop_one_cohort": {
+    "1989": 0.653,
+    "1990": 0.666,
+    "1991": 0.673,
+    "1992": 0.667,
+    "1993": 0.667,
+    "1995": 0.683,
+    "1996": 0.681,
+    "1997": 0.674,
+    "1998": 0.667,
+    "2000": 0.667,
+    "2007": 0.64,
+    "2008": 0.66
+   }
+  },
+  "composite_level": {
+   "cohorts": 12,
+   "observations": 282,
+   "positives": 53,
+   "pairs": 944,
+   "pooled_c": 0.676,
+   "ci_cohort": {
+    "lo": 0.618,
+    "hi": 0.698,
+    "median": 0.677
+   },
+   "ci_country": {
+    "lo": 0.523,
+    "hi": 0.813,
+    "median": 0.682
+   },
+   "perm_p": 0.0005,
+   "cohort_auc_median": 0.696,
+   "cohort_win_share": 0.875,
+   "cohort_aucs": [
+    0.647,
+    0.611,
+    0.467,
+    0.681,
+    0.722,
+    0.697,
+    0.696,
+    0.7
+   ],
+   "cohort_pairs": {
+    "1989": 51,
+    "1990": 54,
+    "1991": 60,
+    "1992": 0,
+    "1993": 0,
+    "1995": 72,
+    "1996": 72,
+    "1997": 76,
+    "1998": 0,
+    "2000": 0,
+    "2007": 289,
+    "2008": 270
+   },
+   "gfc_pair_share": 0.592,
+   "pooled_c_without_2008": 0.666,
+   "pooled_c_pre_gfc": 0.644,
+   "pre_gfc_pairs": 385,
+   "pre_gfc_ci": {
+    "lo": 0.558,
+    "hi": 0.699,
+    "median": 0.646
+   },
+   "pre_gfc_perm_p": 0.0185,
+   "drop_one_cohort": {
+    "1989": 0.677,
+    "1990": 0.68,
+    "1991": 0.69,
+    "1992": 0.676,
+    "1993": 0.676,
+    "1995": 0.675,
+    "1996": 0.672,
+    "1997": 0.674,
+    "1998": 0.676,
+    "2000": 0.676,
+    "2007": 0.667,
+    "2008": 0.666
+   }
+  }
+ },
+ "per_cohort": {
+  "gap_level": [
+   {
+    "year": 1989,
+    "n": 29,
+    "positives": 4,
+    "auc": 0.74
+   },
+   {
+    "year": 1990,
+    "n": 29,
+    "positives": 4,
+    "auc": 0.64
+   },
+   {
+    "year": 1991,
+    "n": 30,
+    "positives": 5,
+    "auc": 0.504
+   },
+   {
+    "year": 1992,
+    "n": 27,
+    "positives": 2,
+    "auc": 0.42
+   },
+   {
+    "year": 1993,
+    "n": 28,
+    "positives": 2,
+    "auc": 0.538
+   },
+   {
+    "year": 1995,
+    "n": 27,
+    "positives": 6,
+    "auc": 0.635
+   },
+   {
+    "year": 1996,
+    "n": 28,
+    "positives": 6,
+    "auc": 0.568
+   },
+   {
+    "year": 1997,
+    "n": 30,
+    "positives": 6,
+    "auc": 0.667
+   },
+   {
+    "year": 1998,
+    "n": 25,
+    "positives": 2,
+    "auc": 0.652
+   },
+   {
+    "year": 2000,
+    "n": 29,
+    "positives": 2,
+    "auc": 0.5
+   },
+   {
+    "year": 2007,
+    "n": 43,
+    "positives": 18,
+    "auc": 0.713
+   },
+   {
+    "year": 2008,
+    "n": 41,
+    "positives": 16,
+    "auc": 0.74
+   }
+  ],
+  "credit_ratio": [
+   {
+    "year": 1989,
+    "n": 29,
+    "positives": 4,
+    "auc": 0.63
+   },
+   {
+    "year": 1990,
+    "n": 29,
+    "positives": 4,
+    "auc": 0.61
+   },
+   {
+    "year": 1991,
+    "n": 30,
+    "positives": 5,
+    "auc": 0.528
+   },
+   {
+    "year": 1992,
+    "n": 27,
+    "positives": 2,
+    "auc": 0.02
+   },
+   {
+    "year": 1993,
+    "n": 28,
+    "positives": 2,
+    "auc": 0.058
+   },
+   {
+    "year": 1995,
+    "n": 27,
+    "positives": 6,
+    "auc": 0.579
+   },
+   {
+    "year": 1996,
+    "n": 28,
+    "positives": 6,
+    "auc": 0.659
+   },
+   {
+    "year": 1997,
+    "n": 30,
+    "positives": 6,
+    "auc": 0.667
+   },
+   {
+    "year": 1998,
+    "n": 25,
+    "positives": 2,
+    "auc": 0.087
+   },
+   {
+    "year": 2000,
+    "n": 29,
+    "positives": 2,
+    "auc": 0.019
+   },
+   {
+    "year": 2007,
+    "n": 43,
+    "positives": 18,
+    "auc": 0.784
+   },
+   {
+    "year": 2008,
+    "n": 41,
+    "positives": 16,
+    "auc": 0.792
+   }
+  ],
+  "gap_chg_3y": [
+   {
+    "year": 1989,
+    "n": 28,
+    "positives": 4,
+    "auc": 0.729
+   },
+   {
+    "year": 1990,
+    "n": 28,
+    "positives": 4,
+    "auc": 0.427
+   },
+   {
+    "year": 1991,
+    "n": 28,
+    "positives": 5,
+    "auc": 0.365
+   },
+   {
+    "year": 1992,
+    "n": 26,
+    "positives": 1,
+    "auc": 0.2
+   },
+   {
+    "year": 1993,
+    "n": 26,
+    "positives": 1,
+    "auc": 0.32
+   },
+   {
+    "year": 1995,
+    "n": 25,
+    "positives": 5,
+    "auc": 0.44
+   },
+   {
+    "year": 1996,
+    "n": 26,
+    "positives": 5,
+    "auc": 0.571
+   },
+   {
+    "year": 1997,
+    "n": 28,
+    "positives": 5,
+    "auc": 0.652
+   },
+   {
+    "year": 1998,
+    "n": 23,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2000,
+    "n": 29,
+    "positives": 2,
+    "auc": 0.167
+   },
+   {
+    "year": 2007,
+    "n": 39,
+    "positives": 16,
+    "auc": 0.44
+   },
+   {
+    "year": 2008,
+    "n": 38,
+    "positives": 15,
+    "auc": 0.467
+   }
+  ],
+  "credit_growth_3y": [
+   {
+    "year": 1989,
+    "n": 29,
+    "positives": 4,
+    "auc": 0.73
+   },
+   {
+    "year": 1990,
+    "n": 29,
+    "positives": 4,
+    "auc": 0.53
+   },
+   {
+    "year": 1991,
+    "n": 30,
+    "positives": 5,
+    "auc": 0.488
+   },
+   {
+    "year": 1992,
+    "n": 27,
+    "positives": 2,
+    "auc": 0.52
+   },
+   {
+    "year": 1993,
+    "n": 28,
+    "positives": 2,
+    "auc": 0.577
+   },
+   {
+    "year": 1995,
+    "n": 27,
+    "positives": 6,
+    "auc": 0.762
+   },
+   {
+    "year": 1996,
+    "n": 28,
+    "positives": 6,
+    "auc": 0.652
+   },
+   {
+    "year": 1997,
+    "n": 30,
+    "positives": 6,
+    "auc": 0.688
+   },
+   {
+    "year": 1998,
+    "n": 25,
+    "positives": 2,
+    "auc": 0.87
+   },
+   {
+    "year": 2000,
+    "n": 29,
+    "positives": 2,
+    "auc": 0.611
+   },
+   {
+    "year": 2007,
+    "n": 43,
+    "positives": 18,
+    "auc": 0.691
+   },
+   {
+    "year": 2008,
+    "n": 41,
+    "positives": 16,
+    "auc": 0.682
+   }
+  ],
+  "property_growth_3y": [
+   {
+    "year": 1989,
+    "n": 20,
+    "positives": 3,
+    "auc": 0.706
+   },
+   {
+    "year": 1990,
+    "n": 21,
+    "positives": 3,
+    "auc": 0.556
+   },
+   {
+    "year": 1991,
+    "n": 23,
+    "positives": 3,
+    "auc": 0.367
+   },
+   {
+    "year": 1992,
+    "n": 21,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 1993,
+    "n": 21,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 1995,
+    "n": 22,
+    "positives": 4,
+    "auc": 0.417
+   },
+   {
+    "year": 1996,
+    "n": 22,
+    "positives": 4,
+    "auc": 0.458
+   },
+   {
+    "year": 1997,
+    "n": 23,
+    "positives": 4,
+    "auc": 0.316
+   },
+   {
+    "year": 1998,
+    "n": 19,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2000,
+    "n": 23,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2007,
+    "n": 34,
+    "positives": 17,
+    "auc": 0.609
+   },
+   {
+    "year": 2008,
+    "n": 33,
+    "positives": 15,
+    "auc": 0.507
+   }
+  ],
+  "composite": [
+   {
+    "year": 1989,
+    "n": 20,
+    "positives": 3,
+    "auc": 0.922
+   },
+   {
+    "year": 1990,
+    "n": 21,
+    "positives": 3,
+    "auc": 0.685
+   },
+   {
+    "year": 1991,
+    "n": 23,
+    "positives": 3,
+    "auc": 0.583
+   },
+   {
+    "year": 1992,
+    "n": 21,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 1993,
+    "n": 21,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 1995,
+    "n": 22,
+    "positives": 4,
+    "auc": 0.472
+   },
+   {
+    "year": 1996,
+    "n": 22,
+    "positives": 4,
+    "auc": 0.5
+   },
+   {
+    "year": 1997,
+    "n": 23,
+    "positives": 4,
+    "auc": 0.592
+   },
+   {
+    "year": 1998,
+    "n": 19,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2000,
+    "n": 23,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2007,
+    "n": 34,
+    "positives": 17,
+    "auc": 0.73
+   },
+   {
+    "year": 2008,
+    "n": 33,
+    "positives": 15,
+    "auc": 0.685
+   }
+  ],
+  "composite_level": [
+   {
+    "year": 1989,
+    "n": 20,
+    "positives": 3,
+    "auc": 0.647
+   },
+   {
+    "year": 1990,
+    "n": 21,
+    "positives": 3,
+    "auc": 0.611
+   },
+   {
+    "year": 1991,
+    "n": 23,
+    "positives": 3,
+    "auc": 0.467
+   },
+   {
+    "year": 1992,
+    "n": 21,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 1993,
+    "n": 21,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 1995,
+    "n": 22,
+    "positives": 4,
+    "auc": 0.681
+   },
+   {
+    "year": 1996,
+    "n": 22,
+    "positives": 4,
+    "auc": 0.722
+   },
+   {
+    "year": 1997,
+    "n": 23,
+    "positives": 4,
+    "auc": 0.697
+   },
+   {
+    "year": 1998,
+    "n": 19,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2000,
+    "n": 23,
+    "positives": 0,
+    "auc": null
+   },
+   {
+    "year": 2007,
+    "n": 34,
+    "positives": 17,
+    "auc": 0.696
+   },
+   {
+    "year": 2008,
+    "n": 33,
+    "positives": 15,
+    "auc": 0.7
+   }
+  ]
+ }
+}
