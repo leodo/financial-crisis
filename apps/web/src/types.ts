@@ -5,4 +5,5 @@ export * from "./types/assessment";
 export * from "./types/dailySummary";
 export * from "./types/riskCurve";
 export * from "./types/acuteChannel";
+export * from "./types/probabilityLadder";
 export * from "./types/research";

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type {
   AcuteChannelResponse,
+  ProbabilityLadderResponse,
   AssessmentHistoryPoint,
   AssessmentMethodResponse,
   AssessmentSnapshot,
@@ -71,12 +72,14 @@ import { useDecisionViewModel } from "./useDecisionViewModel";
 import DecisionDailySummary from "./DecisionDailySummary";
 import DecisionRiskCurve from "./DecisionRiskCurve";
 import DecisionAcuteChannel from "./DecisionAcuteChannel";
+import DecisionProbabilityLadder from "./DecisionProbabilityLadder";
 
 export default function DecisionView({
   assessment,
   dailySummary,
   riskCurve,
   acuteChannel,
+  probabilityLadder,
   history,
   method,
   posture,
@@ -88,6 +91,7 @@ export default function DecisionView({
   dailySummary?: DailySummaryResponse;
   riskCurve?: RiskCurveResponse;
   acuteChannel?: AcuteChannelResponse;
+  probabilityLadder?: ProbabilityLadderResponse;
   history: AssessmentHistoryPoint[];
   method: AssessmentMethodResponse;
   posture: PostureGuidance;
@@ -147,6 +151,8 @@ export default function DecisionView({
       <DecisionRiskCurve curve={riskCurve} />
 
       <DecisionAcuteChannel channel={acuteChannel} />
+
+      <DecisionProbabilityLadder ladder={probabilityLadder} />
 
       <DecisionHeroSummary
         assessment={assessment}

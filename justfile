@@ -614,6 +614,11 @@ risk-curve-all:
     python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --report-dir reports/risk-curve
     python ./scripts/acute-channel.py --db data/fc-local.sqlite --out-json data/acute-channel.json --aggregation top2 --report-dir reports/acute-channel
 
+# P3 概率阶梯：把 5d/20d/60d 合成一条 hazard 曲线（单调由构造保证），并给 Brier/AUC/留一事件。
+# 依赖 risk-curve.json 与 acute-channel.json 里的分数作为协变量，先跑 risk-curve-all。
+probability-ladder loo="":
+    python ./scripts/probability-ladder.py --db data/fc-local.sqlite --out-json data/probability-ladder.json --report-dir reports/probability-ladder {{ if loo == "1" { "--loo" } else { "" } }}
+
 # 调整"对比度曲线"参数重算（只影响展示层，不改原始评分）。
 # k 为幂次（越大危机越尖），pct 为低端锚点分位（越小平静期压得越平）。
 risk-curve-tune k="2.2" pct="0.20":

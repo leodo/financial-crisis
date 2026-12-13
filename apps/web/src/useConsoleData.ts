@@ -15,6 +15,7 @@ export interface ConsoleReadyData {
   dailySummary: Awaited<ReturnType<typeof api.dailySummary>>;
   historyCurve: Awaited<ReturnType<typeof api.historyCurve>>;
   acuteChannel: Awaited<ReturnType<typeof api.acuteChannel>>;
+  probabilityLadder: Awaited<ReturnType<typeof api.probabilityLadder>>;
   riskThresholds: Awaited<ReturnType<typeof api.riskAlertThresholds>>;
   assessmentHistory: Awaited<ReturnType<typeof api.assessmentHistory>>;
   posture: Awaited<ReturnType<typeof api.assessmentPosture>>;
@@ -33,6 +34,7 @@ export interface ConsoleDataSnapshot {
   dailySummary?: ConsoleReadyData["dailySummary"];
   historyCurve?: ConsoleReadyData["historyCurve"];
   acuteChannel?: ConsoleReadyData["acuteChannel"];
+  probabilityLadder?: ConsoleReadyData["probabilityLadder"];
   riskThresholds?: ConsoleReadyData["riskThresholds"];
   assessmentHistory?: ConsoleReadyData["assessmentHistory"];
   posture?: ConsoleReadyData["posture"];
@@ -73,6 +75,11 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
   const acuteChannel = useQuery({
     queryKey: ["acute-channel"],
     queryFn: api.acuteChannel,
+    ...liveQueryOptions
+  });
+  const probabilityLadder = useQuery({
+    queryKey: ["probability-ladder"],
+    queryFn: api.probabilityLadder,
     ...liveQueryOptions
   });
   const riskThresholds = useQuery({
@@ -152,6 +159,7 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
     dailySummary: dailySummary.data,
     historyCurve: historyCurve.data,
     acuteChannel: acuteChannel.data,
+    probabilityLadder: probabilityLadder.data,
     riskThresholds: riskThresholds.data,
     assessmentHistory: assessmentHistory.data,
     posture: posture.data,
@@ -171,6 +179,7 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
     dailySummary,
     historyCurve,
     acuteChannel,
+    probabilityLadder,
     riskThresholds,
     assessmentHistory,
     posture,
