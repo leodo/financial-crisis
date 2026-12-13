@@ -1,0 +1,2285 @@
+{
+ "generated_at": "2026-12-13",
+ "config": {
+  "pre_history_years": 10,
+  "cluster_gap_years": 2,
+  "cluster_window": [
+   2007,
+   2009
+  ],
+  "sources": {
+   "world_bank": "GFDD.OI.19 banking crisis dummy, annual, 1970-2021, API no key",
+   "reinhart": "HBS BFFS global crisis data, annual, 1800-2016, xlsx",
+   "bis_credit_gap": "BIS WS_CREDIT_GAP, quarterly, 44 economies, SDMX no key",
+   "bis_property": "BIS WS_SPP, quarterly",
+   "bis_dsr": "BIS WS_DSR, quarterly"
+  }
+ },
+ "panel": {
+  "bis_countries": 44,
+  "property_countries": 42,
+  "dsr_countries": 32,
+  "countries": [
+   {
+    "country": "ARG",
+    "credit_gap": "1984-Q4–2026-Q2",
+    "credit_quarters": 167,
+    "property_quarters": 0,
+    "property_from": null,
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "AUT",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 160,
+    "property_from": "1986-Q3",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "AUS",
+    "credit_gap": "1960-Q2–2026-Q2",
+    "credit_quarters": 265,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "BEL",
+    "credit_gap": "1970-Q4–2026-Q2",
+    "credit_quarters": 223,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "BRA",
+    "credit_gap": "1996-Q1–2026-Q2",
+    "credit_quarters": 122,
+    "property_quarters": 102,
+    "property_from": "2001-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "CAN",
+    "credit_gap": "1955-Q4–2026-Q2",
+    "credit_quarters": 283,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "CHE",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "CHL",
+    "credit_gap": "1983-Q1–2026-Q2",
+    "credit_quarters": 174,
+    "property_quarters": 98,
+    "property_from": "2002-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "CHN",
+    "credit_gap": "1985-Q4–2026-Q2",
+    "credit_quarters": 163,
+    "property_quarters": 85,
+    "property_from": "2005-Q2",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "COL",
+    "credit_gap": "1996-Q4–2026-Q2",
+    "credit_quarters": 119,
+    "property_quarters": 154,
+    "property_from": "1988-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "CZE",
+    "credit_gap": "1993-Q1–2026-Q2",
+    "credit_quarters": 134,
+    "property_quarters": 74,
+    "property_from": "2008-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "DEU",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "DNK",
+    "credit_gap": "1966-Q4–2026-Q2",
+    "credit_quarters": 239,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "ESP",
+    "credit_gap": "1970-Q1–2026-Q2",
+    "credit_quarters": 226,
+    "property_quarters": 222,
+    "property_from": "1971-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "FIN",
+    "credit_gap": "1970-Q4–2026-Q2",
+    "credit_quarters": 223,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "FRA",
+    "credit_gap": "1969-Q4–2026-Q2",
+    "credit_quarters": 227,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "GBR",
+    "credit_gap": "1963-Q1–2026-Q2",
+    "credit_quarters": 254,
+    "property_quarters": 233,
+    "property_from": "1968-Q2",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "GRC",
+    "credit_gap": "1970-Q4–2026-Q2",
+    "credit_quarters": 223,
+    "property_quarters": 118,
+    "property_from": "1997-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "HKG",
+    "credit_gap": "1978-Q4–2026-Q2",
+    "credit_quarters": 191,
+    "property_quarters": 187,
+    "property_from": "1979-Q4",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "HUN",
+    "credit_gap": "1970-Q4–2026-Q2",
+    "credit_quarters": 223,
+    "property_quarters": 146,
+    "property_from": "1990-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "IDN",
+    "credit_gap": "1976-Q1–2026-Q2",
+    "credit_quarters": 202,
+    "property_quarters": 98,
+    "property_from": "2002-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "IRL",
+    "credit_gap": "1971-Q2–2026-Q2",
+    "credit_quarters": 221,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "ISR",
+    "credit_gap": "1990-Q4–2026-Q2",
+    "credit_quarters": 143,
+    "property_quarters": 130,
+    "property_from": "1994-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "IND",
+    "credit_gap": "1951-Q2–2026-Q2",
+    "credit_quarters": 301,
+    "property_quarters": 70,
+    "property_from": "2009-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "ITA",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 398,
+    "property_from": "1927-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "JPN",
+    "credit_gap": "1964-Q4–2026-Q2",
+    "credit_quarters": 247,
+    "property_quarters": 284,
+    "property_from": "1955-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "KOR",
+    "credit_gap": "1962-Q4–2026-Q2",
+    "credit_quarters": 255,
+    "property_quarters": 206,
+    "property_from": "1975-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "LUX",
+    "credit_gap": "1995-Q1–2026-Q2",
+    "credit_quarters": 126,
+    "property_quarters": 78,
+    "property_from": "2007-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "MEX",
+    "credit_gap": "1980-Q4–2026-Q2",
+    "credit_quarters": 183,
+    "property_quarters": 86,
+    "property_from": "2005-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "MYS",
+    "credit_gap": "1964-Q2–2026-Q2",
+    "credit_quarters": 249,
+    "property_quarters": 154,
+    "property_from": "1988-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "NLD",
+    "credit_gap": "1961-Q1–2026-Q2",
+    "credit_quarters": 262,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "NOR",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "NZL",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 257,
+    "property_from": "1962-Q2",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "POL",
+    "credit_gap": "1992-Q1–2026-Q2",
+    "credit_quarters": 138,
+    "property_quarters": 66,
+    "property_from": "2010-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "PRT",
+    "credit_gap": "1960-Q4–2026-Q2",
+    "credit_quarters": 263,
+    "property_quarters": 154,
+    "property_from": "1988-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "RUS",
+    "credit_gap": "1995-Q2–2026-Q2",
+    "credit_quarters": 125,
+    "property_quarters": 102,
+    "property_from": "2001-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "SAU",
+    "credit_gap": "1993-Q1–2026-Q2",
+    "credit_quarters": 134,
+    "property_quarters": 0,
+    "property_from": null,
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "SWE",
+    "credit_gap": "1961-Q1–2026-Q2",
+    "credit_quarters": 262,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "SGP",
+    "credit_gap": "1970-Q4–2026-Q2",
+    "credit_quarters": 223,
+    "property_quarters": 114,
+    "property_from": "1998-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "THA",
+    "credit_gap": "1970-Q4–2026-Q2",
+    "credit_quarters": 223,
+    "property_quarters": 142,
+    "property_from": "1991-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "TUR",
+    "credit_gap": "1986-Q1–2026-Q2",
+    "credit_quarters": 162,
+    "property_quarters": 66,
+    "property_from": "2010-Q1",
+    "dsr_quarters": 98,
+    "dsr_from": "2002-Q1"
+   },
+   {
+    "country": "USA",
+    "credit_gap": "1947-Q4–2026-Q2",
+    "credit_quarters": 315,
+    "property_quarters": 226,
+    "property_from": "1970-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   },
+   {
+    "country": "EMU",
+    "credit_gap": "1999-Q1–2026-Q2",
+    "credit_quarters": 110,
+    "property_quarters": 206,
+    "property_from": "1975-Q1",
+    "dsr_quarters": 0,
+    "dsr_from": null
+   },
+   {
+    "country": "ZAF",
+    "credit_gap": "1965-Q1–2026-Q2",
+    "credit_quarters": 246,
+    "property_quarters": 242,
+    "property_from": "1966-Q1",
+    "dsr_quarters": 110,
+    "dsr_from": "1999-Q1"
+   }
+  ]
+ },
+ "events": {
+  "world_bank": {
+   "events": 35,
+   "distinct_start_years": 12,
+   "largest_cluster_year": 2008,
+   "largest_cluster_size": 16,
+   "largest_cluster_share": 0.457,
+   "window_2007_2009_share": 0.514,
+   "year_histogram": {
+    "1983": 1,
+    "1988": 1,
+    "1991": 4,
+    "1993": 1,
+    "1994": 1,
+    "1995": 1,
+    "1997": 5,
+    "1998": 1,
+    "2000": 1,
+    "2001": 1,
+    "2007": 2,
+    "2008": 16
+   }
+  },
+  "reinhart_banking": {
+   "events": 48,
+   "distinct_start_years": 20,
+   "largest_cluster_year": 2008,
+   "largest_cluster_size": 12,
+   "largest_cluster_share": 0.25,
+   "window_2007_2009_share": 0.292,
+   "year_histogram": {
+    "1974": 1,
+    "1977": 2,
+    "1982": 1,
+    "1983": 2,
+    "1984": 2,
+    "1985": 2,
+    "1987": 3,
+    "1989": 2,
+    "1990": 1,
+    "1991": 4,
+    "1992": 2,
+    "1993": 2,
+    "1994": 1,
+    "1995": 2,
+    "1996": 1,
+    "1997": 4,
+    "2000": 1,
+    "2001": 1,
+    "2007": 2,
+    "2008": 12
+   }
+  },
+  "union": {
+   "events": 56,
+   "distinct_start_years": 21,
+   "largest_cluster_year": 2008,
+   "largest_cluster_size": 16,
+   "largest_cluster_share": 0.286,
+   "window_2007_2009_share": 0.321,
+   "year_histogram": {
+    "1974": 1,
+    "1977": 2,
+    "1982": 1,
+    "1983": 2,
+    "1984": 2,
+    "1985": 2,
+    "1987": 3,
+    "1988": 1,
+    "1989": 2,
+    "1990": 1,
+    "1991": 6,
+    "1992": 2,
+    "1993": 2,
+    "1994": 1,
+    "1995": 2,
+    "1996": 1,
+    "1997": 5,
+    "2000": 1,
+    "2001": 1,
+    "2007": 2,
+    "2008": 16
+   }
+  },
+  "per_catalog_counts": {
+   "world_bank": 35,
+   "reinhart_banking": 48,
+   "reinhart_systemic": 21,
+   "union": 56
+  },
+  "reinhart_systemic_total": 189
+ },
+ "chronology_agreement": {
+  "countries_compared": 55,
+  "world_bank_events_checked": 76,
+  "agreement_within_1y": 0.895
+ },
+ "feature_completeness": {
+  "credit_gap_only": {
+   "events": 56,
+   "distinct_start_years": 21,
+   "year_histogram": {
+    "1974": 1,
+    "1977": 2,
+    "1982": 1,
+    "1983": 2,
+    "1984": 2,
+    "1985": 2,
+    "1987": 3,
+    "1988": 1,
+    "1989": 2,
+    "1990": 1,
+    "1991": 6,
+    "1992": 2,
+    "1993": 2,
+    "1994": 1,
+    "1995": 2,
+    "1996": 1,
+    "1997": 5,
+    "2000": 1,
+    "2001": 1,
+    "2007": 2,
+    "2008": 16
+   },
+   "half_width_iid": 0.127,
+   "half_width_clustered": 0.197
+  },
+  "credit_gap_property": {
+   "events": 44,
+   "distinct_start_years": 17,
+   "year_histogram": {
+    "1974": 1,
+    "1977": 2,
+    "1983": 1,
+    "1984": 2,
+    "1985": 1,
+    "1987": 3,
+    "1988": 1,
+    "1989": 2,
+    "1990": 1,
+    "1991": 5,
+    "1992": 1,
+    "1994": 1,
+    "1995": 1,
+    "1996": 1,
+    "1997": 3,
+    "2007": 2,
+    "2008": 16
+   },
+   "half_width_iid": 0.142,
+   "half_width_clustered": 0.215
+  },
+  "all_three": {
+   "events": 14,
+   "distinct_start_years": 2,
+   "year_histogram": {
+    "2007": 2,
+    "2008": 12
+   },
+   "half_width_iid": 0.232,
+   "half_width_clustered": 0.405
+  }
+ },
+ "gate_g5": {
+  "target_events": 40,
+  "target_half_width": 0.12,
+  "required_n_for_half_width": 67,
+  "achievable_half_width_at_40": 0.148,
+  "achievable_half_width_at_current": 0.157,
+  "achievable_half_width_with_clusters": 0.246,
+  "consistent": false
+ },
+ "project_events": {
+  "total": 12,
+  "matched_any_catalog": 4,
+  "onset_matched_any_catalog": 2,
+  "detail": [
+   {
+    "id": "us_early_90s_banking_stress",
+    "start": "1990-10-01",
+    "year": 1990,
+    "role": "extension_only",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": true,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_black_monday_1987",
+    "start": "1987-10-14",
+    "year": 1987,
+    "role": "extension_only",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": true,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": true,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": true
+    }
+   },
+   {
+    "id": "us_bond_massacre_1994",
+    "start": "1994-02-04",
+    "year": 1994,
+    "role": "extension_only",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_ltcm_1998",
+    "start": "1998-08-17",
+    "year": 1998,
+    "role": "extension_only",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_dotcom_unwind_2000",
+    "start": "2000-03-10",
+    "year": 2000,
+    "role": "mandatory",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_gfc_2008",
+    "start": "2007-08-01",
+    "year": 2007,
+    "role": "mandatory",
+    "matched": {
+     "world_bank": true,
+     "reinhart_banking": true,
+     "reinhart_systemic": false,
+     "union": true
+    },
+    "onset": {
+     "world_bank": true,
+     "reinhart_banking": true,
+     "reinhart_systemic": false,
+     "union": true
+    }
+   },
+   {
+    "id": "us_funding_stress_2011",
+    "start": "2011-07-29",
+    "year": 2011,
+    "role": "mandatory",
+    "matched": {
+     "world_bank": true,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_repo_crisis_2019",
+    "start": "2019-09-17",
+    "year": 2019,
+    "role": "mandatory",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_nov_2026_risk_off",
+    "start": "2026-11-17",
+    "year": 2026,
+    "role": "candidate_optional",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_covid_liquidity_2020",
+    "start": "2020-02-24",
+    "year": 2020,
+    "role": "mandatory",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_rate_shock_2022",
+    "start": "2022-01-03",
+    "year": 2022,
+    "role": "no_positive_main",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   },
+   {
+    "id": "us_regional_banks_2023",
+    "start": "2023-03-08",
+    "year": 2023,
+    "role": "mandatory",
+    "matched": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    },
+    "onset": {
+     "world_bank": false,
+     "reinhart_banking": false,
+     "reinhart_systemic": false,
+     "union": false
+    }
+   }
+  ]
+ },
+ "events_detail": {
+  "world_bank": [
+   {
+    "country": "IND",
+    "start_year": 1993,
+    "span": [
+     1993
+    ]
+   },
+   {
+    "country": "BEL",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "AUT",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "NOR",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993
+    ]
+   },
+   {
+    "country": "FRA",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "CHE",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "FIN",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994,
+     1995
+    ]
+   },
+   {
+    "country": "LUX",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "RUS",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1983,
+    "span": [
+     1983
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000
+    ]
+   },
+   {
+    "country": "KOR",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998
+    ]
+   },
+   {
+    "country": "TUR",
+    "start_year": 2000,
+    "span": [
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "PRT",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "ITA",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "GRC",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "JPN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "CHN",
+    "start_year": 1998,
+    "span": [
+     1998
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 2007,
+    "span": [
+     2007,
+     2008,
+     2009,
+     2010,
+     2011
+    ]
+   },
+   {
+    "country": "MYS",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999
+    ]
+   },
+   {
+    "country": "HUN",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994,
+     1995
+    ]
+   },
+   {
+    "country": "HUN",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 1995,
+    "span": [
+     1995
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 2001,
+    "span": [
+     2001,
+     2002,
+     2003
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 1988,
+    "span": [
+     1988
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 2007,
+    "span": [
+     2007,
+     2008,
+     2009,
+     2010,
+     2011
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994,
+     1995
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "MEX",
+    "start_year": 1994,
+    "span": [
+     1994,
+     1995,
+     1996
+    ]
+   },
+   {
+    "country": "DNK",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "IDN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "DEU",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "IRL",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   },
+   {
+    "country": "NLD",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009
+    ]
+   },
+   {
+    "country": "ESP",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012
+    ]
+   }
+  ],
+  "reinhart_banking": [
+   {
+    "country": "IND",
+    "start_year": 1993,
+    "span": [
+     1993,
+     1994,
+     1995,
+     1996,
+     1997,
+     1998
+    ]
+   },
+   {
+    "country": "NZL",
+    "start_year": 1987,
+    "span": [
+     1987,
+     1988,
+     1989,
+     1990
+    ]
+   },
+   {
+    "country": "BEL",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "AUT",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011
+    ]
+   },
+   {
+    "country": "NOR",
+    "start_year": 1987,
+    "span": [
+     1987,
+     1988,
+     1989,
+     1990,
+     1991,
+     1992,
+     1993
+    ]
+   },
+   {
+    "country": "CAN",
+    "start_year": 1983,
+    "span": [
+     1983,
+     1984,
+     1985
+    ]
+   },
+   {
+    "country": "FRA",
+    "start_year": 1994,
+    "span": [
+     1994,
+     1995
+    ]
+   },
+   {
+    "country": "FRA",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "FIN",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994
+    ]
+   },
+   {
+    "country": "AUS",
+    "start_year": 1989,
+    "span": [
+     1989,
+     1990,
+     1991,
+     1992
+    ]
+   },
+   {
+    "country": "RUS",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1983,
+    "span": [
+     1983,
+     1984,
+     1985,
+     1986,
+     1987
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1996,
+    "span": [
+     1996,
+     1997,
+     1998,
+     1999,
+     2000
+    ]
+   },
+   {
+    "country": "KOR",
+    "start_year": 1985,
+    "span": [
+     1985,
+     1986,
+     1987,
+     1988
+    ]
+   },
+   {
+    "country": "KOR",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000
+    ]
+   },
+   {
+    "country": "TUR",
+    "start_year": 2000,
+    "span": [
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "PRT",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "ITA",
+    "start_year": 1990,
+    "span": [
+     1990,
+     1991,
+     1992,
+     1993,
+     1994,
+     1995
+    ]
+   },
+   {
+    "country": "ITA",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "GRC",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994,
+     1995
+    ]
+   },
+   {
+    "country": "GRC",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "JPN",
+    "start_year": 1992,
+    "span": [
+     1992,
+     1993,
+     1994,
+     1995,
+     1996,
+     1997,
+     1998,
+     1999,
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "CHN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1974,
+    "span": [
+     1974,
+     1975,
+     1976
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1984,
+    "span": [
+     1984
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1995,
+    "span": [
+     1995
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 2007,
+    "span": [
+     2007,
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "MYS",
+    "start_year": 1985,
+    "span": [
+     1985,
+     1986,
+     1987,
+     1988
+    ]
+   },
+   {
+    "country": "MYS",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 1995,
+    "span": [
+     1995,
+     1996
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 2001,
+    "span": [
+     2001,
+     2002,
+     2003
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 1984,
+    "span": [
+     1984,
+     1985,
+     1986,
+     1987,
+     1988,
+     1989,
+     1990,
+     1991
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 2007,
+    "span": [
+     2007,
+     2008,
+     2009,
+     2010
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010
+    ]
+   },
+   {
+    "country": "MEX",
+    "start_year": 1993,
+    "span": [
+     1993,
+     1994,
+     1995,
+     1996,
+     1997
+    ]
+   },
+   {
+    "country": "DNK",
+    "start_year": 1987,
+    "span": [
+     1987,
+     1988,
+     1989,
+     1990,
+     1991,
+     1992
+    ]
+   },
+   {
+    "country": "DNK",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "IDN",
+    "start_year": 1992,
+    "span": [
+     1992,
+     1994
+    ]
+   },
+   {
+    "country": "IDN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001,
+     2002
+    ]
+   },
+   {
+    "country": "DEU",
+    "start_year": 1977,
+    "span": [
+     1977,
+     1978,
+     1979
+    ]
+   },
+   {
+    "country": "DEU",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010
+    ]
+   },
+   {
+    "country": "ZAF",
+    "start_year": 1977,
+    "span": [
+     1977,
+     1978
+    ]
+   },
+   {
+    "country": "ZAF",
+    "start_year": 1989,
+    "span": [
+     1989
+    ]
+   },
+   {
+    "country": "NLD",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "SGP",
+    "start_year": 1982,
+    "span": [
+     1982
+    ]
+   },
+   {
+    "country": "ESP",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   }
+  ],
+  "reinhart_systemic": [
+   {
+    "country": "BEL",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "NOR",
+    "start_year": 1987,
+    "span": [
+     1987,
+     1988,
+     1989,
+     1990,
+     1991,
+     1992,
+     1993
+    ]
+   },
+   {
+    "country": "FIN",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1992,
+     1993,
+     1994
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1983,
+    "span": [
+     1983,
+     1984,
+     1985,
+     1986,
+     1987
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1996,
+    "span": [
+     1996,
+     1997,
+     1998,
+     1999,
+     2000,
+     2001,
+     2002
+    ]
+   },
+   {
+    "country": "KOR",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001,
+     2002
+    ]
+   },
+   {
+    "country": "TUR",
+    "start_year": 2000,
+    "span": [
+     2000,
+     2001,
+     2002
+    ]
+   },
+   {
+    "country": "ITA",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   {
+    "country": "GRC",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014,
+     2015,
+     2016
+    ]
+   },
+   {
+    "country": "JPN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001
+    ]
+   },
+   {
+    "country": "CHN",
+    "start_year": 1998,
+    "span": [
+     1998
+    ]
+   },
+   {
+    "country": "MYS",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001,
+     2002
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 1995,
+    "span": [
+     1995,
+     1996
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 2001,
+    "span": [
+     2001,
+     2002,
+     2003
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "MEX",
+    "start_year": 1991,
+    "span": [
+     1991,
+     1993,
+     1994,
+     1995,
+     1996,
+     1997
+    ]
+   },
+   {
+    "country": "DNK",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "IDN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998,
+     1999,
+     2000,
+     2001,
+     2002
+    ]
+   },
+   {
+    "country": "DEU",
+    "start_year": 2007,
+    "span": [
+     2007,
+     2008,
+     2009,
+     2010
+    ]
+   },
+   {
+    "country": "IRL",
+    "start_year": 2007,
+    "span": [
+     2007,
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014,
+     2015,
+     2016
+    ]
+   },
+   {
+    "country": "NLD",
+    "start_year": 2008,
+    "span": [
+     2008,
+     2009,
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ]
+   }
+  ],
+  "union": [
+   {
+    "country": "IND",
+    "start_year": 1993,
+    "span": [
+     1993
+    ]
+   },
+   {
+    "country": "NZL",
+    "start_year": 1987,
+    "span": [
+     1987
+    ]
+   },
+   {
+    "country": "BEL",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "AUT",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "NOR",
+    "start_year": 1987,
+    "span": [
+     1987
+    ]
+   },
+   {
+    "country": "NOR",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "CAN",
+    "start_year": 1983,
+    "span": [
+     1983
+    ]
+   },
+   {
+    "country": "FRA",
+    "start_year": 1994,
+    "span": [
+     1994
+    ]
+   },
+   {
+    "country": "FRA",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "CHE",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "FIN",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "AUS",
+    "start_year": 1989,
+    "span": [
+     1989
+    ]
+   },
+   {
+    "country": "LUX",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "RUS",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1983,
+    "span": [
+     1983
+    ]
+   },
+   {
+    "country": "THA",
+    "start_year": 1996,
+    "span": [
+     1996,
+     1997
+    ]
+   },
+   {
+    "country": "KOR",
+    "start_year": 1985,
+    "span": [
+     1985
+    ]
+   },
+   {
+    "country": "KOR",
+    "start_year": 1997,
+    "span": [
+     1997
+    ]
+   },
+   {
+    "country": "TUR",
+    "start_year": 2000,
+    "span": [
+     2000
+    ]
+   },
+   {
+    "country": "PRT",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "ITA",
+    "start_year": 1990,
+    "span": [
+     1990
+    ]
+   },
+   {
+    "country": "ITA",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "GRC",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "GRC",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "JPN",
+    "start_year": 1992,
+    "span": [
+     1992
+    ]
+   },
+   {
+    "country": "JPN",
+    "start_year": 1997,
+    "span": [
+     1997
+    ]
+   },
+   {
+    "country": "CHN",
+    "start_year": 1997,
+    "span": [
+     1997,
+     1998
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1974,
+    "span": [
+     1974
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1984,
+    "span": [
+     1984
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 1995,
+    "span": [
+     1995
+    ]
+   },
+   {
+    "country": "GBR",
+    "start_year": 2007,
+    "span": [
+     2007
+    ]
+   },
+   {
+    "country": "MYS",
+    "start_year": 1985,
+    "span": [
+     1985
+    ]
+   },
+   {
+    "country": "MYS",
+    "start_year": 1997,
+    "span": [
+     1997
+    ]
+   },
+   {
+    "country": "HUN",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "HUN",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 1995,
+    "span": [
+     1995
+    ]
+   },
+   {
+    "country": "ARG",
+    "start_year": 2001,
+    "span": [
+     2001
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 1984,
+    "span": [
+     1984
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 1988,
+    "span": [
+     1988
+    ]
+   },
+   {
+    "country": "USA",
+    "start_year": 2007,
+    "span": [
+     2007
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 1991,
+    "span": [
+     1991
+    ]
+   },
+   {
+    "country": "SWE",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "MEX",
+    "start_year": 1993,
+    "span": [
+     1993,
+     1994
+    ]
+   },
+   {
+    "country": "DNK",
+    "start_year": 1987,
+    "span": [
+     1987
+    ]
+   },
+   {
+    "country": "DNK",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "IDN",
+    "start_year": 1992,
+    "span": [
+     1992
+    ]
+   },
+   {
+    "country": "IDN",
+    "start_year": 1997,
+    "span": [
+     1997
+    ]
+   },
+   {
+    "country": "DEU",
+    "start_year": 1977,
+    "span": [
+     1977
+    ]
+   },
+   {
+    "country": "DEU",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "ZAF",
+    "start_year": 1977,
+    "span": [
+     1977
+    ]
+   },
+   {
+    "country": "ZAF",
+    "start_year": 1989,
+    "span": [
+     1989
+    ]
+   },
+   {
+    "country": "IRL",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "NLD",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   },
+   {
+    "country": "SGP",
+    "start_year": 1982,
+    "span": [
+     1982
+    ]
+   },
+   {
+    "country": "ESP",
+    "start_year": 2008,
+    "span": [
+     2008
+    ]
+   }
+  ]
+ }
+}
