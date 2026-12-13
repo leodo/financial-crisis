@@ -619,6 +619,49 @@ risk-curve-all:
 probability-ladder loo="":
     python ./scripts/probability-ladder.py --db data/fc-local.sqlite --out-json data/probability-ladder.json --report-dir reports/probability-ladder {{ if loo == "1" { "--loo" } else { "" } }}
 
+# ---- 研究管线（P4 报警 / P5 跨国）----
+# 只产出研究产物，不改生产模型、不改面板。结论与口径见 docs/research/crisis-warning-findings-ledger.md
+# 依赖：先跑 `just risk-curve-all`（提供 risk-curve.json 与 acute-channel.json）。
+
+# P4 报警机制：分层校准 + 迟滞去抖 + conformal 阈值（#021）。
+alarm-policy:
+    python ./scripts/alarm-policy.py --db data/fc-local.sqlite --out-json data/alarm-policy.json --report-dir reports/alarm-policy
+
+# 去同期化：压力水平 vs 压力增速的差分对照（#022，结论已被 #024 降级为「取舍」）。
+lead-ladder:
+    python ./scripts/lead-ladder.py --db data/fc-local.sqlite --out-json data/lead-ladder.json --report-dir reports/lead-ladder
+
+# 预算制报警：扩展窗口秩/z 变换 + 信用自适应预算状态机（#023，唯一幸存的报警机制）。
+alarm-budget:
+    python ./scripts/alarm-budget.py --db data/fc-local.sqlite --out-json data/alarm-budget.json --report-dir reports/alarm-budget
+
+# 指标口径迁移：把历史召回全部换成「精确率 + 命中窗数 + 双零假设」重算（#024）。
+# 依赖 alarm-policy / lead-ladder / alarm-budget 的产物，先跑前三个。
+metric-audit:
+    python ./scripts/metric-audit.py --out-json data/metric-audit.json --report-dir reports/metric-audit
+
+# P5 前置：核算跨国可用样本量（#025）。只读 data/external/p5/，不联网。
+p5-feasibility:
+    python ./scripts/p5-feasibility.py
+
+# P5-D 两场冲击横截面判别（#027）。
+p5-cross-section:
+    python ./scripts/p5-cross-section.py
+
+# P5-F 12 队列验证（#028）。
+p5-cohort:
+    python ./scripts/p5-cohort.py
+
+# 刷新 P5 外部快照（BIS / World Bank / Reinhart）。会覆盖 data/external/p5/ 同名文件。
+p5-fetch:
+    python ./scripts/p5-fetch-external.py
+
+# 研究管线全跑一遍（顺序有依赖，勿颠倒）。
+research-all: risk-curve-all alarm-policy lead-ladder alarm-budget metric-audit
+    python ./scripts/p5-feasibility.py
+    python ./scripts/p5-cross-section.py
+    python ./scripts/p5-cohort.py
+
 # 调整"对比度曲线"参数重算（只影响展示层，不改原始评分）。
 # k 为幂次（越大危机越尖），pct 为低端锚点分位（越小平静期压得越平）。
 risk-curve-tune k="2.2" pct="0.20":

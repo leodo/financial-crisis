@@ -2,8 +2,13 @@
 
 状态：`Active`
 最后更新：2026-12-13
+**结论层（本计划所有判断的依据）**：[危机预警研究结论总账](../research/crisis-warning-findings-ledger.md)
 上游文档：[危机概率评估设计 TODO](crisis-probability-design-todo.md)、[指标扩展收束总结](indicator-expansion-final-summary-20261213.md)
 下游影响：`scripts/risk-curve.py`、`apps/api`（history-curve / daily-summary）、`apps/web`（风险曲线面板）、`crates/domain`（概率 bundle）
+
+---
+
+> **本文档只写「要做什么、做完算不算过」。** 已经成立的结论、已经判死的做法、已经作废的读数，一律记在[结论总账](../research/crisis-warning-findings-ledger.md)，本文档不重复、不另立一套数字。
 
 ---
 

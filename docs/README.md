@@ -20,6 +20,18 @@ docs/
   security/            权限、安全和审计
 ```
 
+## 从哪里开始读（按问题类型）
+
+| 你想知道 | 读这里 |
+|---|---|
+| **危机预警这件事现在到底成立到什么程度、哪些结论已判死** | [危机预警研究结论总账](research/crisis-warning-findings-ledger.md) ← **研究结论的唯一真相源** |
+| 每个实验具体做了什么、预注册条件与原始读数 | [实验登记表](../reports/experiments/registry.md)（#001–#028） |
+| 下一步做什么、Gate 是什么 | [危机预警能力迭代计划](roadmap/crisis-prediction-iteration-plan-20261213.md) |
+| 跨国数据从哪来、有什么口径陷阱 | [P5 外部数据快照台账](data/p5-external-snapshot-ledger.md) |
+| 系统怎么搭、接口怎么定 | 下列各层设计文档 |
+
+三层分工是硬规矩：**结论层写结论，实验层写过程，计划层写下一步。** 三层不允许互相复制数字，只允许引用编号。
+
 ## 当前文档
 
 - [全局设计](architecture/global-design.md)
@@ -56,6 +68,7 @@ docs/
 - [日元套息外部风险模块设计](data/jpy-carry-risk-module-design.md)
 - [SEC EDGAR 连接器实现规格](data/sec-edgar-connector-spec.md)
 - [BOJ / USDJPY 连接器实现规格](data/boj-connector-spec.md)
+- [P5 外部数据快照台账（BIS / World Bank / Reinhart）](data/p5-external-snapshot-ledger.md)
 
 ### 分析层
 
@@ -96,6 +109,7 @@ docs/
 - [银行业风险事件分类设计](events/banking-event-taxonomy.md)
 - [新闻、公告和 LLM 事件分析设计](events/news-and-filing-analysis.md)
 - [研究和模型工作台设计](research/modeling-workbench.md)
+- [危机预警研究结论总账（结论层真相源）](research/crisis-warning-findings-ledger.md)
 - [部署设计](ops/deployment-design.md)
 - [可观测性设计](ops/observability-design.md)
 - [权限、安全和审计设计](security/security-design.md)
