@@ -404,6 +404,12 @@ export default function DecisionRiskCurve({ curve }: { curve?: RiskCurveResponse
       ? `滚动原点复核：每年只用该年之前的月份重选阈值（${wf.first_eval_year} 起，原始阈值 ${wfStability.min}–${wfStability.max}、σ ${wfStability.stdev}），样本外真预警 ${wfOos.pre_warning_count}/${wfOos.episodes_total}、噪声 ${(wfOos.noise * 100).toFixed(1)}%。阈值能随时间漂移说明全样本单一阈值偏乐观，实盘应以滚动阈值为准。`
       : null;
 
+  const loo = backtest?.leave_one_out?.raw;
+  const looNote =
+    loo && loo.scored_episodes > 0
+      ? `留一事件复核（每次剔除一个事件，再由其余事件重选阈值）：泛化预警 ${Math.round(loo.pre_warning_detection * loo.scored_episodes)}/${loo.scored_episodes}，95% CI ${Math.round(loo.pre_warning_ci.low * 100)}%–${Math.round(loo.pre_warning_ci.high * 100)}%，阈值在 ${loo.threshold_range.min}–${loo.threshold_range.max} 间摆动（σ ${loo.threshold_range.stdev}）。被验证事件从未参与阈值选择，因此这更接近真实泛化能力。`
+      : null;
+
   const legend: { className: string; text: string }[] = [];
   if (showRaw) legend.push({ className: "risk-curve-swatch-line", text: "原始评分（主口径）" });
   if (showRaw && envelope)
@@ -680,6 +686,8 @@ export default function DecisionRiskCurve({ curve }: { curve?: RiskCurveResponse
       {walkForwardNote ? (
         <p className="risk-curve-footnote is-muted">{walkForwardNote}</p>
       ) : null}
+
+      {looNote ? <p className="risk-curve-footnote is-muted">{looNote}</p> : null}
 
       {contrast ? (
         <p className="risk-curve-footnote is-muted">

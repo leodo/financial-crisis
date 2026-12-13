@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import math
 import sqlite3
 import statistics
 from datetime import datetime, timezone
@@ -147,6 +148,20 @@ def episode_hits(
     return details
 
 
+def wilson_interval(successes: int, total: int, z: float = 1.96) -> dict[str, float]:
+    """Wilson 置信区间：样本只有 9 个事件时，点估计必须配区间才可解读。"""
+    if total <= 0:
+        return {"low": 0.0, "high": 0.0}
+    p = successes / total
+    denom = 1 + z * z / total
+    center = (p + z * z / (2 * total)) / denom
+    margin = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+    return {
+        "low": round(max(0.0, center - margin), 3),
+        "high": round(min(1.0, center + margin), 3),
+    }
+
+
 def summarize_hits(details: list[dict[str, object]]) -> dict[str, object]:
     total = len(details) or 1
     pre = [d for d in details if d["status"] == "pre"]
@@ -163,6 +178,8 @@ def summarize_hits(details: list[dict[str, object]]) -> dict[str, object]:
         "missed_count": len(none),
         "lead_months": round(statistics.mean(leads), 1) if leads else None,
         "lead_months_max": max(leads) if leads else None,
+        "pre_warning_ci": wilson_interval(len(pre), len(details)),
+        "any_detection_ci": wilson_interval(len(pre) + len(late), len(details)),
         # 兼容旧字段：detection 语义 = 含危机期内命中（历史可比口径）
         "detection": round((len(pre) + len(late)) / total, 2),
     }
@@ -525,9 +542,109 @@ def render_report(payload: dict[str, object], args) -> str:
             f"{oos['missed_count']} | {oos['noise']:.1%} | {spread} |"
         )
     lines.append("")
+    lines.append("## 留一事件交叉验证（原始月均）")
+    lines.append("")
+    loo = (bt.get("leave_one_out") or {}).get("raw")
+    if loo and loo.get("scored_episodes"):
+        ci = loo["pre_warning_ci"]
+        tr = loo["threshold_range"]
+        lines.append(
+            f"- 泛化预警率 **{loo['pre_warning_detection']:.0%}**"
+            f"（95% CI {ci['low']:.0%}–{ci['high']:.0%}，n={loo['scored_episodes']}）；"
+            f"剔除单事件后的阈值范围 {tr['min']}–{tr['max']}（σ {tr['stdev']}）"
+        )
+        lines.append("")
+        lines.append("| 事件 | 状态 | 首次报警 | 偏移 | 其余事件定出的阈值 |")
+        lines.append("|---|---|---|---|---|")
+        for item in loo["episodes"]:
+            status = {"pre": "预警", "late": "事后", "none": "漏报", "skipped": "跳过"}[
+                item["status"]
+            ]
+            lines.append(
+                f"| {item['label']} | {status} | {item.get('first_alarm_month') or '—'} | "
+                f"{item.get('offset_months') if item.get('offset_months') is not None else '—'} | "
+                f"{item.get('threshold_from_rest') or '—'} |"
+            )
+    else:
+        lines.append("留一事件交叉验证无可用结果。")
+    lines.append("")
     lines.append("> 预警命中 = 危机起点前 12 个月内至少报警一次；事后命中 = 起点之后才首次报警。")
     lines.append("> 阈值选择沿用 any_detection 口径以保持历史可比，walk-forward 使用严格口径重选。")
     return "\n".join(lines) + "\n"
+
+
+def leave_one_episode_out(
+    series: dict[str, float],
+    envelope: dict[str, float],
+    dense_months: list[str],
+    noise_budget: float,
+    objective: str = "pre_warning_detection",
+) -> dict[str, object]:
+    """留一事件交叉验证：每次剔除一个危机事件（含其预警窗口）后重定阈值，再看它能否被预警。
+
+    这是对「9 个事件反复调阈值」最直接的反制：被验证的事件从未参与阈值选择。
+    """
+    rows: list[dict[str, object]] = []
+    for ep in CRISIS_EPISODES:
+        excl_lo = month_shift(ep["start"], -12)
+        excl_hi = month_shift(ep["end"], 3)
+        train_months = [m for m in dense_months if not (excl_lo <= m <= excl_hi)]
+        others = [e for e in CRISIS_EPISODES if e["label"] != ep["label"]]
+        if len(train_months) < 120:
+            rows.append(
+                {
+                    "label": ep["label"],
+                    "start": ep["start"],
+                    "status": "skipped",
+                    "reason": "剩余训练月份不足 120",
+                }
+            )
+            continue
+        train_eval = build_backtest(
+            train_months, {m: envelope[m] for m in train_months}, others
+        )
+        thr, train_bt = pick_threshold(
+            {m: series[m] for m in train_months}, train_eval, noise_budget, objective
+        )
+        # 阈值只用"其余事件"定；但打标是分数的确定性函数，必须覆盖全部月份，
+        # 否则剔除窗口会把被验证事件自己的预警期一起删掉，导致恒判漏报。
+        flags = {m: series[m] >= thr for m in dense_months}
+        detail = episode_hits(dense_months, flags, [ep])[0]
+        rows.append(
+            {
+                "label": ep["label"],
+                "start": ep["start"],
+                "status": detail["status"],
+                "first_alarm_month": detail["first_alarm_month"],
+                "offset_months": detail["offset_months"],
+                "threshold_from_rest": round(thr, 1),
+                "train_noise": train_bt["noise"],
+                "train_pre_warning_detection": train_bt["pre_warning_detection"],
+            }
+        )
+
+    scored = [r for r in rows if r["status"] != "skipped"]
+    detected = sum(1 for r in scored if r["status"] == "pre")
+    thresholds = [r["threshold_from_rest"] for r in scored if "threshold_from_rest" in r]
+    total = len(scored)
+    return {
+        "method": "leave_one_episode_out",
+        "objective": objective,
+        "noise_budget": noise_budget,
+        "episodes": rows,
+        "scored_episodes": total,
+        "pre_warning_detection": round(detected / total, 2) if total else 0.0,
+        "pre_warning_ci": wilson_interval(detected, total),
+        "threshold_range": {
+            "min": min(thresholds) if thresholds else None,
+            "max": max(thresholds) if thresholds else None,
+            "stdev": round(statistics.pstdev(thresholds), 2) if len(thresholds) > 1 else None,
+        },
+        "note": (
+            "每次剔除一个事件（连同其前 12 个月与后 3 个月）后重选阈值，再判断该事件能否被预警；"
+            "被验证事件从未参与阈值选择，可用来估计泛化能力。"
+        ),
+    }
 
 
 def main() -> None:
@@ -647,6 +764,9 @@ def main() -> None:
     res_wf = walk_forward_resonance(
         dense_struct, dense_trigger, dense_envelope, dense_months, args.noise_budget
     )
+    loo_raw = leave_one_episode_out(
+        {m: monthly[m] for m in dense_months}, dense_envelope, dense_months, args.noise_budget
+    )
 
     resonance_months: list[str] = []
     if resonance:
@@ -752,6 +872,9 @@ def main() -> None:
             "envelope": env_wf,
             "resonance": res_wf,
         },
+        "leave_one_out": {
+            "raw": loo_raw,
+        },
     }
 
     # ---- 原始口径汇总 ----
@@ -840,7 +963,8 @@ def main() -> None:
     )
     print(
         f"回测 raw       预警={raw_bt['pre_warning_count']}/{raw_bt['episodes_total']} "
-        f"({raw_bt['pre_warning_detection']*100:.0f}%) 事后={raw_bt['late_count']} "
+        f"({raw_bt['pre_warning_detection']*100:.0f}%, CI [{raw_bt['pre_warning_ci']['low']*100:.0f}%,"
+        f"{raw_bt['pre_warning_ci']['high']*100:.0f}%]) 事后={raw_bt['late_count']} "
         f"漏报={raw_bt['missed_count']} 含事后={raw_bt['any_detection']*100:.0f}% "
         f"提前={raw_bt['lead_months']} 噪声={raw_bt['noise']*100:.1f}% 阈值={raw_thr:.1f}"
     )
@@ -885,6 +1009,15 @@ def main() -> None:
             f"walk-forward {name:<9} 预警={oos['pre_warning_count']}/{oos['episodes_total']} "
             f"({oos['pre_warning_detection']*100:.0f}%) 滞后={oos['late_count']} "
             f"漏报={oos['missed_count']} 噪声={oos['noise']*100:.1f}% {spread}"
+        )
+
+    if loo_raw["scored_episodes"]:
+        ci = loo_raw["pre_warning_ci"]
+        tr = loo_raw["threshold_range"]
+        print(
+            f"留一事件 CV    预警={loo_raw['pre_warning_detection']*100:.0f}% "
+            f"CI [{ci['low']*100:.0f}%,{ci['high']*100:.0f}%] n={loo_raw['scored_episodes']} "
+            f"阈值 {tr['min']}–{tr['max']}(σ{tr['stdev']})"
         )
 
     if args.report_dir:

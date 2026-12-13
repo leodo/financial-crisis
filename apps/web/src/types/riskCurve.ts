@@ -220,6 +220,32 @@ export interface RiskCurveWalkForward {
   note?: string;
 }
 
+export interface RiskCurveLeaveOneOutRow {
+  label: string;
+  start: string;
+  status: RiskCurveEpisodeStatus | "skipped";
+  first_alarm_month?: string | null;
+  offset_months?: number | null;
+  /** 由其余事件定出的阈值（被验证事件未参与）。 */
+  threshold_from_rest?: number;
+  train_noise?: number;
+  train_pre_warning_detection?: number;
+  reason?: string;
+}
+
+/** 留一事件交叉验证：被验证事件从未参与阈值选择。 */
+export interface RiskCurveLeaveOneOut {
+  method: string;
+  objective: string;
+  noise_budget: number;
+  scored_episodes: number;
+  pre_warning_detection: number;
+  pre_warning_ci: { low: number; high: number };
+  threshold_range: { min: number | null; max: number | null; stdev: number | null };
+  episodes: RiskCurveLeaveOneOutRow[];
+  note: string;
+}
+
 export interface RiskCurveBacktest {
   criteria: Record<string, string>;
   raw: RiskCurveBacktestEntry;
@@ -229,5 +255,8 @@ export interface RiskCurveBacktest {
     raw?: RiskCurveWalkForward;
     envelope?: RiskCurveWalkForward;
     resonance?: RiskCurveWalkForward;
+  };
+  leave_one_out?: {
+    raw?: RiskCurveLeaveOneOut;
   };
 }

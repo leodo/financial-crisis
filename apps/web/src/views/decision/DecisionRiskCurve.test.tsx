@@ -228,6 +228,19 @@ const curve: RiskCurveResponse = {
           episodes_detail: []
         }
       }
+    },
+    leave_one_out: {
+      raw: {
+        method: "leave_one_episode_out",
+        objective: "pre_warning_detection",
+        noise_budget: 0.025,
+        scored_episodes: 9,
+        pre_warning_detection: 0.11,
+        pre_warning_ci: { low: 0.02, high: 0.435 },
+        threshold_range: { min: 57.5, max: 60.1, stdev: 0.66 },
+        episodes: [],
+        note: "留一事件。"
+      }
     }
   }
 };
@@ -264,6 +277,8 @@ describe("DecisionRiskCurve", () => {
     expect(screen.getByText(/2008 全球金融危机 滞后 3 月/)).toBeInTheDocument();
     expect(screen.getByText(/滚动原点复核/)).toBeInTheDocument();
     expect(screen.getByText(/样本外真预警 2\/7/)).toBeInTheDocument();
+    expect(screen.getByText(/留一事件复核/)).toBeInTheDocument();
+    expect(screen.getByText(/泛化预警 1\/9/)).toBeInTheDocument();
   });
 
   it("双轨视图模式按钮存在并显示当前未共振原因", () => {
