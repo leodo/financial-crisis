@@ -24,6 +24,8 @@ export interface RiskCurveCurrent {
   as_of_date: string;
   score: number;
   month_score: number;
+  /** 当月最高单日评分（极值包络），可选。 */
+  envelope?: number;
   percentile: number;
 }
 
@@ -91,4 +93,63 @@ export interface RiskCurveResponse {
   episodes?: RiskCurveEpisode[];
   series?: RiskCurvePoint[];
   contrast?: RiskCurveContrast;
+  envelope?: RiskCurveEnvelope;
+  tracks?: RiskCurveTracks;
+  backtest?: RiskCurveBacktest;
+}
+
+/** 月度极值包络（仅展示，让危机峰不被均值平滑）。 */
+export interface RiskCurveEnvelope {
+  label: string;
+  decision_role: string;
+  note: string;
+  series: RiskCurvePoint[];
+}
+
+export interface RiskCurveTrack {
+  label: string;
+  current: number;
+  threshold: number | null;
+  percentile: number | null;
+  series: RiskCurvePoint[];
+}
+
+/** 结构压力 / 触发强度双轨 + 共振标记（仅展示与预警研究）。 */
+export interface RiskCurveTracks {
+  label: string;
+  decision_role: string;
+  note: string;
+  calibration: {
+    method: string;
+    window: string;
+    noise_budget: number;
+    detect_window_months: number[];
+    noise_definition: string;
+  };
+  structural: RiskCurveTrack;
+  trigger: RiskCurveTrack;
+  resonance: {
+    months: string[];
+    current: boolean;
+    share_of_history: number;
+  };
+}
+
+export interface RiskCurveBacktestEntry {
+  definition: string;
+  threshold?: number;
+  threshold_structural?: number | null;
+  threshold_trigger?: number | null;
+  detection: number;
+  lead_months: number | null;
+  noise: number;
+  crisis_peak_min: number | null;
+  crisis_peak_max: number | null;
+}
+
+export interface RiskCurveBacktest {
+  criteria: Record<string, string>;
+  raw: RiskCurveBacktestEntry;
+  envelope: RiskCurveBacktestEntry;
+  resonance: RiskCurveBacktestEntry;
 }

@@ -97,6 +97,41 @@
   border-top: 2px dashed #9aa7b1;
 }
 
+.risk-curve-swatch-envelope {
+  width: 16px;
+  height: 0;
+  border-top: 2px dotted #7fa7f3;
+}
+
+.risk-curve-swatch-structural {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: #b06a2c;
+}
+
+.risk-curve-swatch-trigger {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0f8f8a;
+}
+
+.risk-curve-swatch-band {
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(209, 68, 63, 0.14);
+  border: 1px solid rgba(209, 68, 63, 0.28);
+}
+
+.risk-curve-swatch-resonance {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: #d1443f;
+}
+
 .risk-curve-canvas {
   position: relative;
   width: 100%;
@@ -136,6 +171,61 @@
 .risk-curve-line-contrast {
   stroke: #7a5cd6;
   stroke-width: 1.6;
+}
+
+.risk-curve-line-envelope {
+  stroke: #7fa7f3;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.risk-curve-line-structural {
+  stroke: #b06a2c;
+  stroke-width: 2;
+}
+
+.risk-curve-line-trigger {
+  stroke: #0f8f8a;
+  stroke-width: 1.8;
+}
+
+/* 危机窗口色带 */
+.risk-curve-band {
+  fill: rgba(209, 68, 63, 0.07);
+  stroke: none;
+}
+
+/* 双轨阈值线 */
+.risk-curve-threshold {
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  opacity: 0.75;
+}
+
+.risk-curve-threshold-structural {
+  stroke: #b06a2c;
+}
+
+.risk-curve-threshold-trigger {
+  stroke: #0f8f8a;
+}
+
+.risk-curve-ref-label {
+  fill: #8a97a1;
+  font-size: 10px;
+}
+
+/* 底部共振标记 */
+.risk-curve-resonance-bar {
+  fill: #d1443f;
+  opacity: 0.85;
+}
+
+.risk-curve-current-dot-alt {
+  fill: #0f8f8a;
 }
 
 .risk-curve-peak-dot-contrast {
@@ -265,6 +355,31 @@
   font-variant-numeric: tabular-nums;
 }
 
+.risk-curve-toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.risk-curve-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f0f4f7;
+  border: 1px solid #e2e8ee;
+  color: #4a5a66;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.risk-curve-chip.is-hot {
+  background: #fdeceb;
+  border-color: #f3c4c1;
+  color: #b83b36;
+  font-weight: 600;
+}
+
 .risk-curve-plots {
   display: grid;
   gap: 14px;
@@ -308,6 +423,11 @@
 .risk-curve-plot-tag.is-muted {
   background: #f1edfb;
   color: #7a5cd6;
+}
+
+.risk-curve-plot-tag.is-track {
+  background: #fdf1e6;
+  color: #b06a2c;
 }
 
 .risk-curve-plot-range {
