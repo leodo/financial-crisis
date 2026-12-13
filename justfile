@@ -604,6 +604,16 @@ refresh-and-summary:
 risk-curve:
     python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --report-dir reports/risk-curve
 
+# 急性通道（P2）：速度类特征合成的快速预警通道，含效率前沿与双通道并集对比。
+# 依赖 risk-curve.json（用于并集对比），因此两处都要跑。
+acute-channel aggregation="top2":
+    python ./scripts/acute-channel.py --db data/fc-local.sqlite --out-json data/acute-channel.json --aggregation {{aggregation}} --report-dir reports/acute-channel
+
+# 风险曲线 + 急性通道一起重算（改特征/口径后用这个）。
+risk-curve-all:
+    python ./scripts/risk-curve.py --db data/fc-local.sqlite --out-json data/risk-curve.json --report-dir reports/risk-curve
+    python ./scripts/acute-channel.py --db data/fc-local.sqlite --out-json data/acute-channel.json --aggregation top2 --report-dir reports/acute-channel
+
 # 调整"对比度曲线"参数重算（只影响展示层，不改原始评分）。
 # k 为幂次（越大危机越尖），pct 为低端锚点分位（越小平静期压得越平）。
 risk-curve-tune k="2.2" pct="0.20":

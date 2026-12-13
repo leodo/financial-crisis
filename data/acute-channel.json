@@ -1,0 +1,3035 @@
+{
+  "available": true,
+  "generated_at": "2026-12-13T10:16:57.218418+00:00",
+  "as_of_date": "2026-12",
+  "source": "ts_indicator_observations",
+  "method": "expanding_percentile_of_velocity_features_then_family_top2",
+  "decision_role": "display_only",
+  "note": "急性通道用速度/加速度类特征（不是水平值）追踪突发与政策转向型压力，与结构通道互补；只用于展示与预警研究，不参与 overall_score / posture 判定。",
+  "calibration": {
+    "noise_budget": 0.025,
+    "threshold_objective": "pre_warning_detection",
+    "normalization": "expanding_percentile_min_obs_36",
+    "min_features": 4,
+    "min_families": 2,
+    "aggregation": "top2",
+    "window": "1985-01..2026-12",
+    "noise_definition": "平静期月份被标记的比例"
+  },
+  "stats": {
+    "scored_months": 454,
+    "first_month": "1989-03",
+    "last_month": "2026-12",
+    "min": 12.7,
+    "max": 100.0,
+    "median": 62.4
+  },
+  "current": {
+    "as_of_date": "2026-12",
+    "score": 66.9,
+    "threshold": 91.5,
+    "triggered": false,
+    "family_percentiles": {
+      "funding": 44.7,
+      "credit": 75.8,
+      "market": 58.0
+    },
+    "contributions": {
+      "baa_chg_3m": 70.9,
+      "curve_inv": 0.0,
+      "effr_chg_3m": 58.2,
+      "hy_chg_3m": 80.7,
+      "nfci_chg_3m": 76.0,
+      "spy_dd": 80.3,
+      "vix_chg_1m": 35.7
+    }
+  },
+  "features": [
+    {
+      "id": "effr_chg_3m",
+      "label": "政策利率 3 月变化",
+      "family": "funding",
+      "family_label": "融资",
+      "unit": "bp",
+      "source": "us_liquidity_effr",
+      "rationale": "紧缩速度而非利率水平：快加息压缩再融资空间",
+      "first_rank_month": "1988-03",
+      "last_value_month": "2026-12",
+      "observations": 501,
+      "current_percentile": 58.2,
+      "current_value": 1.0
+    },
+    {
+      "id": "curve_inv",
+      "label": "期限利差倒挂深度",
+      "family": "funding",
+      "family_label": "融资",
+      "unit": "pp",
+      "source": "us_rates_yield_curve_10y2y",
+      "rationale": "倒挂本身是政策过紧的累积读数（取 -min(slope,0)）",
+      "first_rank_month": "1987-12",
+      "last_value_month": "2026-12",
+      "observations": 504,
+      "current_percentile": 0.0,
+      "current_value": -0.0
+    },
+    {
+      "id": "nfci_chg_3m",
+      "label": "金融条件 3 月收紧",
+      "family": "funding",
+      "family_label": "融资",
+      "unit": "index",
+      "source": "us_liquidity_national_financial_conditions",
+      "rationale": "金融条件的收紧速度，快于水平值",
+      "first_rank_month": "1988-03",
+      "last_value_month": "2026-12",
+      "observations": 501,
+      "current_percentile": 76.0,
+      "current_value": 0.09
+    },
+    {
+      "id": "baa_chg_3m",
+      "label": "Baa 信用利差 3 月走阔",
+      "family": "credit",
+      "family_label": "信用",
+      "unit": "bp",
+      "source": "us_credit_baa_10y_spread",
+      "rationale": "1986 起可用，是 1990 唯一在场的信用速度信号",
+      "first_rank_month": "1989-03",
+      "last_value_month": "2026-12",
+      "observations": 489,
+      "current_percentile": 70.9,
+      "current_value": 10.0
+    },
+    {
+      "id": "hy_chg_3m",
+      "label": "高收益 OAS 3 月走阔",
+      "family": "credit",
+      "family_label": "信用",
+      "unit": "bp",
+      "source": "us_credit_high_yield_oas",
+      "rationale": "低评级融资管道压力，1996 起可用",
+      "first_rank_month": "2000-02",
+      "last_value_month": "2026-12",
+      "observations": 358,
+      "current_percentile": 80.7,
+      "current_value": 53.0
+    },
+    {
+      "id": "vix_chg_1m",
+      "label": "VIX 1 月跳升",
+      "family": "market",
+      "family_label": "市场",
+      "unit": "pt",
+      "source": "us_market_vix_close",
+      "rationale": "波动的变化率，不是波动水平（水平已被 001 否证）",
+      "first_rank_month": "1993-01",
+      "last_value_month": "2026-12",
+      "observations": 443,
+      "current_percentile": 35.7,
+      "current_value": -1.12
+    },
+    {
+      "id": "spy_dd",
+      "label": "股指距 12 月高点回撤",
+      "family": "market",
+      "family_label": "市场",
+      "unit": "%",
+      "source": "us_market_spy_close",
+      "rationale": "趋势破坏的实时读数，1993 起可用",
+      "first_rank_month": "1996-05",
+      "last_value_month": "2026-12",
+      "observations": 403,
+      "current_percentile": 80.3,
+      "current_value": 8.05
+    },
+    {
+      "id": "m2_yoy_decay",
+      "label": "M2 增速距峰值回落",
+      "family": "liquidity",
+      "family_label": "流动性",
+      "unit": "pp",
+      "source": "us_liquidity_money_supply_m2",
+      "rationale": "流动性退潮速度：2022 预备窗口唯一极端量（回落 13.8pp）",
+      "first_rank_month": "1989-11",
+      "last_value_month": "2026-10",
+      "observations": 479,
+      "current_percentile": null,
+      "current_value": 0.0
+    }
+  ],
+  "series": [
+    {
+      "month": "1989-03",
+      "score": 59.0
+    },
+    {
+      "month": "1989-04",
+      "score": 77.8
+    },
+    {
+      "month": "1989-05",
+      "score": 81.4
+    },
+    {
+      "month": "1989-06",
+      "score": 55.4
+    },
+    {
+      "month": "1989-07",
+      "score": 48.8
+    },
+    {
+      "month": "1989-08",
+      "score": 52.8
+    },
+    {
+      "month": "1989-09",
+      "score": 48.3
+    },
+    {
+      "month": "1989-10",
+      "score": 38.5
+    },
+    {
+      "month": "1989-11",
+      "score": 52.2
+    },
+    {
+      "month": "1989-12",
+      "score": 45.3
+    },
+    {
+      "month": "1990-01",
+      "score": 24.5
+    },
+    {
+      "month": "1990-02",
+      "score": 24.9
+    },
+    {
+      "month": "1990-03",
+      "score": 31.3
+    },
+    {
+      "month": "1990-04",
+      "score": 36.8
+    },
+    {
+      "month": "1990-05",
+      "score": 50.2
+    },
+    {
+      "month": "1990-06",
+      "score": 55.5
+    },
+    {
+      "month": "1990-07",
+      "score": 62.3
+    },
+    {
+      "month": "1990-08",
+      "score": 53.9
+    },
+    {
+      "month": "1990-09",
+      "score": 65.3
+    },
+    {
+      "month": "1990-10",
+      "score": 76.8
+    },
+    {
+      "month": "1990-11",
+      "score": 82.1
+    },
+    {
+      "month": "1990-12",
+      "score": 80.0
+    },
+    {
+      "month": "1991-01",
+      "score": 71.6
+    },
+    {
+      "month": "1991-02",
+      "score": 49.5
+    },
+    {
+      "month": "1991-03",
+      "score": 40.0
+    },
+    {
+      "month": "1991-04",
+      "score": 35.2
+    },
+    {
+      "month": "1991-05",
+      "score": 37.2
+    },
+    {
+      "month": "1991-06",
+      "score": 48.3
+    },
+    {
+      "month": "1991-07",
+      "score": 37.1
+    },
+    {
+      "month": "1991-08",
+      "score": 57.5
+    },
+    {
+      "month": "1991-09",
+      "score": 69.8
+    },
+    {
+      "month": "1991-10",
+      "score": 68.8
+    },
+    {
+      "month": "1991-11",
+      "score": 62.2
+    },
+    {
+      "month": "1991-12",
+      "score": 67.9
+    },
+    {
+      "month": "1992-01",
+      "score": 45.6
+    },
+    {
+      "month": "1992-02",
+      "score": 41.2
+    },
+    {
+      "month": "1992-03",
+      "score": 49.8
+    },
+    {
+      "month": "1992-04",
+      "score": 48.2
+    },
+    {
+      "month": "1992-05",
+      "score": 61.9
+    },
+    {
+      "month": "1992-06",
+      "score": 78.2
+    },
+    {
+      "month": "1992-07",
+      "score": 81.5
+    },
+    {
+      "month": "1992-08",
+      "score": 69.6
+    },
+    {
+      "month": "1992-09",
+      "score": 66.6
+    },
+    {
+      "month": "1992-10",
+      "score": 57.1
+    },
+    {
+      "month": "1992-11",
+      "score": 46.2
+    },
+    {
+      "month": "1992-12",
+      "score": 33.5
+    },
+    {
+      "month": "1993-01",
+      "score": 58.9
+    },
+    {
+      "month": "1993-02",
+      "score": 73.5
+    },
+    {
+      "month": "1993-03",
+      "score": 63.9
+    },
+    {
+      "month": "1993-04",
+      "score": 63.2
+    },
+    {
+      "month": "1993-05",
+      "score": 61.0
+    },
+    {
+      "month": "1993-06",
+      "score": 46.4
+    },
+    {
+      "month": "1993-07",
+      "score": 57.8
+    },
+    {
+      "month": "1993-08",
+      "score": 49.8
+    },
+    {
+      "month": "1993-09",
+      "score": 61.3
+    },
+    {
+      "month": "1993-10",
+      "score": 44.3
+    },
+    {
+      "month": "1993-11",
+      "score": 74.1
+    },
+    {
+      "month": "1993-12",
+      "score": 37.4
+    },
+    {
+      "month": "1994-01",
+      "score": 42.8
+    },
+    {
+      "month": "1994-02",
+      "score": 69.9
+    },
+    {
+      "month": "1994-03",
+      "score": 77.7
+    },
+    {
+      "month": "1994-04",
+      "score": 30.4
+    },
+    {
+      "month": "1994-05",
+      "score": 47.7
+    },
+    {
+      "month": "1994-06",
+      "score": 70.3
+    },
+    {
+      "month": "1994-07",
+      "score": 53.9
+    },
+    {
+      "month": "1994-08",
+      "score": 70.1
+    },
+    {
+      "month": "1994-09",
+      "score": 71.3
+    },
+    {
+      "month": "1994-10",
+      "score": 57.2
+    },
+    {
+      "month": "1994-11",
+      "score": 69.3
+    },
+    {
+      "month": "1994-12",
+      "score": 48.4
+    },
+    {
+      "month": "1995-01",
+      "score": 52.4
+    },
+    {
+      "month": "1995-02",
+      "score": 68.7
+    },
+    {
+      "month": "1995-03",
+      "score": 79.3
+    },
+    {
+      "month": "1995-04",
+      "score": 63.0
+    },
+    {
+      "month": "1995-05",
+      "score": 72.6
+    },
+    {
+      "month": "1995-06",
+      "score": 55.9
+    },
+    {
+      "month": "1995-07",
+      "score": 81.8
+    },
+    {
+      "month": "1995-08",
+      "score": 50.0
+    },
+    {
+      "month": "1995-09",
+      "score": 64.2
+    },
+    {
+      "month": "1995-10",
+      "score": 62.8
+    },
+    {
+      "month": "1995-11",
+      "score": 53.8
+    },
+    {
+      "month": "1995-12",
+      "score": 69.5
+    },
+    {
+      "month": "1996-01",
+      "score": 62.8
+    },
+    {
+      "month": "1996-02",
+      "score": 72.2
+    },
+    {
+      "month": "1996-03",
+      "score": 67.2
+    },
+    {
+      "month": "1996-04",
+      "score": 29.9
+    },
+    {
+      "month": "1996-05",
+      "score": 29.4
+    },
+    {
+      "month": "1996-06",
+      "score": 36.2
+    },
+    {
+      "month": "1996-07",
+      "score": 69.8
+    },
+    {
+      "month": "1996-08",
+      "score": 56.2
+    },
+    {
+      "month": "1996-09",
+      "score": 56.5
+    },
+    {
+      "month": "1996-10",
+      "score": 57.6
+    },
+    {
+      "month": "1996-11",
+      "score": 57.9
+    },
+    {
+      "month": "1996-12",
+      "score": 74.0
+    },
+    {
+      "month": "1997-01",
+      "score": 42.1
+    },
+    {
+      "month": "1997-02",
+      "score": 41.0
+    },
+    {
+      "month": "1997-03",
+      "score": 62.5
+    },
+    {
+      "month": "1997-04",
+      "score": 54.3
+    },
+    {
+      "month": "1997-05",
+      "score": 55.2
+    },
+    {
+      "month": "1997-06",
+      "score": 57.9
+    },
+    {
+      "month": "1997-07",
+      "score": 52.5
+    },
+    {
+      "month": "1997-08",
+      "score": 65.7
+    },
+    {
+      "month": "1997-09",
+      "score": 54.2
+    },
+    {
+      "month": "1997-10",
+      "score": 79.5
+    },
+    {
+      "month": "1997-11",
+      "score": 58.1
+    },
+    {
+      "month": "1997-12",
+      "score": 49.5
+    },
+    {
+      "month": "1998-01",
+      "score": 47.9
+    },
+    {
+      "month": "1998-02",
+      "score": 51.8
+    },
+    {
+      "month": "1998-03",
+      "score": 62.3
+    },
+    {
+      "month": "1998-04",
+      "score": 44.5
+    },
+    {
+      "month": "1998-05",
+      "score": 55.4
+    },
+    {
+      "month": "1998-06",
+      "score": 71.5
+    },
+    {
+      "month": "1998-07",
+      "score": 74.8
+    },
+    {
+      "month": "1998-08",
+      "score": 97.7
+    },
+    {
+      "month": "1998-09",
+      "score": 76.8
+    },
+    {
+      "month": "1998-10",
+      "score": 71.2
+    },
+    {
+      "month": "1998-11",
+      "score": 62.5
+    },
+    {
+      "month": "1998-12",
+      "score": 37.6
+    },
+    {
+      "month": "1999-01",
+      "score": 36.5
+    },
+    {
+      "month": "1999-02",
+      "score": 55.0
+    },
+    {
+      "month": "1999-03",
+      "score": 41.4
+    },
+    {
+      "month": "1999-04",
+      "score": 43.8
+    },
+    {
+      "month": "1999-05",
+      "score": 57.7
+    },
+    {
+      "month": "1999-06",
+      "score": 46.8
+    },
+    {
+      "month": "1999-07",
+      "score": 65.7
+    },
+    {
+      "month": "1999-08",
+      "score": 66.6
+    },
+    {
+      "month": "1999-09",
+      "score": 76.4
+    },
+    {
+      "month": "1999-10",
+      "score": 74.8
+    },
+    {
+      "month": "1999-11",
+      "score": 63.6
+    },
+    {
+      "month": "1999-12",
+      "score": 58.9
+    },
+    {
+      "month": "2000-01",
+      "score": 80.0
+    },
+    {
+      "month": "2000-02",
+      "score": 79.0
+    },
+    {
+      "month": "2000-03",
+      "score": 92.4
+    },
+    {
+      "month": "2000-04",
+      "score": 89.3
+    },
+    {
+      "month": "2000-05",
+      "score": 93.3
+    },
+    {
+      "month": "2000-06",
+      "score": 81.3
+    },
+    {
+      "month": "2000-07",
+      "score": 79.6
+    },
+    {
+      "month": "2000-08",
+      "score": 65.4
+    },
+    {
+      "month": "2000-09",
+      "score": 86.0
+    },
+    {
+      "month": "2000-10",
+      "score": 89.6
+    },
+    {
+      "month": "2000-11",
+      "score": 92.2
+    },
+    {
+      "month": "2000-12",
+      "score": 73.9
+    },
+    {
+      "month": "2001-01",
+      "score": 53.2
+    },
+    {
+      "month": "2001-02",
+      "score": 70.1
+    },
+    {
+      "month": "2001-03",
+      "score": 58.8
+    },
+    {
+      "month": "2001-04",
+      "score": 58.9
+    },
+    {
+      "month": "2001-05",
+      "score": 43.2
+    },
+    {
+      "month": "2001-06",
+      "score": 39.9
+    },
+    {
+      "month": "2001-07",
+      "score": 76.7
+    },
+    {
+      "month": "2001-08",
+      "score": 85.5
+    },
+    {
+      "month": "2001-09",
+      "score": 96.9
+    },
+    {
+      "month": "2001-10",
+      "score": 89.5
+    },
+    {
+      "month": "2001-11",
+      "score": 59.1
+    },
+    {
+      "month": "2001-12",
+      "score": 44.8
+    },
+    {
+      "month": "2002-01",
+      "score": 51.0
+    },
+    {
+      "month": "2002-02",
+      "score": 64.7
+    },
+    {
+      "month": "2002-03",
+      "score": 62.5
+    },
+    {
+      "month": "2002-04",
+      "score": 92.4
+    },
+    {
+      "month": "2002-05",
+      "score": 74.8
+    },
+    {
+      "month": "2002-06",
+      "score": 94.2
+    },
+    {
+      "month": "2002-07",
+      "score": 95.9
+    },
+    {
+      "month": "2002-08",
+      "score": 90.1
+    },
+    {
+      "month": "2002-09",
+      "score": 97.9
+    },
+    {
+      "month": "2002-10",
+      "score": 90.5
+    },
+    {
+      "month": "2002-11",
+      "score": 72.1
+    },
+    {
+      "month": "2002-12",
+      "score": 88.6
+    },
+    {
+      "month": "2003-01",
+      "score": 90.9
+    },
+    {
+      "month": "2003-02",
+      "score": 76.9
+    },
+    {
+      "month": "2003-03",
+      "score": 70.6
+    },
+    {
+      "month": "2003-04",
+      "score": 34.7
+    },
+    {
+      "month": "2003-05",
+      "score": 36.5
+    },
+    {
+      "month": "2003-06",
+      "score": 38.8
+    },
+    {
+      "month": "2003-07",
+      "score": 27.2
+    },
+    {
+      "month": "2003-08",
+      "score": 26.2
+    },
+    {
+      "month": "2003-09",
+      "score": 59.7
+    },
+    {
+      "month": "2003-10",
+      "score": 56.1
+    },
+    {
+      "month": "2003-11",
+      "score": 60.7
+    },
+    {
+      "month": "2003-12",
+      "score": 66.2
+    },
+    {
+      "month": "2004-01",
+      "score": 62.8
+    },
+    {
+      "month": "2004-02",
+      "score": 66.1
+    },
+    {
+      "month": "2004-03",
+      "score": 79.3
+    },
+    {
+      "month": "2004-04",
+      "score": 76.0
+    },
+    {
+      "month": "2004-05",
+      "score": 66.3
+    },
+    {
+      "month": "2004-06",
+      "score": 73.6
+    },
+    {
+      "month": "2004-07",
+      "score": 80.4
+    },
+    {
+      "month": "2004-08",
+      "score": 77.7
+    },
+    {
+      "month": "2004-09",
+      "score": 65.8
+    },
+    {
+      "month": "2004-10",
+      "score": 60.4
+    },
+    {
+      "month": "2004-11",
+      "score": 34.5
+    },
+    {
+      "month": "2004-12",
+      "score": 32.7
+    },
+    {
+      "month": "2005-01",
+      "score": 48.6
+    },
+    {
+      "month": "2005-02",
+      "score": 43.3
+    },
+    {
+      "month": "2005-03",
+      "score": 59.8
+    },
+    {
+      "month": "2005-04",
+      "score": 69.9
+    },
+    {
+      "month": "2005-05",
+      "score": 83.8
+    },
+    {
+      "month": "2005-06",
+      "score": 75.2
+    },
+    {
+      "month": "2005-07",
+      "score": 55.7
+    },
+    {
+      "month": "2005-08",
+      "score": 59.8
+    },
+    {
+      "month": "2005-09",
+      "score": 57.2
+    },
+    {
+      "month": "2005-10",
+      "score": 72.9
+    },
+    {
+      "month": "2005-11",
+      "score": 66.5
+    },
+    {
+      "month": "2005-12",
+      "score": 67.7
+    },
+    {
+      "month": "2006-01",
+      "score": 62.7
+    },
+    {
+      "month": "2006-02",
+      "score": 48.9
+    },
+    {
+      "month": "2006-03",
+      "score": 35.4
+    },
+    {
+      "month": "2006-04",
+      "score": 37.7
+    },
+    {
+      "month": "2006-05",
+      "score": 63.3
+    },
+    {
+      "month": "2006-06",
+      "score": 66.7
+    },
+    {
+      "month": "2006-07",
+      "score": 68.3
+    },
+    {
+      "month": "2006-08",
+      "score": 71.2
+    },
+    {
+      "month": "2006-09",
+      "score": 64.2
+    },
+    {
+      "month": "2006-10",
+      "score": 52.1
+    },
+    {
+      "month": "2006-11",
+      "score": 50.2
+    },
+    {
+      "month": "2006-12",
+      "score": 45.0
+    },
+    {
+      "month": "2007-01",
+      "score": 46.7
+    },
+    {
+      "month": "2007-02",
+      "score": 69.7
+    },
+    {
+      "month": "2007-03",
+      "score": 53.8
+    },
+    {
+      "month": "2007-04",
+      "score": 52.8
+    },
+    {
+      "month": "2007-05",
+      "score": 55.6
+    },
+    {
+      "month": "2007-06",
+      "score": 58.1
+    },
+    {
+      "month": "2007-07",
+      "score": 85.7
+    },
+    {
+      "month": "2007-08",
+      "score": 77.2
+    },
+    {
+      "month": "2007-09",
+      "score": 63.8
+    },
+    {
+      "month": "2007-10",
+      "score": 56.5
+    },
+    {
+      "month": "2007-11",
+      "score": 85.0
+    },
+    {
+      "month": "2007-12",
+      "score": 77.8
+    },
+    {
+      "month": "2008-01",
+      "score": 92.2
+    },
+    {
+      "month": "2008-02",
+      "score": 83.8
+    },
+    {
+      "month": "2008-03",
+      "score": 78.9
+    },
+    {
+      "month": "2008-04",
+      "score": 52.2
+    },
+    {
+      "month": "2008-05",
+      "score": 43.0
+    },
+    {
+      "month": "2008-06",
+      "score": 69.3
+    },
+    {
+      "month": "2008-07",
+      "score": 70.7
+    },
+    {
+      "month": "2008-08",
+      "score": 74.6
+    },
+    {
+      "month": "2008-09",
+      "score": 99.0
+    },
+    {
+      "month": "2008-10",
+      "score": 100.0
+    },
+    {
+      "month": "2008-11",
+      "score": 77.0
+    },
+    {
+      "month": "2008-12",
+      "score": 74.3
+    },
+    {
+      "month": "2009-01",
+      "score": 68.7
+    },
+    {
+      "month": "2009-02",
+      "score": 68.8
+    },
+    {
+      "month": "2009-03",
+      "score": 56.7
+    },
+    {
+      "month": "2009-04",
+      "score": 56.7
+    },
+    {
+      "month": "2009-05",
+      "score": 50.8
+    },
+    {
+      "month": "2009-06",
+      "score": 56.8
+    },
+    {
+      "month": "2009-07",
+      "score": 68.4
+    },
+    {
+      "month": "2009-08",
+      "score": 73.7
+    },
+    {
+      "month": "2009-09",
+      "score": 72.8
+    },
+    {
+      "month": "2009-10",
+      "score": 83.0
+    },
+    {
+      "month": "2009-11",
+      "score": 65.0
+    },
+    {
+      "month": "2009-12",
+      "score": 59.9
+    },
+    {
+      "month": "2010-01",
+      "score": 86.2
+    },
+    {
+      "month": "2010-02",
+      "score": 61.0
+    },
+    {
+      "month": "2010-03",
+      "score": 67.2
+    },
+    {
+      "month": "2010-04",
+      "score": 72.1
+    },
+    {
+      "month": "2010-05",
+      "score": 92.6
+    },
+    {
+      "month": "2010-06",
+      "score": 94.3
+    },
+    {
+      "month": "2010-07",
+      "score": 92.5
+    },
+    {
+      "month": "2010-08",
+      "score": 88.0
+    },
+    {
+      "month": "2010-09",
+      "score": 67.8
+    },
+    {
+      "month": "2010-10",
+      "score": 70.2
+    },
+    {
+      "month": "2010-11",
+      "score": 71.0
+    },
+    {
+      "month": "2010-12",
+      "score": 23.0
+    },
+    {
+      "month": "2011-01",
+      "score": 29.7
+    },
+    {
+      "month": "2011-02",
+      "score": 20.2
+    },
+    {
+      "month": "2011-03",
+      "score": 36.6
+    },
+    {
+      "month": "2011-04",
+      "score": 33.8
+    },
+    {
+      "month": "2011-05",
+      "score": 61.4
+    },
+    {
+      "month": "2011-06",
+      "score": 70.4
+    },
+    {
+      "month": "2011-07",
+      "score": 81.3
+    },
+    {
+      "month": "2011-08",
+      "score": 90.2
+    },
+    {
+      "month": "2011-09",
+      "score": 93.7
+    },
+    {
+      "month": "2011-10",
+      "score": 65.1
+    },
+    {
+      "month": "2011-11",
+      "score": 57.1
+    },
+    {
+      "month": "2011-12",
+      "score": 35.4
+    },
+    {
+      "month": "2012-01",
+      "score": 45.8
+    },
+    {
+      "month": "2012-02",
+      "score": 25.2
+    },
+    {
+      "month": "2012-03",
+      "score": 30.5
+    },
+    {
+      "month": "2012-04",
+      "score": 50.0
+    },
+    {
+      "month": "2012-05",
+      "score": 83.3
+    },
+    {
+      "month": "2012-06",
+      "score": 69.2
+    },
+    {
+      "month": "2012-07",
+      "score": 71.2
+    },
+    {
+      "month": "2012-08",
+      "score": 56.5
+    },
+    {
+      "month": "2012-09",
+      "score": 54.4
+    },
+    {
+      "month": "2012-10",
+      "score": 74.4
+    },
+    {
+      "month": "2012-11",
+      "score": 56.8
+    },
+    {
+      "month": "2012-12",
+      "score": 67.6
+    },
+    {
+      "month": "2013-01",
+      "score": 64.0
+    },
+    {
+      "month": "2013-02",
+      "score": 58.6
+    },
+    {
+      "month": "2013-03",
+      "score": 63.9
+    },
+    {
+      "month": "2013-04",
+      "score": 63.4
+    },
+    {
+      "month": "2013-05",
+      "score": 58.2
+    },
+    {
+      "month": "2013-06",
+      "score": 65.6
+    },
+    {
+      "month": "2013-07",
+      "score": 55.3
+    },
+    {
+      "month": "2013-08",
+      "score": 70.0
+    },
+    {
+      "month": "2013-09",
+      "score": 58.0
+    },
+    {
+      "month": "2013-10",
+      "score": 51.8
+    },
+    {
+      "month": "2013-11",
+      "score": 60.4
+    },
+    {
+      "month": "2013-12",
+      "score": 55.8
+    },
+    {
+      "month": "2014-01",
+      "score": 71.7
+    },
+    {
+      "month": "2014-02",
+      "score": 43.8
+    },
+    {
+      "month": "2014-03",
+      "score": 50.3
+    },
+    {
+      "month": "2014-04",
+      "score": 41.7
+    },
+    {
+      "month": "2014-05",
+      "score": 40.0
+    },
+    {
+      "month": "2014-06",
+      "score": 41.3
+    },
+    {
+      "month": "2014-07",
+      "score": 67.8
+    },
+    {
+      "month": "2014-08",
+      "score": 51.1
+    },
+    {
+      "month": "2014-09",
+      "score": 73.1
+    },
+    {
+      "month": "2014-10",
+      "score": 65.4
+    },
+    {
+      "month": "2014-11",
+      "score": 64.2
+    },
+    {
+      "month": "2014-12",
+      "score": 74.7
+    },
+    {
+      "month": "2015-01",
+      "score": 75.8
+    },
+    {
+      "month": "2015-02",
+      "score": 43.5
+    },
+    {
+      "month": "2015-03",
+      "score": 59.9
+    },
+    {
+      "month": "2015-04",
+      "score": 41.7
+    },
+    {
+      "month": "2015-05",
+      "score": 62.0
+    },
+    {
+      "month": "2015-06",
+      "score": 73.9
+    },
+    {
+      "month": "2015-07",
+      "score": 70.6
+    },
+    {
+      "month": "2015-08",
+      "score": 87.7
+    },
+    {
+      "month": "2015-09",
+      "score": 68.2
+    },
+    {
+      "month": "2015-10",
+      "score": 66.8
+    },
+    {
+      "month": "2015-11",
+      "score": 64.4
+    },
+    {
+      "month": "2015-12",
+      "score": 63.5
+    },
+    {
+      "month": "2016-01",
+      "score": 82.8
+    },
+    {
+      "month": "2016-02",
+      "score": 78.5
+    },
+    {
+      "month": "2016-03",
+      "score": 42.7
+    },
+    {
+      "month": "2016-04",
+      "score": 46.9
+    },
+    {
+      "month": "2016-05",
+      "score": 33.4
+    },
+    {
+      "month": "2016-06",
+      "score": 48.7
+    },
+    {
+      "month": "2016-07",
+      "score": 33.1
+    },
+    {
+      "month": "2016-08",
+      "score": 37.5
+    },
+    {
+      "month": "2016-09",
+      "score": 40.1
+    },
+    {
+      "month": "2016-10",
+      "score": 53.2
+    },
+    {
+      "month": "2016-11",
+      "score": 30.8
+    },
+    {
+      "month": "2016-12",
+      "score": 35.7
+    },
+    {
+      "month": "2017-01",
+      "score": 44.3
+    },
+    {
+      "month": "2017-02",
+      "score": 47.7
+    },
+    {
+      "month": "2017-03",
+      "score": 50.0
+    },
+    {
+      "month": "2017-04",
+      "score": 57.5
+    },
+    {
+      "month": "2017-05",
+      "score": 60.4
+    },
+    {
+      "month": "2017-06",
+      "score": 54.1
+    },
+    {
+      "month": "2017-07",
+      "score": 53.0
+    },
+    {
+      "month": "2017-08",
+      "score": 62.1
+    },
+    {
+      "month": "2017-09",
+      "score": 59.6
+    },
+    {
+      "month": "2017-10",
+      "score": 59.2
+    },
+    {
+      "month": "2017-11",
+      "score": 57.3
+    },
+    {
+      "month": "2017-12",
+      "score": 57.0
+    },
+    {
+      "month": "2018-01",
+      "score": 59.4
+    },
+    {
+      "month": "2018-02",
+      "score": 79.4
+    },
+    {
+      "month": "2018-03",
+      "score": 72.0
+    },
+    {
+      "month": "2018-04",
+      "score": 75.8
+    },
+    {
+      "month": "2018-05",
+      "score": 73.7
+    },
+    {
+      "month": "2018-06",
+      "score": 65.4
+    },
+    {
+      "month": "2018-07",
+      "score": 64.3
+    },
+    {
+      "month": "2018-08",
+      "score": 60.1
+    },
+    {
+      "month": "2018-09",
+      "score": 52.6
+    },
+    {
+      "month": "2018-10",
+      "score": 82.3
+    },
+    {
+      "month": "2018-11",
+      "score": 76.7
+    },
+    {
+      "month": "2018-12",
+      "score": 93.4
+    },
+    {
+      "month": "2019-01",
+      "score": 65.7
+    },
+    {
+      "month": "2019-02",
+      "score": 44.8
+    },
+    {
+      "month": "2019-03",
+      "score": 37.7
+    },
+    {
+      "month": "2019-04",
+      "score": 27.1
+    },
+    {
+      "month": "2019-05",
+      "score": 81.1
+    },
+    {
+      "month": "2019-06",
+      "score": 47.3
+    },
+    {
+      "month": "2019-07",
+      "score": 46.9
+    },
+    {
+      "month": "2019-08",
+      "score": 50.2
+    },
+    {
+      "month": "2019-09",
+      "score": 37.2
+    },
+    {
+      "month": "2019-10",
+      "score": 45.6
+    },
+    {
+      "month": "2019-11",
+      "score": 30.4
+    },
+    {
+      "month": "2019-12",
+      "score": 34.6
+    },
+    {
+      "month": "2020-01",
+      "score": 56.6
+    },
+    {
+      "month": "2020-02",
+      "score": 88.1
+    },
+    {
+      "month": "2020-03",
+      "score": 97.4
+    },
+    {
+      "month": "2020-04",
+      "score": 69.9
+    },
+    {
+      "month": "2020-05",
+      "score": 66.1
+    },
+    {
+      "month": "2020-06",
+      "score": 46.4
+    },
+    {
+      "month": "2020-07",
+      "score": 12.7
+    },
+    {
+      "month": "2020-08",
+      "score": 34.4
+    },
+    {
+      "month": "2020-09",
+      "score": 43.6
+    },
+    {
+      "month": "2020-10",
+      "score": 74.0
+    },
+    {
+      "month": "2020-11",
+      "score": 21.7
+    },
+    {
+      "month": "2020-12",
+      "score": 31.6
+    },
+    {
+      "month": "2021-01",
+      "score": 46.7
+    },
+    {
+      "month": "2021-02",
+      "score": 25.2
+    },
+    {
+      "month": "2021-03",
+      "score": 58.6
+    },
+    {
+      "month": "2021-04",
+      "score": 62.8
+    },
+    {
+      "month": "2021-05",
+      "score": 69.5
+    },
+    {
+      "month": "2021-06",
+      "score": 67.4
+    },
+    {
+      "month": "2021-07",
+      "score": 78.7
+    },
+    {
+      "month": "2021-08",
+      "score": 74.3
+    },
+    {
+      "month": "2021-09",
+      "score": 91.5
+    },
+    {
+      "month": "2021-10",
+      "score": 68.5
+    },
+    {
+      "month": "2021-11",
+      "score": 86.1
+    },
+    {
+      "month": "2021-12",
+      "score": 77.7
+    },
+    {
+      "month": "2022-01",
+      "score": 92.5
+    },
+    {
+      "month": "2022-02",
+      "score": 92.9
+    },
+    {
+      "month": "2022-03",
+      "score": 85.0
+    },
+    {
+      "month": "2022-04",
+      "score": 94.9
+    },
+    {
+      "month": "2022-05",
+      "score": 78.4
+    },
+    {
+      "month": "2022-06",
+      "score": 94.5
+    },
+    {
+      "month": "2022-07",
+      "score": 94.8
+    },
+    {
+      "month": "2022-08",
+      "score": 93.0
+    },
+    {
+      "month": "2022-09",
+      "score": 95.3
+    },
+    {
+      "month": "2022-10",
+      "score": 93.3
+    },
+    {
+      "month": "2022-11",
+      "score": 92.8
+    },
+    {
+      "month": "2022-12",
+      "score": 88.6
+    },
+    {
+      "month": "2023-01",
+      "score": 83.6
+    },
+    {
+      "month": "2023-02",
+      "score": 87.0
+    },
+    {
+      "month": "2023-03",
+      "score": 91.9
+    },
+    {
+      "month": "2023-04",
+      "score": 92.5
+    },
+    {
+      "month": "2023-05",
+      "score": 90.5
+    },
+    {
+      "month": "2023-06",
+      "score": 82.0
+    },
+    {
+      "month": "2023-07",
+      "score": 82.9
+    },
+    {
+      "month": "2023-08",
+      "score": 79.2
+    },
+    {
+      "month": "2023-09",
+      "score": 86.2
+    },
+    {
+      "month": "2023-10",
+      "score": 82.2
+    },
+    {
+      "month": "2023-11",
+      "score": 76.2
+    },
+    {
+      "month": "2023-12",
+      "score": 58.4
+    },
+    {
+      "month": "2024-01",
+      "score": 46.0
+    },
+    {
+      "month": "2024-02",
+      "score": 43.5
+    },
+    {
+      "month": "2024-03",
+      "score": 48.9
+    },
+    {
+      "month": "2024-04",
+      "score": 68.9
+    },
+    {
+      "month": "2024-05",
+      "score": 56.7
+    },
+    {
+      "month": "2024-06",
+      "score": 66.2
+    },
+    {
+      "month": "2024-07",
+      "score": 70.1
+    },
+    {
+      "month": "2024-08",
+      "score": 51.3
+    },
+    {
+      "month": "2024-09",
+      "score": 47.0
+    },
+    {
+      "month": "2024-10",
+      "score": 49.5
+    },
+    {
+      "month": "2024-11",
+      "score": 18.8
+    },
+    {
+      "month": "2024-12",
+      "score": 54.9
+    },
+    {
+      "month": "2025-01",
+      "score": 45.0
+    },
+    {
+      "month": "2025-02",
+      "score": 68.4
+    },
+    {
+      "month": "2025-03",
+      "score": 82.3
+    },
+    {
+      "month": "2025-04",
+      "score": 85.2
+    },
+    {
+      "month": "2025-05",
+      "score": 57.6
+    },
+    {
+      "month": "2025-06",
+      "score": 31.7
+    },
+    {
+      "month": "2025-07",
+      "score": 23.7
+    },
+    {
+      "month": "2025-08",
+      "score": 33.8
+    },
+    {
+      "month": "2025-09",
+      "score": 38.3
+    },
+    {
+      "month": "2025-10",
+      "score": 47.6
+    },
+    {
+      "month": "2025-11",
+      "score": 48.2
+    },
+    {
+      "month": "2025-12",
+      "score": 49.9
+    },
+    {
+      "month": "2026-01",
+      "score": 44.3
+    },
+    {
+      "month": "2026-02",
+      "score": 64.2
+    },
+    {
+      "month": "2026-03",
+      "score": 78.2
+    },
+    {
+      "month": "2026-04",
+      "score": 50.5
+    },
+    {
+      "month": "2026-05",
+      "score": 28.3
+    },
+    {
+      "month": "2026-06",
+      "score": 48.0
+    },
+    {
+      "month": "2026-07",
+      "score": 50.0
+    },
+    {
+      "month": "2026-08",
+      "score": 44.1
+    },
+    {
+      "month": "2026-09",
+      "score": 59.3
+    },
+    {
+      "month": "2026-10",
+      "score": 64.3
+    },
+    {
+      "month": "2026-11",
+      "score": 72.6
+    },
+    {
+      "month": "2026-12",
+      "score": 66.9
+    }
+  ],
+  "backtest": {
+    "criteria": {
+      "pre_warning_detection": "危机起点前 12 个月内（[start-12, start-1]）至少报警一次 = 真预警",
+      "late_detection": "仅危机起点之后（[start, end+3]）才首次报警 = 事后确认",
+      "noise": "平静期月份被标记的比例，预算 2.5%",
+      "threshold_objective": "噪声 ≤ 预算下最大化真预警（与结构通道的 any_detection 口径不同，故两者不可直接横比）"
+    },
+    "acute": {
+      "definition": "急性综合分 ≥ 阈值",
+      "threshold": 91.5,
+      "episodes_total": 9,
+      "pre_warning_count": 3,
+      "late_count": 4,
+      "missed_count": 2,
+      "pre_warning_detection": 0.333,
+      "any_detection": 0.778,
+      "pre_warning_ci": {
+        "low": 0.121,
+        "high": 0.646
+      },
+      "lead_months": 9,
+      "lead_months_median": 11,
+      "episodes_detail": [
+        {
+          "label": "1987 黑色星期一",
+          "start": "1987-10",
+          "end": "1988-01",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1990 衰退",
+          "start": "1990-07",
+          "end": "1991-03",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1998 LTCM",
+          "start": "1998-07",
+          "end": "1999-01",
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1
+        },
+        {
+          "label": "2000 互联网泡沫",
+          "start": "2000-03",
+          "end": "2002-09",
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0
+        },
+        {
+          "label": "2008 全球金融危机",
+          "start": "2007-08",
+          "end": "2009-06",
+          "status": "late",
+          "first_alarm_month": "2008-01",
+          "offset_months": -5
+        },
+        {
+          "label": "2011 欧债危机",
+          "start": "2011-07",
+          "end": "2011-12",
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        },
+        {
+          "label": "2020 COVID",
+          "start": "2020-02",
+          "end": "2020-05",
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1
+        },
+        {
+          "label": "2022 通胀熊市",
+          "start": "2022-01",
+          "end": "2022-10",
+          "status": "pre",
+          "first_alarm_month": "2021-09",
+          "offset_months": 4
+        },
+        {
+          "label": "2023 银行危机",
+          "start": "2023-03",
+          "end": "2023-05",
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11
+        }
+      ],
+      "noise": 0.0166
+    },
+    "efficiency_frontier": [
+      {
+        "pre_warning_count": 1,
+        "noise": 0.0,
+        "threshold": 94.5,
+        "within_budget": true,
+        "events": [
+          "2023 银行危机"
+        ],
+        "min_lead_months": 11
+      },
+      {
+        "pre_warning_count": 2,
+        "noise": 0.0139,
+        "threshold": 91.9,
+        "within_budget": true,
+        "events": [
+          "2011 欧债危机",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 11
+      },
+      {
+        "pre_warning_count": 3,
+        "noise": 0.0166,
+        "threshold": 91.5,
+        "within_budget": true,
+        "events": [
+          "2011 欧债危机",
+          "2022 通胀熊市",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 4
+      },
+      {
+        "pre_warning_count": 4,
+        "noise": 0.0471,
+        "threshold": 85.5,
+        "within_budget": false,
+        "events": [
+          "2008 全球金融危机",
+          "2011 欧债危机",
+          "2022 通胀熊市",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 1
+      },
+      {
+        "pre_warning_count": 5,
+        "noise": 0.0886,
+        "threshold": 81.1,
+        "within_budget": false,
+        "events": [
+          "2008 全球金融危机",
+          "2011 欧债危机",
+          "2020 COVID",
+          "2022 通胀熊市",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 1
+      },
+      {
+        "pre_warning_count": 6,
+        "noise": 0.0942,
+        "threshold": 79.6,
+        "within_budget": false,
+        "events": [
+          "2000 互联网泡沫",
+          "2008 全球金融危机",
+          "2011 欧债危机",
+          "2020 COVID",
+          "2022 通胀熊市",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 1
+      },
+      {
+        "pre_warning_count": 7,
+        "noise": 0.097,
+        "threshold": 79.5,
+        "within_budget": false,
+        "events": [
+          "1998 LTCM",
+          "2000 互联网泡沫",
+          "2008 全球金融危机",
+          "2011 欧债危机",
+          "2020 COVID",
+          "2022 通胀熊市",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 1
+      },
+      {
+        "pre_warning_count": 8,
+        "noise": 0.5956,
+        "threshold": 55.5,
+        "within_budget": false,
+        "events": [
+          "1990 衰退",
+          "1998 LTCM",
+          "2000 互联网泡沫",
+          "2008 全球金融危机",
+          "2011 欧债危机",
+          "2020 COVID",
+          "2022 通胀熊市",
+          "2023 银行危机"
+        ],
+        "min_lead_months": 1
+      }
+    ],
+    "walk_forward": {
+      "available": true,
+      "method": "expanding_window_threshold",
+      "first_eval_year": 1995,
+      "thresholds": [
+        {
+          "year": 1995,
+          "threshold": 82.1
+        },
+        {
+          "year": 1996,
+          "threshold": 82.1
+        },
+        {
+          "year": 1997,
+          "threshold": 82.1
+        },
+        {
+          "year": 1998,
+          "threshold": 82.1
+        },
+        {
+          "year": 1999,
+          "threshold": 82.1
+        },
+        {
+          "year": 2000,
+          "threshold": 82.1
+        },
+        {
+          "year": 2001,
+          "threshold": 82.1
+        },
+        {
+          "year": 2002,
+          "threshold": 82.1
+        },
+        {
+          "year": 2003,
+          "threshold": 92.2
+        },
+        {
+          "year": 2004,
+          "threshold": 92.2
+        },
+        {
+          "year": 2005,
+          "threshold": 92.2
+        },
+        {
+          "year": 2006,
+          "threshold": 92.2
+        },
+        {
+          "year": 2007,
+          "threshold": 92.2
+        },
+        {
+          "year": 2008,
+          "threshold": 85.0
+        },
+        {
+          "year": 2009,
+          "threshold": 85.0
+        },
+        {
+          "year": 2010,
+          "threshold": 85.0
+        },
+        {
+          "year": 2011,
+          "threshold": 92.2
+        },
+        {
+          "year": 2012,
+          "threshold": 92.2
+        },
+        {
+          "year": 2013,
+          "threshold": 92.2
+        },
+        {
+          "year": 2014,
+          "threshold": 92.2
+        },
+        {
+          "year": 2015,
+          "threshold": 92.2
+        },
+        {
+          "year": 2016,
+          "threshold": 92.2
+        },
+        {
+          "year": 2017,
+          "threshold": 92.2
+        },
+        {
+          "year": 2018,
+          "threshold": 92.2
+        },
+        {
+          "year": 2019,
+          "threshold": 92.2
+        },
+        {
+          "year": 2020,
+          "threshold": 92.2
+        },
+        {
+          "year": 2021,
+          "threshold": 92.2
+        },
+        {
+          "year": 2022,
+          "threshold": 91.5
+        },
+        {
+          "year": 2023,
+          "threshold": 91.5
+        },
+        {
+          "year": 2024,
+          "threshold": 91.5
+        },
+        {
+          "year": 2025,
+          "threshold": 91.5
+        },
+        {
+          "year": 2026,
+          "threshold": 91.5
+        }
+      ],
+      "stability": {
+        "mean": 88.9,
+        "stdev": 4.41,
+        "min": 82.1,
+        "max": 92.2
+      },
+      "out_of_sample": {
+        "episodes_total": 7,
+        "pre_warning_count": 2,
+        "late_count": 5,
+        "missed_count": 0,
+        "pre_warning_detection": 0.286,
+        "any_detection": 1.0,
+        "pre_warning_ci": {
+          "low": 0.082,
+          "high": 0.641
+        },
+        "lead_months": 11.5,
+        "lead_months_median": 11.5,
+        "episodes_detail": [
+          {
+            "label": "1998 LTCM",
+            "start": "1998-07",
+            "end": "1999-01",
+            "status": "late",
+            "first_alarm_month": "1998-08",
+            "offset_months": -1
+          },
+          {
+            "label": "2000 互联网泡沫",
+            "start": "2000-03",
+            "end": "2002-09",
+            "status": "late",
+            "first_alarm_month": "2000-03",
+            "offset_months": 0
+          },
+          {
+            "label": "2008 全球金融危机",
+            "start": "2007-08",
+            "end": "2009-06",
+            "status": "late",
+            "first_alarm_month": "2008-01",
+            "offset_months": -5
+          },
+          {
+            "label": "2011 欧债危机",
+            "start": "2011-07",
+            "end": "2011-12",
+            "status": "pre",
+            "first_alarm_month": "2010-07",
+            "offset_months": 12
+          },
+          {
+            "label": "2020 COVID",
+            "start": "2020-02",
+            "end": "2020-05",
+            "status": "late",
+            "first_alarm_month": "2020-03",
+            "offset_months": -1
+          },
+          {
+            "label": "2022 通胀熊市",
+            "start": "2022-01",
+            "end": "2022-10",
+            "status": "late",
+            "first_alarm_month": "2022-01",
+            "offset_months": 0
+          },
+          {
+            "label": "2023 银行危机",
+            "start": "2023-03",
+            "end": "2023-05",
+            "status": "pre",
+            "first_alarm_month": "2022-04",
+            "offset_months": 11
+          }
+        ],
+        "noise": 0.03
+      }
+    },
+    "leave_one_out": {
+      "episodes_total": 9,
+      "pre_warning_count": 2,
+      "late_count": 5,
+      "missed_count": 2,
+      "pre_warning_detection": 0.222,
+      "any_detection": 0.778,
+      "pre_warning_ci": {
+        "low": 0.063,
+        "high": 0.547
+      },
+      "lead_months": 11.5,
+      "lead_months_median": 11.5,
+      "episodes_detail": [
+        {
+          "label": "1987 黑色星期一",
+          "start": "1987-10",
+          "end": "1988-01",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "1990 衰退",
+          "start": "1990-07",
+          "end": "1991-03",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "1998 LTCM",
+          "start": "1998-07",
+          "end": "1999-01",
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2000 互联网泡沫",
+          "start": "2000-03",
+          "end": "2002-09",
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2008 全球金融危机",
+          "start": "2007-08",
+          "end": "2009-06",
+          "status": "late",
+          "first_alarm_month": "2008-01",
+          "offset_months": -5,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2011 欧债危机",
+          "start": "2011-07",
+          "end": "2011-12",
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2020 COVID",
+          "start": "2020-02",
+          "end": "2020-05",
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2022 通胀熊市",
+          "start": "2022-01",
+          "end": "2022-10",
+          "status": "late",
+          "first_alarm_month": "2022-01",
+          "offset_months": 0,
+          "threshold_from_rest": 91.9
+        },
+        {
+          "label": "2023 银行危机",
+          "start": "2023-03",
+          "end": "2023-05",
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11,
+          "threshold_from_rest": 91.5
+        }
+      ],
+      "available": true,
+      "threshold_range": {
+        "min": 91.5,
+        "max": 91.9,
+        "stdev": 0.13
+      },
+      "scored_episodes": 9,
+      "episodes": [
+        {
+          "label": "1987 黑色星期一",
+          "start": "1987-10",
+          "end": "1988-01",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "1990 衰退",
+          "start": "1990-07",
+          "end": "1991-03",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "1998 LTCM",
+          "start": "1998-07",
+          "end": "1999-01",
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2000 互联网泡沫",
+          "start": "2000-03",
+          "end": "2002-09",
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2008 全球金融危机",
+          "start": "2007-08",
+          "end": "2009-06",
+          "status": "late",
+          "first_alarm_month": "2008-01",
+          "offset_months": -5,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2011 欧债危机",
+          "start": "2011-07",
+          "end": "2011-12",
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2020 COVID",
+          "start": "2020-02",
+          "end": "2020-05",
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1,
+          "threshold_from_rest": 91.5
+        },
+        {
+          "label": "2022 通胀熊市",
+          "start": "2022-01",
+          "end": "2022-10",
+          "status": "late",
+          "first_alarm_month": "2022-01",
+          "offset_months": 0,
+          "threshold_from_rest": 91.9
+        },
+        {
+          "label": "2023 银行危机",
+          "start": "2023-03",
+          "end": "2023-05",
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11,
+          "threshold_from_rest": 91.5
+        }
+      ]
+    }
+  },
+  "dual": {
+    "criteria": {
+      "union": "两条通道任一越阈即报警（取先到者）",
+      "note": "并集噪声 = 两条通道错误月份的并集，通常高于单通道，必须单独核算预算"
+    },
+    "thresholds": {
+      "structural": 58.5,
+      "acute": 91.5
+    },
+    "structural": {
+      "episodes_total": 9,
+      "pre_warning_count": 2,
+      "late_count": 5,
+      "missed_count": 2,
+      "pre_warning_detection": 0.222,
+      "any_detection": 0.778,
+      "pre_warning_ci": {
+        "low": 0.063,
+        "high": 0.547
+      },
+      "lead_months": 10,
+      "lead_months_median": 10.0,
+      "episodes_detail": [
+        {
+          "label": "1987 黑色星期一",
+          "start": "1987-10",
+          "end": "1988-01",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1990 衰退",
+          "start": "1990-07",
+          "end": "1991-03",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1998 LTCM",
+          "start": "1998-07",
+          "end": "1999-01",
+          "status": "late",
+          "first_alarm_month": "1998-12",
+          "offset_months": -5
+        },
+        {
+          "label": "2000 互联网泡沫",
+          "start": "2000-03",
+          "end": "2002-09",
+          "status": "late",
+          "first_alarm_month": "2000-05",
+          "offset_months": -2
+        },
+        {
+          "label": "2008 全球金融危机",
+          "start": "2007-08",
+          "end": "2009-06",
+          "status": "late",
+          "first_alarm_month": "2007-11",
+          "offset_months": -3
+        },
+        {
+          "label": "2011 欧债危机",
+          "start": "2011-07",
+          "end": "2011-12",
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        },
+        {
+          "label": "2020 COVID",
+          "start": "2020-02",
+          "end": "2020-05",
+          "status": "late",
+          "first_alarm_month": "2020-04",
+          "offset_months": -2
+        },
+        {
+          "label": "2022 通胀熊市",
+          "start": "2022-01",
+          "end": "2022-10",
+          "status": "late",
+          "first_alarm_month": "2022-07",
+          "offset_months": -6
+        },
+        {
+          "label": "2023 银行危机",
+          "start": "2023-03",
+          "end": "2023-05",
+          "status": "pre",
+          "first_alarm_month": "2022-07",
+          "offset_months": 8
+        }
+      ],
+      "noise": 0.0249
+    },
+    "acute": {
+      "episodes_total": 9,
+      "pre_warning_count": 3,
+      "late_count": 4,
+      "missed_count": 2,
+      "pre_warning_detection": 0.333,
+      "any_detection": 0.778,
+      "pre_warning_ci": {
+        "low": 0.121,
+        "high": 0.646
+      },
+      "lead_months": 9,
+      "lead_months_median": 11,
+      "episodes_detail": [
+        {
+          "label": "1987 黑色星期一",
+          "start": "1987-10",
+          "end": "1988-01",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1990 衰退",
+          "start": "1990-07",
+          "end": "1991-03",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1998 LTCM",
+          "start": "1998-07",
+          "end": "1999-01",
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1
+        },
+        {
+          "label": "2000 互联网泡沫",
+          "start": "2000-03",
+          "end": "2002-09",
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0
+        },
+        {
+          "label": "2008 全球金融危机",
+          "start": "2007-08",
+          "end": "2009-06",
+          "status": "late",
+          "first_alarm_month": "2008-01",
+          "offset_months": -5
+        },
+        {
+          "label": "2011 欧债危机",
+          "start": "2011-07",
+          "end": "2011-12",
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        },
+        {
+          "label": "2020 COVID",
+          "start": "2020-02",
+          "end": "2020-05",
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1
+        },
+        {
+          "label": "2022 通胀熊市",
+          "start": "2022-01",
+          "end": "2022-10",
+          "status": "pre",
+          "first_alarm_month": "2021-09",
+          "offset_months": 4
+        },
+        {
+          "label": "2023 银行危机",
+          "start": "2023-03",
+          "end": "2023-05",
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11
+        }
+      ],
+      "noise": 0.0166
+    },
+    "union": {
+      "episodes_total": 9,
+      "pre_warning_count": 3,
+      "late_count": 4,
+      "missed_count": 2,
+      "pre_warning_detection": 0.333,
+      "any_detection": 0.778,
+      "pre_warning_ci": {
+        "low": 0.121,
+        "high": 0.646
+      },
+      "lead_months": 9,
+      "lead_months_median": 11,
+      "episodes_detail": [
+        {
+          "label": "1987 黑色星期一",
+          "start": "1987-10",
+          "end": "1988-01",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1990 衰退",
+          "start": "1990-07",
+          "end": "1991-03",
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        {
+          "label": "1998 LTCM",
+          "start": "1998-07",
+          "end": "1999-01",
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1
+        },
+        {
+          "label": "2000 互联网泡沫",
+          "start": "2000-03",
+          "end": "2002-09",
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0
+        },
+        {
+          "label": "2008 全球金融危机",
+          "start": "2007-08",
+          "end": "2009-06",
+          "status": "late",
+          "first_alarm_month": "2007-11",
+          "offset_months": -3
+        },
+        {
+          "label": "2011 欧债危机",
+          "start": "2011-07",
+          "end": "2011-12",
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        },
+        {
+          "label": "2020 COVID",
+          "start": "2020-02",
+          "end": "2020-05",
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1
+        },
+        {
+          "label": "2022 通胀熊市",
+          "start": "2022-01",
+          "end": "2022-10",
+          "status": "pre",
+          "first_alarm_month": "2021-09",
+          "offset_months": 4
+        },
+        {
+          "label": "2023 银行危机",
+          "start": "2023-03",
+          "end": "2023-05",
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11
+        }
+      ],
+      "noise": 0.036
+    },
+    "episodes": [
+      {
+        "label": "1987 黑色星期一",
+        "structural": {
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        "acute": {
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        "union": {
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        }
+      },
+      {
+        "label": "1990 衰退",
+        "structural": {
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        "acute": {
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        },
+        "union": {
+          "status": "none",
+          "first_alarm_month": null,
+          "offset_months": null
+        }
+      },
+      {
+        "label": "1998 LTCM",
+        "structural": {
+          "status": "late",
+          "first_alarm_month": "1998-12",
+          "offset_months": -5
+        },
+        "acute": {
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1
+        },
+        "union": {
+          "status": "late",
+          "first_alarm_month": "1998-08",
+          "offset_months": -1
+        }
+      },
+      {
+        "label": "2000 互联网泡沫",
+        "structural": {
+          "status": "late",
+          "first_alarm_month": "2000-05",
+          "offset_months": -2
+        },
+        "acute": {
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0
+        },
+        "union": {
+          "status": "late",
+          "first_alarm_month": "2000-03",
+          "offset_months": 0
+        }
+      },
+      {
+        "label": "2008 全球金融危机",
+        "structural": {
+          "status": "late",
+          "first_alarm_month": "2007-11",
+          "offset_months": -3
+        },
+        "acute": {
+          "status": "late",
+          "first_alarm_month": "2008-01",
+          "offset_months": -5
+        },
+        "union": {
+          "status": "late",
+          "first_alarm_month": "2007-11",
+          "offset_months": -3
+        }
+      },
+      {
+        "label": "2011 欧债危机",
+        "structural": {
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        },
+        "acute": {
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        },
+        "union": {
+          "status": "pre",
+          "first_alarm_month": "2010-07",
+          "offset_months": 12
+        }
+      },
+      {
+        "label": "2020 COVID",
+        "structural": {
+          "status": "late",
+          "first_alarm_month": "2020-04",
+          "offset_months": -2
+        },
+        "acute": {
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1
+        },
+        "union": {
+          "status": "late",
+          "first_alarm_month": "2020-03",
+          "offset_months": -1
+        }
+      },
+      {
+        "label": "2022 通胀熊市",
+        "structural": {
+          "status": "late",
+          "first_alarm_month": "2022-07",
+          "offset_months": -6
+        },
+        "acute": {
+          "status": "pre",
+          "first_alarm_month": "2021-09",
+          "offset_months": 4
+        },
+        "union": {
+          "status": "pre",
+          "first_alarm_month": "2021-09",
+          "offset_months": 4
+        }
+      },
+      {
+        "label": "2023 银行危机",
+        "structural": {
+          "status": "pre",
+          "first_alarm_month": "2022-07",
+          "offset_months": 8
+        },
+        "acute": {
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11
+        },
+        "union": {
+          "status": "pre",
+          "first_alarm_month": "2022-04",
+          "offset_months": 11
+        }
+      }
+    ],
+    "slow_channel": {
+      "label": "结构 / 慢通道（overall 月均分）",
+      "source": "data\\risk-curve.json",
+      "threshold": 58.5
+    }
+  }
+}

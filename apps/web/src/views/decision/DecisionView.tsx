@@ -7,6 +7,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import type {
+  AcuteChannelResponse,
   AssessmentHistoryPoint,
   AssessmentMethodResponse,
   AssessmentSnapshot,
@@ -69,11 +70,13 @@ import {
 import { useDecisionViewModel } from "./useDecisionViewModel";
 import DecisionDailySummary from "./DecisionDailySummary";
 import DecisionRiskCurve from "./DecisionRiskCurve";
+import DecisionAcuteChannel from "./DecisionAcuteChannel";
 
 export default function DecisionView({
   assessment,
   dailySummary,
   riskCurve,
+  acuteChannel,
   history,
   method,
   posture,
@@ -84,6 +87,7 @@ export default function DecisionView({
   assessment: AssessmentSnapshot;
   dailySummary?: DailySummaryResponse;
   riskCurve?: RiskCurveResponse;
+  acuteChannel?: AcuteChannelResponse;
   history: AssessmentHistoryPoint[];
   method: AssessmentMethodResponse;
   posture: PostureGuidance;
@@ -141,6 +145,8 @@ export default function DecisionView({
       <DecisionDailySummary summary={dailySummary} />
 
       <DecisionRiskCurve curve={riskCurve} />
+
+      <DecisionAcuteChannel channel={acuteChannel} />
 
       <DecisionHeroSummary
         assessment={assessment}

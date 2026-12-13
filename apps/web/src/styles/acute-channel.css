@@ -1,0 +1,196 @@
+/* 急性通道（P2）—— 决策面板、风险曲线之下 */
+
+.acute-channel-surface {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.acute-channel-empty {
+  margin: 0;
+  color: #6a7883;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.acute-channel-note {
+  margin: 0;
+  color: #46555f;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.acute-channel-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.acute-channel-metric {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f5f8fa;
+  border: 1px solid #e8edf1;
+}
+
+.acute-channel-metric-label {
+  color: #6a7883;
+  font-size: 12px;
+}
+
+.acute-channel-metric-value {
+  color: #182127;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.acute-channel-metric-hint {
+  color: #8090a0;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.acute-channel-state.is-on {
+  color: #b4471f;
+}
+
+.acute-channel-state.is-off {
+  color: #1f7a4d;
+}
+
+.acute-channel-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.acute-channel-band {
+  fill: #eef2f6;
+  opacity: 0.85;
+}
+
+.acute-channel-grid {
+  stroke: #e8edf1;
+  stroke-width: 1;
+}
+
+.acute-channel-axis {
+  fill: #8090a0;
+  font-size: 10px;
+}
+
+.acute-channel-line {
+  fill: none;
+  stroke: #b4471f;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.acute-channel-threshold {
+  stroke: #8090a0;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.acute-channel-threshold-label {
+  fill: #6a7883;
+  font-size: 10px;
+}
+
+.acute-channel-current {
+  fill: #b4471f;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.acute-channel-frontier {
+  display: grid;
+  gap: 6px;
+}
+
+.acute-channel-frontier-title {
+  color: #46555f;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.acute-channel-frontier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.acute-channel-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid #e2e8ee;
+  background: #f5f8fa;
+  color: #46555f;
+}
+
+.acute-channel-chip.is-budget {
+  background: #eef6f1;
+  border-color: #cfe6da;
+  color: #1f7a4d;
+}
+
+.acute-channel-chip.is-over {
+  background: #fdf3ee;
+  border-color: #f0d5c6;
+  color: #b4471f;
+}
+
+.acute-channel-frontier-hint {
+  color: #8090a0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.acute-channel-episodes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.acute-channel-episodes th,
+.acute-channel-episodes td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.acute-channel-episodes thead th {
+  color: #6a7883;
+  font-weight: 500;
+  border-bottom-color: #e2e8ee;
+}
+
+.acute-channel-episodes tbody th {
+  font-weight: 500;
+  color: #182127;
+}
+
+.acute-channel-episodes td.is-pre {
+  color: #1f7a4d;
+  font-weight: 600;
+}
+
+.acute-channel-episodes td.is-late {
+  color: #8a6d1f;
+}
+
+.acute-channel-episodes td.is-miss {
+  color: #8090a0;
+}
+
+.acute-channel-footnote {
+  margin: 0;
+  color: #8090a0;
+  font-size: 11.5px;
+  line-height: 1.6;
+}

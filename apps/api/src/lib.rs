@@ -105,6 +105,10 @@ pub fn router(state: Arc<AppState>) -> Router {
             axum::routing::get(handlers::history_curve),
         )
         .route(
+            "/api/assessment/acute-channel",
+            axum::routing::get(handlers::acute_channel),
+        )
+        .route(
             "/api/research/audit",
             axum::routing::get(handlers::research_audit),
         )
