@@ -592,6 +592,12 @@ refresh-latest-full:
 daily-summary:
     python ./scripts/daily-summary.py --db data/fc-local.sqlite --out-json data/daily-summary.json --archive-dir reports/daily-summary --fail-on-quality
 
+# 每周 vintage 冻结：导出指标输入层（观测 + 元数据 + 水位）为带日期的档案。
+# 只冻输入层；分析表可由冻结输入 + 管道版本重导出。见
+# docs/roadmap/monitor-value-plan-20261214.md 一期。
+vintage-freeze:
+    python ./scripts/vintage-freeze.py --db data/fc-local.sqlite --out-root data/vintages
+
 # 先刷新最新数据，再生成每日总结（推荐定时入口）。
 refresh-and-summary:
     cargo run -p fc-worker -- refresh latest-free --mvp-key-only --fast-lookback-days 14 --fred-chunk-days 15 --skip-world-bank
