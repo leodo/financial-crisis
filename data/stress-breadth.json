@@ -1,0 +1,3099 @@
+{
+  "as_of": "2026-12-12",
+  "generated_by": "scripts/stress-breadth.py",
+  "discipline": "广度是历史状态计数，不是预测；不承诺任何时点。",
+  "channels": [
+    {
+      "id": "vix",
+      "label": "VIX",
+      "available": true,
+      "value": 20.73,
+      "chg20": 3.240000000000002,
+      "pct_rank": 66.5,
+      "in_stress_zone": true,
+      "dwell_days": 0
+    },
+    {
+      "id": "hy_oas",
+      "label": "信用利差（HY OAS）",
+      "available": true,
+      "value": 3.65,
+      "chg20": 0.3500000000000001,
+      "pct_rank": 30.6,
+      "in_stress_zone": false,
+      "dwell_days": 0
+    },
+    {
+      "id": "usdjpy",
+      "label": "USDJPY",
+      "available": true,
+      "value": 160.55,
+      "chg20": 2.1100000000000136,
+      "pct_rank": 95.8,
+      "in_stress_zone": true,
+      "dwell_days": 4
+    },
+    {
+      "id": "nfci",
+      "label": "金融条件（NFCI 20d 变化）",
+      "available": true,
+      "value": -0.422,
+      "chg20": 0.10400000000000004,
+      "pct_rank": 58.9,
+      "in_stress_zone": false,
+      "dwell_days": 0
+    },
+    {
+      "id": "stlfsi",
+      "label": "金融压力指数（STLFSI 20d 变化）",
+      "available": true,
+      "value": -0.4519,
+      "chg20": 0.24609999999999993,
+      "pct_rank": 31.2,
+      "in_stress_zone": false,
+      "dwell_days": 0
+    },
+    {
+      "id": "kbe_spy",
+      "label": "银行股相对收益（KBE−SPY 20d）",
+      "available": true,
+      "value": 57.79,
+      "chg20": -8.430000305175781,
+      "ret20_spread": -12.51,
+      "pct_rank": 91.1,
+      "in_stress_zone": true,
+      "dwell_days": 0
+    }
+  ],
+  "breadth_now": 3,
+  "breadth_total": 6,
+  "history": {
+    "method": "monthly month-end snapshot, no lookahead (as_of_date <= month end)",
+    "start": "1990-01-01",
+    "months": 444,
+    "mean": 0.977,
+    "months_at_or_above_current": 52,
+    "share_at_or_above_current": 0.1171,
+    "peak_episodes": [
+      {
+        "month": "2008-02",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-10",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-11",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2009-01",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2011-08",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2011-09",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2020-03",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2022-06",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "1998-08",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-09",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-10",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1999-09",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      }
+    ],
+    "series": [
+      {
+        "month": "1990-01",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1990-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1990-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1990-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1990-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1990-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1990-07",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1990-08",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1990-09",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融条件（NFCI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1990-10",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融条件（NFCI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1990-11",
+        "breadth": 1,
+        "labels": [
+          "金融条件（NFCI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1990-12",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融条件（NFCI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1991-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-06",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1991-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1991-11",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1991-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1992-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1993-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-02",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1994-03",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1994-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-06",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1994-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1994-12",
+        "breadth": 1,
+        "labels": [
+          "金融条件（NFCI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1995-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1995-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-02",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1996-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-07",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1996-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1996-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1997-10",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1997-11",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1997-12",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1998-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1998-03",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1998-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1998-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1998-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1998-07",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1998-08",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-09",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-10",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-11",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1998-12",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "1999-01",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "1999-02",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "1999-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "1999-04",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1999-05",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1999-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1999-07",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "1999-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1999-09",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "1999-10",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "1999-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "1999-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2000-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2000-02",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-03",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-04",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-05",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2000-06",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-08",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-09",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-10",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-11",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2000-12",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2001-01",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-02",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2001-03",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-04",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-05",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-06",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-08",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-09",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2001-10",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2001-11",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2001-12",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2002-01",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2002-02",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2002-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2002-04",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2002-05",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2002-06",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2002-07",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2002-08",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2002-09",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2002-10",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2002-11",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2002-12",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-01",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-02",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-03",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-04",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-05",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-06",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-08",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-09",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2003-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2003-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2003-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-10",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2004-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2004-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2005-04",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2005-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2005-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-05",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2006-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-09",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2006-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2006-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2007-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2007-02",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2007-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2007-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2007-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2007-06",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2007-07",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2007-08",
+        "breadth": 2,
+        "labels": [
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2007-09",
+        "breadth": 2,
+        "labels": [
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2007-10",
+        "breadth": 2,
+        "labels": [
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2007-11",
+        "breadth": 3,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2007-12",
+        "breadth": 4,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-01",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2008-02",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-03",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2008-04",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2008-05",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-06",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2008-08",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2008-09",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2008-10",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-11",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2008-12",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2009-01",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2009-02",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2009-03",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-04",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-05",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-06",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-07",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-08",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-09",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-10",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-11",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2009-12",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-01",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-02",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-04",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-05",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2010-06",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2010-07",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2010-08",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2010-09",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-10",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-11",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2010-12",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2011-01",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2011-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2011-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2011-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2011-05",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2011-06",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2011-07",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2011-08",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2011-09",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2011-10",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2011-11",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2011-12",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-01",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-02",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-04",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2012-05",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-06",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-08",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-09",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-10",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-11",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2012-12",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2013-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-06",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2013-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-08",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2013-09",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2013-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2013-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2014-01",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2014-02",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2014-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2014-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2014-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2014-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2014-07",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2014-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2014-09",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2014-10",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2014-11",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2014-12",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2015-01",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2015-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2015-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2015-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2015-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2015-06",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2015-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2015-08",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2015-09",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2015-10",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2015-11",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2015-12",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2016-01",
+        "breadth": 3,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2016-02",
+        "breadth": 3,
+        "labels": [
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2016-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2016-04",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2016-05",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2016-06",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2016-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2016-08",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2016-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2016-10",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2016-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2016-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-03",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2017-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2017-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2018-01",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2018-02",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2018-03",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2018-04",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2018-05",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2018-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2018-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2018-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2018-09",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2018-10",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2018-11",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2018-12",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2019-01",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2019-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2019-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2019-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2019-05",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2019-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2019-07",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2019-08",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2019-09",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2019-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2019-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2019-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2020-01",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2020-02",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2020-03",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2020-04",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2020-05",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2020-06",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2020-07",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2020-08",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2020-09",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2020-10",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2020-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2020-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-01",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2021-02",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2021-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-09",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2021-10",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2021-11",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2021-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2022-01",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2022-02",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2022-03",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2022-04",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2022-05",
+        "breadth": 4,
+        "labels": [
+          "VIX",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2022-06",
+        "breadth": 5,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）",
+          "金融条件（NFCI 20d 变化）",
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2022-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2022-08",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2022-09",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2022-10",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2022-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2022-12",
+        "breadth": 2,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2023-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-03",
+        "breadth": 2,
+        "labels": [
+          "信用利差（HY OAS）",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2023-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-08",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2023-09",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2023-10",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2023-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2023-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-03",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-04",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-06",
+        "breadth": 1,
+        "labels": [
+          "USDJPY"
+        ]
+      },
+      {
+        "month": "2024-07",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2024-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-09",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2024-10",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2024-11",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2024-12",
+        "breadth": 2,
+        "labels": [
+          "VIX",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2025-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2025-02",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2025-03",
+        "breadth": 1,
+        "labels": [
+          "信用利差（HY OAS）"
+        ]
+      },
+      {
+        "month": "2025-04",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2025-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2025-06",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2025-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2025-08",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2025-09",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2025-10",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2025-11",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2025-12",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2026-01",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2026-02",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2026-03",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2026-04",
+        "breadth": 1,
+        "labels": [
+          "USDJPY"
+        ]
+      },
+      {
+        "month": "2026-05",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2026-06",
+        "breadth": 1,
+        "labels": [
+          "USDJPY"
+        ]
+      },
+      {
+        "month": "2026-07",
+        "breadth": 0,
+        "labels": []
+      },
+      {
+        "month": "2026-08",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2026-09",
+        "breadth": 1,
+        "labels": [
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      },
+      {
+        "month": "2026-10",
+        "breadth": 1,
+        "labels": [
+          "VIX"
+        ]
+      },
+      {
+        "month": "2026-11",
+        "breadth": 1,
+        "labels": [
+          "金融压力指数（STLFSI 20d 变化）"
+        ]
+      },
+      {
+        "month": "2026-12",
+        "breadth": 3,
+        "labels": [
+          "VIX",
+          "USDJPY",
+          "银行股相对收益（KBE−SPY 20d）"
+        ]
+      }
+    ]
+  }
+}

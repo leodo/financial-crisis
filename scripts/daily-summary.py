@@ -420,7 +420,8 @@ def derive(raw: RawData) -> Analysis:
         chg20 = None
         pct = None
         if len(ser) >= 2 and isinstance(cur, (int, float)):
-            chg20 = cur - ser[-2] if len(ser) >= 2 else None
+            # 20 个交易日变化（与变量名及共振规则注释一致；此前误算为 1 日变化）。
+            chg20 = cur - ser[-21] if len(ser) >= 21 else None
             pct = percentile_rank(ser[:-1], cur)
         ind[iid] = {**meta, "chg_abs": chg20, "pct_rank": pct}
 

@@ -598,6 +598,10 @@ daily-summary:
 vintage-freeze:
     python ./scripts/vintage-freeze.py --db data/fc-local.sqlite --out-root data/vintages
 
+# 压力广度监测：六通道状态 + 驻留天数 + 历史广度分布（二期工件）。
+stress-breadth:
+    python ./scripts/stress-breadth.py --db data/fc-local.sqlite --out-json data/stress-breadth.json
+
 # 先刷新最新数据，再生成每日总结（推荐定时入口）。
 refresh-and-summary:
     cargo run -p fc-worker -- refresh latest-free --mvp-key-only --fast-lookback-days 14 --fred-chunk-days 15 --skip-world-bank
