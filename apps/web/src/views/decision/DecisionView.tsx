@@ -18,7 +18,8 @@ import type {
   PostureGuidance,
   RiskCurveResponse,
   RiskSnapshot,
-  StressBreadthResponse
+  StressBreadthResponse,
+  ConditionalBaseRatesResponse
 } from "../../types";
 import {
   compactTechnicalId,
@@ -74,6 +75,7 @@ import DecisionDailySummary from "./DecisionDailySummary";
 import DecisionRiskCurve from "./DecisionRiskCurve";
 import DecisionAcuteChannel from "./DecisionAcuteChannel";
 import DecisionStressBreadth from "./DecisionStressBreadth";
+import DecisionConditionalBaseRates from "./DecisionConditionalBaseRates";
 import DecisionProbabilityLadder from "./DecisionProbabilityLadder";
 
 export default function DecisionView({
@@ -82,6 +84,7 @@ export default function DecisionView({
   riskCurve,
   acuteChannel,
   stressBreadth,
+  conditionalBaseRates,
   probabilityLadder,
   history,
   method,
@@ -95,6 +98,7 @@ export default function DecisionView({
   riskCurve?: RiskCurveResponse;
   acuteChannel?: AcuteChannelResponse;
   stressBreadth?: StressBreadthResponse;
+  conditionalBaseRates?: ConditionalBaseRatesResponse;
   probabilityLadder?: ProbabilityLadderResponse;
   history: AssessmentHistoryPoint[];
   method: AssessmentMethodResponse;
@@ -157,6 +161,8 @@ export default function DecisionView({
       <DecisionAcuteChannel channel={acuteChannel} />
 
       <DecisionStressBreadth breadth={stressBreadth} />
+
+      <DecisionConditionalBaseRates rates={conditionalBaseRates} />
 
       <DecisionProbabilityLadder ladder={probabilityLadder} />
 

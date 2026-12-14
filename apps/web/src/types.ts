@@ -6,5 +6,6 @@ export * from "./types/dailySummary";
 export * from "./types/riskCurve";
 export * from "./types/acuteChannel";
 export * from "./types/stressBreadth";
+export * from "./types/conditionalBaseRates";
 export * from "./types/probabilityLadder";
 export * from "./types/research";

@@ -16,6 +16,7 @@ export interface ConsoleReadyData {
   historyCurve: Awaited<ReturnType<typeof api.historyCurve>>;
   acuteChannel: Awaited<ReturnType<typeof api.acuteChannel>>;
   stressBreadth: Awaited<ReturnType<typeof api.stressBreadth>>;
+  conditionalBaseRates: Awaited<ReturnType<typeof api.conditionalBaseRates>>;
   probabilityLadder: Awaited<ReturnType<typeof api.probabilityLadder>>;
   riskThresholds: Awaited<ReturnType<typeof api.riskAlertThresholds>>;
   assessmentHistory: Awaited<ReturnType<typeof api.assessmentHistory>>;
@@ -36,6 +37,7 @@ export interface ConsoleDataSnapshot {
   historyCurve?: ConsoleReadyData["historyCurve"];
   acuteChannel?: ConsoleReadyData["acuteChannel"];
   stressBreadth?: ConsoleReadyData["stressBreadth"];
+  conditionalBaseRates?: ConsoleReadyData["conditionalBaseRates"];
   probabilityLadder?: ConsoleReadyData["probabilityLadder"];
   riskThresholds?: ConsoleReadyData["riskThresholds"];
   assessmentHistory?: ConsoleReadyData["assessmentHistory"];
@@ -82,6 +84,11 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
   const stressBreadth = useQuery({
     queryKey: ["stress-breadth"],
     queryFn: api.stressBreadth,
+    ...liveQueryOptions
+  });
+  const conditionalBaseRates = useQuery({
+    queryKey: ["conditional-base-rates"],
+    queryFn: api.conditionalBaseRates,
     ...liveQueryOptions
   });
   const probabilityLadder = useQuery({
@@ -167,6 +174,7 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
     historyCurve: historyCurve.data,
     acuteChannel: acuteChannel.data,
     stressBreadth: stressBreadth.data,
+    conditionalBaseRates: conditionalBaseRates.data,
     probabilityLadder: probabilityLadder.data,
     riskThresholds: riskThresholds.data,
     assessmentHistory: assessmentHistory.data,
@@ -188,6 +196,7 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
     historyCurve,
     acuteChannel,
     stressBreadth,
+    conditionalBaseRates,
     probabilityLadder,
     riskThresholds,
     assessmentHistory,

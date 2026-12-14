@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 mod acute_channel;
+mod conditional_base_rates;
 mod daily_summary;
 mod history_curve;
 mod probability_ladder;
@@ -18,6 +19,7 @@ mod source_status;
 mod stress_breadth;
 
 pub(crate) use acute_channel::acute_channel;
+pub(crate) use conditional_base_rates::conditional_base_rates;
 pub(crate) use daily_summary::daily_summary;
 pub(crate) use history_curve::history_curve;
 pub(crate) use probability_ladder::probability_ladder;

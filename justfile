@@ -602,6 +602,10 @@ vintage-freeze:
 stress-breadth:
     python ./scripts/stress-breadth.py --db data/fc-local.sqlite --out-json data/stress-breadth.json
 
+# 条件基率卡：当前状态桶的历史结果分布 + held-out 时代敏感性检查（三期工件）。
+conditional-base-rates:
+    python ./scripts/conditional-base-rates.py --db data/fc-local.sqlite --out-json data/conditional-base-rates.json
+
 # 先刷新最新数据，再生成每日总结（推荐定时入口）。
 refresh-and-summary:
     cargo run -p fc-worker -- refresh latest-free --mvp-key-only --fast-lookback-days 14 --fred-chunk-days 15 --skip-world-bank

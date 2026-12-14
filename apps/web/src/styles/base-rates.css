@@ -1,0 +1,61 @@
+.base-rates-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.base-rates-empty {
+  color: var(--text-muted, #6b7280);
+}
+
+.base-rates-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.base-rates-asof {
+  color: var(--text-muted, #6b7280);
+  font-size: 0.85em;
+}
+
+.base-rates-discipline {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--text-muted, #6b7280);
+}
+
+.base-rates-condition {
+  margin: 0;
+  font-size: 0.92em;
+}
+
+.base-rates-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.base-rates-table th,
+.base-rates-table td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.base-rates-escalation {
+  margin: 0;
+  font-size: 0.92em;
+}
+
+.base-rates-holdout {
+  margin: 0;
+  font-size: 0.88em;
+  color: #92400e;
+}
+
+.base-rates-footnote.is-muted {
+  color: var(--text-muted, #6b7280);
+  font-size: 0.85em;
+}

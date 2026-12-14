@@ -107,6 +107,7 @@ const viewRegistry: Record<View, (data: ConsoleReadyData) => ReactElement> = {
       riskCurve={data.historyCurve}
       acuteChannel={data.acuteChannel}
       stressBreadth={data.stressBreadth}
+      conditionalBaseRates={data.conditionalBaseRates}
       probabilityLadder={data.probabilityLadder}
       history={data.assessmentHistory}
       method={data.method}

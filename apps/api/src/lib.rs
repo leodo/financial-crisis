@@ -113,6 +113,10 @@ pub fn router(state: Arc<AppState>) -> Router {
             axum::routing::get(handlers::stress_breadth),
         )
         .route(
+            "/api/assessment/conditional-base-rates",
+            axum::routing::get(handlers::conditional_base_rates),
+        )
+        .route(
             "/api/assessment/probability-ladder",
             axum::routing::get(handlers::probability_ladder),
         )
