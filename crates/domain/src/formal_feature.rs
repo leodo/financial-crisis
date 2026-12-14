@@ -630,15 +630,17 @@ fn observation_value_sahm_rule_from_monthly(
     let latest_month = (latest.as_of_date.year(), latest.as_of_date.month() as i32);
     let mut monthly_values: BTreeMap<(i32, i32), f64> = BTreeMap::new();
     for observation in observations {
-        let month = (observation.as_of_date.year(), observation.as_of_date.month() as i32);
+        let month = (
+            observation.as_of_date.year(),
+            observation.as_of_date.month() as i32,
+        );
         if month > latest_month {
             continue;
         }
         monthly_values.insert(month, observation.value);
     }
-    let moving_average = |month: (i32, i32)| -> Option<f64> {
-        sahm_moving_average(&monthly_values, month)
-    };
+    let moving_average =
+        |month: (i32, i32)| -> Option<f64> { sahm_moving_average(&monthly_values, month) };
     let latest_ma3 = moving_average(latest_month)?;
     let mut min12: Option<f64> = None;
     // 12 months strictly before the latest month, excluding the latest month
@@ -787,13 +789,11 @@ fn observation_relative_return_spread_from_tail(
     let primary_history =
         observation_history_for_indicator(observations, primary_indicator_id, as_of_date);
     let latest = primary_history.last()?;
-    let previous = primary_history
-        .get(primary_history.len().checked_sub(lookback + 1)?)?;
+    let previous = primary_history.get(primary_history.len().checked_sub(lookback + 1)?)?;
     let other_by_date = observations
         .iter()
         .filter(|observation| {
-            observation.indicator_id == other_indicator_id
-                && observation.as_of_date <= as_of_date
+            observation.indicator_id == other_indicator_id && observation.as_of_date <= as_of_date
         })
         .map(|observation| (observation.as_of_date, observation.value))
         .collect::<BTreeMap<_, _>>();
@@ -950,8 +950,8 @@ mod tests {
         FEATURE_US_SOFR_EFFR_SPREAD_CHANGE_20D, FEATURE_US_SOFR_EFFR_SPREAD_LEVEL,
         FEATURE_US_SOFR_IOER_SPREAD_LEVEL, FEATURE_US_STLFSI_CHANGE_20D,
         FEATURE_US_STLFSI_PERCENTILE_10Y, FEATURE_US_UNEMPLOYMENT_ACCELERATION_6M,
-        FEATURE_US_UNEMPLOYMENT_CHANGE_12M, FEATURE_US_VIX_CHANGE_20D,
-        FEATURE_US_VIX_CHANGE_5D, FEATURE_US_VIX_LEVEL, FEATURE_US_XLF_SPY_RETURN_SPREAD_20D,
+        FEATURE_US_UNEMPLOYMENT_CHANGE_12M, FEATURE_US_VIX_CHANGE_20D, FEATURE_US_VIX_CHANGE_5D,
+        FEATURE_US_VIX_LEVEL, FEATURE_US_XLF_SPY_RETURN_SPREAD_20D,
         FORMAL_OBSERVATION_FEATURE_SPECS,
     };
 
@@ -1466,9 +1466,7 @@ mod tests {
         let at = |date| formal_observation_feature_value(&observations, &spec, date).unwrap();
 
         // The 315bp window reproduces through the IOER leg.
-        assert!(
-            (at(NaiveDate::from_ymd_opt(2019, 9, 17).unwrap()) - 3.15).abs() < 1e-9
-        );
+        assert!((at(NaiveDate::from_ymd_opt(2019, 9, 17).unwrap()) - 3.15).abs() < 1e-9);
         // Last IOER-era date.
         assert!((at(NaiveDate::from_ymd_opt(2021, 7, 28).unwrap()) + 0.10).abs() < 1e-9);
         // Handover date uses the IORB fallback leg (0.08 - 0.15 = -0.07).
@@ -1511,15 +1509,7 @@ mod tests {
         // standing in for a long-history background layer series.
         let start = NaiveDate::from_ymd_opt(2020, 1, 1).unwrap();
         let observations = (1..=260usize)
-            .map(|index| {
-                dated_observation(
-                    "credit_background",
-                    2020,
-                    1,
-                    1,
-                    index as f64,
-                )
-            })
+            .map(|index| dated_observation("credit_background", 2020, 1, 1, index as f64))
             .enumerate()
             .map(|(position, mut observation)| {
                 observation.as_of_date = start + chrono::Duration::days(position as i64);
@@ -1651,18 +1641,9 @@ mod tests {
         }));
         // Bank relative strength: same-window return spread vs SPY.
         for (feature_name, indicator_id) in [
-            (
-                FEATURE_US_KRE_SPY_RETURN_SPREAD_20D,
-                "us_market_kre_close",
-            ),
-            (
-                FEATURE_US_KBE_SPY_RETURN_SPREAD_20D,
-                "us_market_kbe_close",
-            ),
-            (
-                FEATURE_US_XLF_SPY_RETURN_SPREAD_20D,
-                "us_market_xlf_close",
-            ),
+            (FEATURE_US_KRE_SPY_RETURN_SPREAD_20D, "us_market_kre_close"),
+            (FEATURE_US_KBE_SPY_RETURN_SPREAD_20D, "us_market_kbe_close"),
+            (FEATURE_US_XLF_SPY_RETURN_SPREAD_20D, "us_market_xlf_close"),
         ] {
             assert!(
                 FORMAL_OBSERVATION_FEATURE_SPECS.iter().any(|spec| {
@@ -1740,10 +1721,7 @@ mod tests {
             })
             .cloned()
             .collect::<Vec<_>>();
-        assert_eq!(
-            formal_observation_feature_value(&gap, &spec, as_of),
-            None
-        );
+        assert_eq!(formal_observation_feature_value(&gap, &spec, as_of), None);
 
         // Insufficient primary history (< lookback + 1 observations) -> None.
         let short = observations
@@ -1751,10 +1729,7 @@ mod tests {
             .filter(|observation| observation.as_of_date.day() <= 20)
             .cloned()
             .collect::<Vec<_>>();
-        assert_eq!(
-            formal_observation_feature_value(&short, &spec, as_of),
-            None
-        );
+        assert_eq!(formal_observation_feature_value(&short, &spec, as_of), None);
 
         // The history-only entry point yields None; it resolves through the
         // as_of-aware path.

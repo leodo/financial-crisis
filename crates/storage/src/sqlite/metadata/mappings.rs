@@ -4,8 +4,8 @@ use crate::{parse_frequency, StorageError};
 
 use super::super::{
     ExternalIndicatorMapping, SqliteStore, BOJ_FX_DATASET_ID, BOJ_MONEY_MARKET_DATASET_ID,
-    FRED_DATASET_ID, TREASURY_AUCTION_DATASET_ID, TREASURY_YIELD_DATASET_ID,
-    WORLD_BANK_DATASET_ID, YAHOO_CHART_DATASET_ID,
+    FRED_DATASET_ID, TREASURY_AUCTION_DATASET_ID, TREASURY_YIELD_DATASET_ID, WORLD_BANK_DATASET_ID,
+    YAHOO_CHART_DATASET_ID,
 };
 
 impl SqliteStore {
@@ -52,9 +52,7 @@ impl SqliteStore {
             .await
     }
 
-    pub async fn load_yahoo_mappings(
-        &self,
-    ) -> Result<Vec<ExternalIndicatorMapping>, StorageError> {
+    pub async fn load_yahoo_mappings(&self) -> Result<Vec<ExternalIndicatorMapping>, StorageError> {
         self.load_external_mappings("yahoo", YAHOO_CHART_DATASET_ID)
             .await
     }

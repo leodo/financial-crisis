@@ -263,6 +263,7 @@ pub(in super::super::super) fn yahoo_indicator_seeds() -> Vec<YahooIndicatorSeed
     yahoo::yahoo_indicator_seeds()
 }
 
-pub(in super::super::super) fn treasury_auction_indicator_seeds() -> Vec<TreasuryAuctionIndicatorSeed> {
+pub(in super::super::super) fn treasury_auction_indicator_seeds(
+) -> Vec<TreasuryAuctionIndicatorSeed> {
     treasury_auction::treasury_auction_indicator_seeds()
 }

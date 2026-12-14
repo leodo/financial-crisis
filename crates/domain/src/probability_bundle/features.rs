@@ -36,10 +36,8 @@ pub const FEATURE_US_SAHM_RULE_BUILT: &str = "us_sahm_rule_built";
 // Governance: quality_score 70 (< FRED 92), kaggle_third_party_harvest flag,
 // background covariates only — never spliced with FRED rows under the same
 // indicator_id, and stale (None) once the source stops refreshing.
-pub const FEATURE_US_CREDIT_IG_OAS_PCTILE_EXPANDING: &str =
-    "us_credit_ig_oas_pctile_expanding";
-pub const FEATURE_US_CREDIT_CCC_OAS_PCTILE_EXPANDING: &str =
-    "us_credit_ccc_oas_pctile_expanding";
+pub const FEATURE_US_CREDIT_IG_OAS_PCTILE_EXPANDING: &str = "us_credit_ig_oas_pctile_expanding";
+pub const FEATURE_US_CREDIT_CCC_OAS_PCTILE_EXPANDING: &str = "us_credit_ccc_oas_pctile_expanding";
 pub const FEATURE_US_CREDIT_IG_OAS_STRESS_REGIME: &str = "us_credit_ig_oas_stress_regime";
 pub const FEATURE_US_CREDIT_CCC_OAS_STRESS_REGIME: &str = "us_credit_ccc_oas_stress_regime";
 // Stage-2 dimensions (task-14, data ingested by task-10/11/12). Each feature
@@ -189,10 +187,7 @@ pub const FORMAL_PROBABILITY_BUNDLE_FEATURES: &[&str] = &[
 /// Because the auction group is now part of the production baseline, the
 /// `phase2_auction` arm resolves to the baseline itself and `phase2_all`
 /// effectively appends only MOVE + BANK on top of it.
-pub const PHASE2_MOVE_FEATURES: &[&str] = &[
-    FEATURE_US_MOVE_LEVEL,
-    FEATURE_US_MOVE_CHANGE_20D,
-];
+pub const PHASE2_MOVE_FEATURES: &[&str] = &[FEATURE_US_MOVE_LEVEL, FEATURE_US_MOVE_CHANGE_20D];
 pub const PHASE2_BANK_RELATIVE_FEATURES: &[&str] = &[
     FEATURE_US_KRE_SPY_RETURN_SPREAD_20D,
     FEATURE_US_KBE_SPY_RETURN_SPREAD_20D,
@@ -647,9 +642,8 @@ fn resolve_family_proxy_value(family: &str, features: &BTreeMap<String, f64>) ->
             // 0.0 when absent so every scarce row still receives a value.
             let trigger_tail = scaled_tail_pos(features, FEATURE_TRIGGER_SCORE, 42.0, 15.0)?;
             let overall_tail = scaled_tail_pos(features, FEATURE_OVERALL_SCORE, 50.0, 12.0)?;
-            let nfci_tail =
-                scaled_tail_pos(features, FEATURE_US_NFCI_PERCENTILE_10Y, 60.0, 25.0)
-                    .unwrap_or(0.0);
+            let nfci_tail = scaled_tail_pos(features, FEATURE_US_NFCI_PERCENTILE_10Y, 60.0, 25.0)
+                .unwrap_or(0.0);
             let curve_tail =
                 scaled_tail_neg(features, FEATURE_US_CURVE_10Y2Y_LEVEL, -0.3, 0.8).unwrap_or(0.0);
             let stlfsi_tail =

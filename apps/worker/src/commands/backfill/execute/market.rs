@@ -3,13 +3,11 @@ use std::env;
 use anyhow::{bail, Context, Result};
 use fc_ingestion::{
     BojConnector, BojDataset, Connector, FredConnector, FredGraphCsvConnector,
-    TreasuryAuctionConnector, TreasuryYieldCurveConnector, WorldBankConnector,
-    YahooChartConnector,
+    TreasuryAuctionConnector, TreasuryYieldCurveConnector, WorldBankConnector, YahooChartConnector,
 };
 use fc_storage::{
-    BOJ_FX_DATASET_ID, BOJ_MONEY_MARKET_DATASET_ID, FRED_DATASET_ID,
-    TREASURY_AUCTION_DATASET_ID, TREASURY_YIELD_DATASET_ID, WORLD_BANK_DATASET_ID,
-    YAHOO_CHART_DATASET_ID,
+    BOJ_FX_DATASET_ID, BOJ_MONEY_MARKET_DATASET_ID, FRED_DATASET_ID, TREASURY_AUCTION_DATASET_ID,
+    TREASURY_YIELD_DATASET_ID, WORLD_BANK_DATASET_ID, YAHOO_CHART_DATASET_ID,
 };
 
 use super::super::options::{

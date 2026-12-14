@@ -170,13 +170,13 @@ impl Connector for TreasuryAuctionConnector {
                 Err(ConnectorError::InvalidRequest(message)) if message.contains("404") => break,
                 Err(error) => return Err(error),
             };
-            let page: AuctionsApiResponse = serde_json::from_str(&body)
-                .map_err(|error| {
-                    ConnectorError::SchemaChanged(format!("auctions_query page {page_number}: {error}"))
-                })?;
+            let page: AuctionsApiResponse = serde_json::from_str(&body).map_err(|error| {
+                ConnectorError::SchemaChanged(format!("auctions_query page {page_number}: {error}"))
+            })?;
             let rows = page.data;
             let last_beyond_end = rows.last().is_some_and(|row| {
-                NaiveDate::parse_from_str(&row.auction_date, "%Y-%m-%d").is_ok_and(|date| date > end)
+                NaiveDate::parse_from_str(&row.auction_date, "%Y-%m-%d")
+                    .is_ok_and(|date| date > end)
             });
             let exhausted = rows.is_empty() || last_beyond_end;
             auctions.extend(rows);
@@ -231,9 +231,7 @@ impl Connector for TreasuryAuctionConnector {
             .map_err(|error| ConnectorError::Parse(error.to_string()))?;
 
         match raw.metric.as_str() {
-            AUCTION_BID_TO_COVER_CODE => {
-                parse_bid_to_cover(plan, payload, &raw)
-            }
+            AUCTION_BID_TO_COVER_CODE => parse_bid_to_cover(plan, payload, &raw),
             AUCTION_TAIL_CODE => parse_tail(plan, payload, &raw),
             other => Err(ConnectorError::InvalidRequest(format!(
                 "unsupported Treasury auction metric {other}"
@@ -282,9 +280,14 @@ fn parse_bid_to_cover(
             ));
         }
         let mean = values.iter().sum::<f64>() / values.len() as f64;
-        observations.push(observation(plan, payload, as_of_date, mean, "ratio", vec![
-            "treasury_auction_bid_to_cover".to_string(),
-        ]));
+        observations.push(observation(
+            plan,
+            payload,
+            as_of_date,
+            mean,
+            "ratio",
+            vec!["treasury_auction_bid_to_cover".to_string()],
+        ));
     }
 
     if skipped > 0 {
@@ -374,7 +377,10 @@ fn parse_tail(
             "treasury_auction_tail_vs_cmt_proxy".to_string(),
             format!(
                 "treasury_auction_tail_cmt:{}",
-                values.first().map(|(_, series, _)| series.as_str()).unwrap_or("unknown")
+                values
+                    .first()
+                    .map(|(_, series, _)| series.as_str())
+                    .unwrap_or("unknown")
             ),
         ];
         if values.iter().any(|(_, _, extreme)| *extreme) {
@@ -401,7 +407,10 @@ fn observation(
     unit: &str,
     mut quality_flags: Vec<String>,
 ) -> Observation {
-    quality_flags.push(format!("treasury_auction_metric:{}", plan.external_code.as_deref().unwrap_or(&plan.target_id)));
+    quality_flags.push(format!(
+        "treasury_auction_metric:{}",
+        plan.external_code.as_deref().unwrap_or(&plan.target_id)
+    ));
     Observation {
         indicator_id: plan.target_id.clone(),
         entity_id: "us".to_string(),
@@ -619,14 +628,20 @@ mod tests {
     fn parses_bid_to_cover_and_averages_same_day_auctions() {
         let connector = TreasuryAuctionConnector::new();
         let batch = connector
-            .parse(&plan(AUCTION_BID_TO_COVER_CODE), &payload(&raw_body(AUCTION_BID_TO_COVER_CODE, None)))
+            .parse(
+                &plan(AUCTION_BID_TO_COVER_CODE),
+                &payload(&raw_body(AUCTION_BID_TO_COVER_CODE, None)),
+            )
             .unwrap();
 
         assert_eq!(batch.observations.len(), 1);
         let expected = (2.49 + 2.78) / 2.0;
         assert!((batch.observations[0].value - expected).abs() < 1e-9);
         assert_eq!(batch.observations[0].unit, "ratio");
-        assert!(batch.warnings.iter().any(|warning| warning.contains("mean")));
+        assert!(batch
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("mean")));
     }
 
     #[test]
@@ -637,7 +652,10 @@ mod tests {
             "observation_date,DGS2\n2008-10-24,1.30\n2008-10-27,1.25\n2008-10-28,.\n",
         );
         let batch = connector
-            .parse(&plan(AUCTION_TAIL_CODE), &payload(&raw_body(AUCTION_TAIL_CODE, Some(cmt))))
+            .parse(
+                &plan(AUCTION_TAIL_CODE),
+                &payload(&raw_body(AUCTION_TAIL_CODE, Some(cmt))),
+            )
             .unwrap();
 
         assert_eq!(batch.observations.len(), 1);
@@ -647,8 +665,7 @@ mod tests {
         // with the extreme flag.
         assert!((batch.observations[0].value - 35.0).abs() < 1e-9);
         assert_eq!(batch.observations[0].unit, "bp");
-        assert!(batch
-            .observations[0]
+        assert!(batch.observations[0]
             .quality_flags
             .contains(&"treasury_auction_tail_extreme".to_string()));
     }
@@ -656,14 +673,14 @@ mod tests {
     #[test]
     fn tail_skips_anomalous_implied_values() {
         let connector = TreasuryAuctionConnector::new();
-        let cmt = (
-            "DGS2",
-            "observation_date,DGS2\n2008-10-27,0.90\n",
-        );
+        let cmt = ("DGS2", "observation_date,DGS2\n2008-10-27,0.90\n");
         // high_yield 1.60 vs CMT 0.90 implies 70bp, beyond the 50bp skip
         // bound: the high_yield row is treated as anomalous.
         let batch = connector
-            .parse(&plan(AUCTION_TAIL_CODE), &payload(&raw_body(AUCTION_TAIL_CODE, Some(cmt))))
+            .parse(
+                &plan(AUCTION_TAIL_CODE),
+                &payload(&raw_body(AUCTION_TAIL_CODE, Some(cmt))),
+            )
             .unwrap();
         assert!(batch.observations.is_empty());
         assert!(batch
@@ -689,9 +706,14 @@ mod tests {
             "cmt_series": {}
         }))
         .unwrap();
-        let batch = connector.parse(&plan(AUCTION_TAIL_CODE), &payload(&body)).unwrap();
+        let batch = connector
+            .parse(&plan(AUCTION_TAIL_CODE), &payload(&body))
+            .unwrap();
         assert!(batch.observations.is_empty());
-        assert!(batch.warnings.iter().any(|warning| warning.contains("plausible")));
+        assert!(batch
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("plausible")));
     }
 
     #[test]

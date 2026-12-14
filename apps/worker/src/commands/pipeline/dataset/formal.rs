@@ -417,7 +417,9 @@ mod tests {
             .join("research")
             .join("model-bundles")
             .join("generated");
-        let out_path = workspace_root.join("tmp").join("task15-fixed-threshold-results.json");
+        let out_path = workspace_root
+            .join("tmp")
+            .join("task15-fixed-threshold-results.json");
 
         if !db_path.exists() || !bundle_dir.exists() {
             eprintln!("task15: prerequisites missing, skipping");
@@ -636,8 +638,11 @@ mod tests {
             "note": "calibrated_probability = main-head + calibration (matches eval-JSON regime separation). Decision-metric sweep computed on the evaluation split at fixed thresholds.",
             "arms": arms_out,
         });
-        std::fs::write(&out_path, serde_json::to_string_pretty(&out).expect("serialize"))
-            .expect("write results");
+        std::fs::write(
+            &out_path,
+            serde_json::to_string_pretty(&out).expect("serialize"),
+        )
+        .expect("write results");
         eprintln!("task15: wrote {}", out_path.display());
     }
 
@@ -666,7 +671,9 @@ mod tests {
             .join("model-bundles")
             .join("generated");
         let summary_path = workspace_root.join("tmp").join("task16-train-summary.json");
-        let out_path = workspace_root.join("tmp").join("task16-matched-fa-results.json");
+        let out_path = workspace_root
+            .join("tmp")
+            .join("task16-matched-fa-results.json");
 
         if !db_path.exists() || !bundle_dir.exists() || !summary_path.exists() {
             eprintln!("task16: prerequisites missing, skipping");
@@ -706,9 +713,18 @@ mod tests {
 
         let horizon_days = 20u32;
         let models: Vec<(&str, String)> = vec![
-            ("T022437", "us_formal_family_hybrid_20261212T022437".to_string()),
-            ("baseline47", "us_formal_family_hybrid_20261212T152347".to_string()),
-            ("auction49", "us_formal_family_hybrid_20261212T153203".to_string()),
+            (
+                "T022437",
+                "us_formal_family_hybrid_20261212T022437".to_string(),
+            ),
+            (
+                "baseline47",
+                "us_formal_family_hybrid_20261212T152347".to_string(),
+            ),
+            (
+                "auction49",
+                "us_formal_family_hybrid_20261212T153203".to_string(),
+            ),
             ("production", release_field.to_string()),
         ];
         let thresholds = [
@@ -884,8 +900,11 @@ mod tests {
             "note": "task-16 production activation validation. production candidate + T022437 + task-14 baseline47/auction49 scored on the SAME production_v7 evaluation rows. T022437 trained on macroprior_v2 caliber -> approximation; cross-check its regime_separation against its eval JSON.",
             "models": models_out,
         });
-        std::fs::write(&out_path, serde_json::to_string_pretty(&out).expect("serialize"))
-            .expect("write results");
+        std::fs::write(
+            &out_path,
+            serde_json::to_string_pretty(&out).expect("serialize"),
+        )
+        .expect("write results");
         eprintln!("task16: wrote {}", out_path.display());
     }
 

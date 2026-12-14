@@ -130,14 +130,12 @@ impl Connector for YahooChartConnector {
                     // mainland access; the curl fallback retries through the
                     // environment proxy before we give up.
                     match http_client::proxy_from_env() {
-                        Some(proxy) => {
-                            http_client::curl_get_text_via_proxy(
-                                &url,
-                                60,
-                                Some(proxy.as_str()),
-                                YAHOO_USER_AGENT,
-                            )?
-                        }
+                        Some(proxy) => http_client::curl_get_text_via_proxy(
+                            &url,
+                            60,
+                            Some(proxy.as_str()),
+                            YAHOO_USER_AGENT,
+                        )?,
                         None => {
                             return Err(ConnectorError::AuthFailed);
                         }
@@ -165,8 +163,9 @@ impl Connector for YahooChartConnector {
         };
 
         // Fail fast on HTML error pages instead of storing them as raw payloads.
-        let parsed: YahooChartResponse = serde_json::from_str(&body)
-            .map_err(|error| ConnectorError::SchemaChanged(format!("yahoo chart response: {error}")))?;
+        let parsed: YahooChartResponse = serde_json::from_str(&body).map_err(|error| {
+            ConnectorError::SchemaChanged(format!("yahoo chart response: {error}"))
+        })?;
         if let Some(error) = parsed.chart.error.as_deref() {
             return Err(ConnectorError::SourceUnavailable(format!(
                 "yahoo chart error for {symbol}: {error}"
@@ -230,7 +229,9 @@ impl Connector for YahooChartConnector {
         let mut observations = Vec::new();
         let mut null_count = 0_usize;
         for (timestamp, close) in timestamps.iter().zip(closes.iter()) {
-            let Some(as_of_date) = DateTime::from_timestamp(*timestamp, 0).map(|date| date.date_naive()) else {
+            let Some(as_of_date) =
+                DateTime::from_timestamp(*timestamp, 0).map(|date| date.date_naive())
+            else {
                 continue;
             };
             if plan.requested_start.is_some_and(|start| as_of_date < start)
@@ -363,7 +364,10 @@ mod tests {
             NaiveDate::from_ymd_opt(2023, 3, 31).unwrap(),
         );
         let text = url.as_str();
-        assert!(text.contains("%5EMOVE"), "symbol must be percent-encoded: {text}");
+        assert!(
+            text.contains("%5EMOVE"),
+            "symbol must be percent-encoded: {text}"
+        );
         assert!(text.contains("interval=1d"), "{text}");
         assert!(text.contains("period1="), "{text}");
     }

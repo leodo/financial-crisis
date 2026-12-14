@@ -36,7 +36,10 @@ pub(crate) fn formal_feature_names() -> Vec<String> {
             features.len()
         );
     }
-    features.into_iter().map(|feature| feature.to_string()).collect()
+    features
+        .into_iter()
+        .map(|feature| feature.to_string())
+        .collect()
 }
 
 pub(crate) fn pipeline_features_from_snapshot(

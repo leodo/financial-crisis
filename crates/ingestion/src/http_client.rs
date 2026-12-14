@@ -106,12 +106,9 @@ pub fn curl_get_text_via_proxy(
             command.arg("--noproxy").arg("*");
         }
     }
-    let output = command
-        .arg(url.as_str())
-        .output()
-        .map_err(|error| {
-            ConnectorError::TemporaryNetwork(format!("failed to start curl fallback: {error}"))
-        })?;
+    let output = command.arg(url.as_str()).output().map_err(|error| {
+        ConnectorError::TemporaryNetwork(format!("failed to start curl fallback: {error}"))
+    })?;
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -121,6 +118,7 @@ pub fn curl_get_text_via_proxy(
         )));
     }
 
-    String::from_utf8(output.stdout)
-        .map_err(|error| ConnectorError::Parse(format!("curl fallback returned non-UTF-8: {error}")))
+    String::from_utf8(output.stdout).map_err(|error| {
+        ConnectorError::Parse(format!("curl fallback returned non-UTF-8: {error}"))
+    })
 }

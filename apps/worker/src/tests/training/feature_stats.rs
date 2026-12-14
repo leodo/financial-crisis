@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 
 use chrono::NaiveDate;
 
-use crate::{build_feature_stat, normalized_features, ProbabilityTrainingRegime, ProbabilityTrainingRow};
+use crate::{
+    build_feature_stat, normalized_features, ProbabilityTrainingRegime, ProbabilityTrainingRow,
+};
 
 fn row_with_features(date: &str, features: Vec<(&str, f64)>) -> ProbabilityTrainingRow {
     let mut feature_map = BTreeMap::new();
@@ -62,7 +64,11 @@ fn build_feature_stat_excludes_missing_rows_from_mean_and_std() {
     let stat = build_feature_stat(&rows, "credit_pctile");
 
     assert!((stat.mean - 90.0).abs() < 1e-9, "mean={}", stat.mean);
-    assert!((stat.std_dev - 10.0).abs() < 1e-9, "std_dev={}", stat.std_dev);
+    assert!(
+        (stat.std_dev - 10.0).abs() < 1e-9,
+        "std_dev={}",
+        stat.std_dev
+    );
     assert!(
         (stat.fill_value - 90.0).abs() < 1e-9,
         "fill_value={}",
