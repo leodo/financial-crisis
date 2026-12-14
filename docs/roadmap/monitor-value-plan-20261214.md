@@ -67,3 +67,15 @@
 
 一期 → 二期 → 三期串行，四期可并行。每期独立提交（docs + 实现 + 报告），
 闸门全绿后推送；研究侧遵守既有纪律（预注册、判死清单、台账回填）。
+
+## 落地记录（2026-12-14，全部完成）
+
+| 期 | 提交 | 工件 | 备注 |
+|---|---|---|---|
+| 一期 | 9493395 | data/vintages/2026-W51-2026-12-14（gitignore，本地） | 首冻验证：174669/39/35/36 行与库内一致；附带发现 IOER→IORB 无缝交接 |
+| 二期 | a64e26a + 46abb2e | data/stress-breadth.json + 面板卡片 | 当前广度 3/6，历史上 ≥3 仅 11.7% 月份；顺手修复日报 chg20 实为 1 日变化的 bug |
+| 三期 | 153f5e2/9a4f9d2 | data/conditional-base-rates.json + 面板卡片 | held-out 最大差 0.518——基率时代敏感，已在卡片显式标注 |
+| 四期 | 53b1830 | data/relative-vulnerability.json + 面板卡片 | 43 国 2026-Q2，LU/HK/NL/CH/SE 前五；排序用信贷/GDP 水平 z（p5 最强单维），房价仅背景列 |
+
+check-all 全绿（fmt/cargo test/web 96 测试/build）。注意：面板新卡片需要重启
+API（`just dev`）才能加载新端点；工件由各自 `just <recipe>` 生成。
