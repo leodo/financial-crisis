@@ -27,12 +27,25 @@
 | `bis_WS_DSR.csv` | `.../BIS,WS_DSR,1.0/all?format=csv` | 0.51 MB | 32 国，**1999 年才开始** | 债务偿付率（**已弃用，见陷阱 T4**） |
 | `wb_gfdd_oi19.json` | `https://api.worldbank.org/v2/country/all/indicator/GFDD.OI.19?format=json&per_page=20000&date=1970:2025` | 2.59 MB | 209 国，1970–2021（**数据源最后更新 2022-09-23**） | 事件标签（A1 口径，L-V 系统性银行危机） |
 | `hbs_global_crisis_data.xlsx` | `https://www.hbs.edu/behavioral-finance-and-financial-stability/Documents/ChartData/MapCharts/20160923_global_crisis_data.xlsx` | 1.63 MB | Reinhart 纪年，1800–2016 | 事件交叉核对（89.5% 一致率） |
+| `imf_lv_2025.pdf` / `imf_lv_2025.csv` | IMF WP/2026/094（Wayback 20260712100544 快照） | 2.34 MB / CSV | L-V 2026 更新，164 事件、1976–2023、**年级日期为主** | #029 终验的事件标签（见第 1.1 节） |
 
-### 缺失的两个源
+### 1.1 IMF L-V 2026 更新（2026-12-14 获取）
+
+- **文献**：Laeven & Valencia, *Systemic Banking Crises Database: 1970-2025*, IMF WP/2026/094（2026-05-15 发布）。台账旧称「2025 版 wp2694」有误，正确编号是 **WP/2026/094**。
+- **获取路径**：本机直连 imf.org 403；PDF 经 Wayback Machine 快照（时间戳 20260712100544）下载，大小与 IMF 官方 bundle manifest 的 `sizeBytes` 一致。
+- **解析**：`tmp/extract_lv2025.py`（pypdf 全文导出）+ `tmp/parse_lv2025_a1.py`（Table A1 结构化）。**行数 164，与论文宣称的 164 个事件（含 3 个 borderline：Nicaragua 2018、Vietnam 2022、Sri Lanka 2023）完全一致。**
+- **实测口径事实（引用前必读）**：
+  1. **Table A1 的日期精度仍是年级**（全表 0 个月份标记）；月级日期只存在于 **Table A2 的政策响应子集**（如 "Sep-08"）。论文原话是 "dated yearly and, where possible, monthly"——**「月级目录」的预期要按子集口径理解**，#029 的月级锚定只能覆盖 Table A2 子集。
+  2. 37 个不同起始年（1976–2023）；2008 一年 22 个（13.4%）——比 World Bank 快照的 29% 改善，但聚集仍在。
+  3. **美国只有 1988、2007–2011 两段**——#025/#026 的裁定被 2026 版独立确认。
+  4. 2023 年美国（SVB/Signature/First Republic）与瑞士（瑞信）被论文**明确判定不构成系统性银行危机**（流动性支持未过 5% 门槛、无重组财政成本）——项目原事件表里的「2023 银行危机」在 A1 口径下不成立，降级裁定再次被确认。
+- **刷新**：本文件不会自动更新；IMF 不再发新版本前无需重取。
+
+### 缺失的源
 
 | 源 | 状态 | 影响 | 处置 |
 |---|---|---|---|
-| **IMF L-V 2025 版**（`wp2694.zip`，164 事件、1970–2025、尽量精确到月） | `www.imf.org` / eLibrary 对本机 **403/404**；`api.imf.org` SDMX 未开放 IFS | **P5 唯一的前置阻塞**：没有月级起点，就没有「提前期」，也没有「谁先崩」 | 人工下载放入本目录，改名 `imf_lv_2025.*`，再更新本台账 |
+| ~~IMF L-V 2025 版~~ **已获取（2026-12-14）** | 直连 `www.imf.org` 仍 403；改经 **Wayback 快照 `20260712100544`** 取得 PDF（2,340,704 字节，与 IMF bundle manifest 一致） | 见下方第 1.1 节 | `imf_lv_2025.pdf` + `imf_lv_2025.csv` 已落本目录 |
 | `bis_WS_EER.csv`（有效汇率，月频 64 经济体） | 脚本 `SOURCES` 里有，但**本次落盘失败**（目录内无此文件） | 目前未被任何分析使用 | 需要时单独重取，取到后补进台账 |
 
 ---
