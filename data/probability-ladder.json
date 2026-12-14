@@ -1,0 +1,5839 @@
+{
+ "available": true,
+ "decision_role": "research_only_not_in_posture",
+ "method": "single_hazard_ladder_joint_label_fit",
+ "as_of_date": "2026-12-13",
+ "dense_from": "1985-01",
+ "event_source": "config/research_crisis_scenarios.us.json",
+ "events": [
+  {
+   "id": "us_black_monday_1987",
+   "label": "us_black_monday_1987",
+   "start": "1987-10-14",
+   "end": "1987-11-20"
+  },
+  {
+   "id": "us_early_90s_banking_stress",
+   "label": "us_early_90s_banking_stress",
+   "start": "1990-10-01",
+   "end": "1993-04-30"
+  },
+  {
+   "id": "us_bond_massacre_1994",
+   "label": "us_bond_massacre_1994",
+   "start": "1994-02-04",
+   "end": "1995-01-31"
+  },
+  {
+   "id": "us_ltcm_1998",
+   "label": "us_ltcm_1998",
+   "start": "1998-08-17",
+   "end": "1998-10-15"
+  },
+  {
+   "id": "us_dotcom_unwind_2000",
+   "label": "us_dotcom_unwind_2000",
+   "start": "2000-03-10",
+   "end": "2001-04-04"
+  },
+  {
+   "id": "us_gfc_2008",
+   "label": "us_gfc_2008",
+   "start": "2007-08-01",
+   "end": "2009-06-30"
+  },
+  {
+   "id": "us_funding_stress_2011",
+   "label": "us_funding_stress_2011",
+   "start": "2011-07-29",
+   "end": "2011-10-31"
+  },
+  {
+   "id": "us_repo_crisis_2019",
+   "label": "us_repo_crisis_2019",
+   "start": "2019-09-17",
+   "end": "2019-10-15"
+  },
+  {
+   "id": "us_covid_liquidity_2020",
+   "label": "us_covid_liquidity_2020",
+   "start": "2020-02-24",
+   "end": "2020-04-30"
+  },
+  {
+   "id": "us_rate_shock_2022",
+   "label": "us_rate_shock_2022",
+   "start": "2022-01-03",
+   "end": "2022-10-31"
+  },
+  {
+   "id": "us_regional_banks_2023",
+   "label": "us_regional_banks_2023",
+   "start": "2023-03-08",
+   "end": "2023-05-15"
+  },
+  {
+   "id": "us_nov_2026_risk_off",
+   "label": "us_nov_2026_risk_off",
+   "start": "2026-11-17",
+   "end": "2026-11-30"
+  }
+ ],
+ "features": [
+  "overall",
+  "structural",
+  "trigger",
+  "external",
+  "acute"
+ ],
+ "fit": {
+  "l2": 1.0,
+  "event_equal": false,
+  "lead_time_weight": false,
+  "weights": {
+   "events_with_positives": 0,
+   "positive_rows": 0
+  },
+  "full_sample_coefficients": {
+   "intercept": -5.707,
+   "overall": -1.353,
+   "structural": -4.167,
+   "trigger": 2.08,
+   "external": 3.593,
+   "acute": 2.142
+  },
+  "walk_forward_folds": [
+   {
+    "year": 1995,
+    "train_rows": 3652,
+    "coefficients": {
+     "intercept": -5.01,
+     "overall": -0.527,
+     "structural": -1.446,
+     "trigger": 0.594,
+     "external": 0.653,
+     "acute": 0.374
+    }
+   },
+   {
+    "year": 1996,
+    "train_rows": 4017,
+    "coefficients": {
+     "intercept": -4.941,
+     "overall": -0.526,
+     "structural": -1.322,
+     "trigger": 0.446,
+     "external": 0.446,
+     "acute": 0.004
+    }
+   },
+   {
+    "year": 1997,
+    "train_rows": 4383,
+    "coefficients": {
+     "intercept": -4.98,
+     "overall": -0.504,
+     "structural": -1.06,
+     "trigger": 0.174,
+     "external": 0.392,
+     "acute": -0.273
+    }
+   },
+   {
+    "year": 1998,
+    "train_rows": 4748,
+    "coefficients": {
+     "intercept": -4.893,
+     "overall": -0.557,
+     "structural": -0.873,
+     "trigger": -0.172,
+     "external": 0.246,
+     "acute": -0.519
+    }
+   },
+   {
+    "year": 1999,
+    "train_rows": 5113,
+    "coefficients": {
+     "intercept": -5.758,
+     "overall": -0.31,
+     "structural": -1.362,
+     "trigger": 0.977,
+     "external": 1.269,
+     "acute": 0.793
+    }
+   },
+   {
+    "year": 2000,
+    "train_rows": 5478,
+    "coefficients": {
+     "intercept": -5.435,
+     "overall": -0.644,
+     "structural": -1.709,
+     "trigger": 0.658,
+     "external": 1.404,
+     "acute": 0.734
+    }
+   },
+   {
+    "year": 2001,
+    "train_rows": 5844,
+    "coefficients": {
+     "intercept": -5.737,
+     "overall": -0.569,
+     "structural": -2.098,
+     "trigger": 1.3,
+     "external": 1.706,
+     "acute": 1.314
+    }
+   },
+   {
+    "year": 2002,
+    "train_rows": 6209,
+    "coefficients": {
+     "intercept": -5.547,
+     "overall": -0.724,
+     "structural": -2.42,
+     "trigger": 1.349,
+     "external": 1.677,
+     "acute": 1.263
+    }
+   },
+   {
+    "year": 2003,
+    "train_rows": 6574,
+    "coefficients": {
+     "intercept": -5.359,
+     "overall": -0.873,
+     "structural": -2.768,
+     "trigger": 1.445,
+     "external": 1.733,
+     "acute": 1.17
+    }
+   },
+   {
+    "year": 2004,
+    "train_rows": 6939,
+    "coefficients": {
+     "intercept": -5.322,
+     "overall": -0.945,
+     "structural": -3.022,
+     "trigger": 1.594,
+     "external": 1.814,
+     "acute": 1.205
+    }
+   },
+   {
+    "year": 2005,
+    "train_rows": 7305,
+    "coefficients": {
+     "intercept": -5.355,
+     "overall": -0.915,
+     "structural": -3.185,
+     "trigger": 1.859,
+     "external": 1.797,
+     "acute": 1.169
+    }
+   },
+   {
+    "year": 2006,
+    "train_rows": 7670,
+    "coefficients": {
+     "intercept": -5.431,
+     "overall": -0.857,
+     "structural": -3.184,
+     "trigger": 1.988,
+     "external": 1.789,
+     "acute": 1.082
+    }
+   },
+   {
+    "year": 2007,
+    "train_rows": 8035,
+    "coefficients": {
+     "intercept": -5.424,
+     "overall": -0.828,
+     "structural": -3.217,
+     "trigger": 2.093,
+     "external": 1.575,
+     "acute": 1.049
+    }
+   },
+   {
+    "year": 2008,
+    "train_rows": 8400,
+    "coefficients": {
+     "intercept": -5.455,
+     "overall": -0.942,
+     "structural": -3.24,
+     "trigger": 1.873,
+     "external": 1.748,
+     "acute": 1.521
+    }
+   },
+   {
+    "year": 2009,
+    "train_rows": 8766,
+    "coefficients": {
+     "intercept": -5.281,
+     "overall": -1.102,
+     "structural": -3.518,
+     "trigger": 1.859,
+     "external": 1.81,
+     "acute": 1.527
+    }
+   },
+   {
+    "year": 2010,
+    "train_rows": 9131,
+    "coefficients": {
+     "intercept": -5.2,
+     "overall": -1.206,
+     "structural": -3.72,
+     "trigger": 1.874,
+     "external": 1.897,
+     "acute": 1.568
+    }
+   },
+   {
+    "year": 2011,
+    "train_rows": 9496,
+    "coefficients": {
+     "intercept": -5.174,
+     "overall": -1.264,
+     "structural": -3.879,
+     "trigger": 1.939,
+     "external": 2.048,
+     "acute": 1.549
+    }
+   },
+   {
+    "year": 2012,
+    "train_rows": 9861,
+    "coefficients": {
+     "intercept": -5.191,
+     "overall": -1.306,
+     "structural": -3.155,
+     "trigger": 0.955,
+     "external": 1.96,
+     "acute": 1.797
+    }
+   },
+   {
+    "year": 2013,
+    "train_rows": 10227,
+    "coefficients": {
+     "intercept": -5.212,
+     "overall": -1.346,
+     "structural": -3.285,
+     "trigger": 1.025,
+     "external": 2.109,
+     "acute": 1.818
+    }
+   },
+   {
+    "year": 2014,
+    "train_rows": 10592,
+    "coefficients": {
+     "intercept": -5.276,
+     "overall": -1.331,
+     "structural": -3.414,
+     "trigger": 1.216,
+     "external": 2.212,
+     "acute": 1.834
+    }
+   },
+   {
+    "year": 2015,
+    "train_rows": 10957,
+    "coefficients": {
+     "intercept": -5.409,
+     "overall": -1.275,
+     "structural": -3.464,
+     "trigger": 1.4,
+     "external": 2.379,
+     "acute": 1.822
+    }
+   },
+   {
+    "year": 2016,
+    "train_rows": 11322,
+    "coefficients": {
+     "intercept": -5.485,
+     "overall": -1.271,
+     "structural": -3.501,
+     "trigger": 1.454,
+     "external": 2.585,
+     "acute": 1.785
+    }
+   },
+   {
+    "year": 2017,
+    "train_rows": 11688,
+    "coefficients": {
+     "intercept": -5.504,
+     "overall": -1.321,
+     "structural": -3.584,
+     "trigger": 1.445,
+     "external": 2.708,
+     "acute": 1.832
+    }
+   },
+   {
+    "year": 2018,
+    "train_rows": 12053,
+    "coefficients": {
+     "intercept": -5.636,
+     "overall": -1.275,
+     "structural": -3.587,
+     "trigger": 1.552,
+     "external": 2.854,
+     "acute": 1.833
+    }
+   },
+   {
+    "year": 2019,
+    "train_rows": 12418,
+    "coefficients": {
+     "intercept": -5.848,
+     "overall": -1.156,
+     "structural": -3.26,
+     "trigger": 1.415,
+     "external": 3.141,
+     "acute": 1.62
+    }
+   },
+   {
+    "year": 2020,
+    "train_rows": 12783,
+    "coefficients": {
+     "intercept": -5.37,
+     "overall": -1.185,
+     "structural": -3.553,
+     "trigger": 1.711,
+     "external": 2.588,
+     "acute": 1.424
+    }
+   },
+   {
+    "year": 2021,
+    "train_rows": 13149,
+    "coefficients": {
+     "intercept": -5.075,
+     "overall": -1.548,
+     "structural": -4.232,
+     "trigger": 1.732,
+     "external": 2.692,
+     "acute": 1.897
+    }
+   },
+   {
+    "year": 2022,
+    "train_rows": 13514,
+    "coefficients": {
+     "intercept": -5.019,
+     "overall": -1.738,
+     "structural": -4.447,
+     "trigger": 1.567,
+     "external": 2.858,
+     "acute": 2.25
+    }
+   },
+   {
+    "year": 2023,
+    "train_rows": 13879,
+    "coefficients": {
+     "intercept": -4.774,
+     "overall": -1.872,
+     "structural": -4.389,
+     "trigger": 1.199,
+     "external": 2.826,
+     "acute": 2.028
+    }
+   },
+   {
+    "year": 2024,
+    "train_rows": 14244,
+    "coefficients": {
+     "intercept": -5.202,
+     "overall": -1.668,
+     "structural": -4.288,
+     "trigger": 1.533,
+     "external": 3.251,
+     "acute": 2.151
+    }
+   },
+   {
+    "year": 2025,
+    "train_rows": 14610,
+    "coefficients": {
+     "intercept": -5.242,
+     "overall": -1.626,
+     "structural": -4.238,
+     "trigger": 1.565,
+     "external": 3.056,
+     "acute": 2.172
+    }
+   },
+   {
+    "year": 2026,
+    "train_rows": 14975,
+    "coefficients": {
+     "intercept": -5.267,
+     "overall": -1.592,
+     "structural": -4.218,
+     "trigger": 1.616,
+     "external": 2.921,
+     "acute": 2.168
+    }
+   }
+  ]
+ },
+ "evaluation": {
+  "5d": {
+   "rows": 15322,
+   "positive_rate": 0.00385,
+   "auc_production": 0.595,
+   "auc_ladder_full": 0.764,
+   "brier_production": 0.007734,
+   "brier_climatology": 0.003836,
+   "brier_ladder_full": 0.003818,
+   "mean_p_production_on_positive": 0.0931,
+   "bias_ratio": 24.2,
+   "oos_rows": 11670,
+   "brier_ladder_oos": 0.003834,
+   "brier_production_oos": 0.005792,
+   "brier_climatology_oos": 0.003841,
+   "skill_ladder_oos": 0.0018,
+   "skill_production_oos": -0.5079
+  },
+  "20d": {
+   "rows": 15322,
+   "positive_rate": 0.01521,
+   "auc_production": 0.674,
+   "auc_ladder_full": 0.754,
+   "brier_production": 0.078999,
+   "brier_climatology": 0.014976,
+   "brier_ladder_full": 0.014713,
+   "mean_p_production_on_positive": 0.3277,
+   "bias_ratio": 21.5,
+   "oos_rows": 11670,
+   "brier_ladder_oos": 0.014686,
+   "brier_production_oos": 0.05338,
+   "brier_climatology_oos": 0.014771,
+   "skill_ladder_oos": 0.0058,
+   "skill_production_oos": -2.6139
+  },
+  "60d": {
+   "rows": 15322,
+   "positive_rate": 0.04621,
+   "auc_production": 0.685,
+   "auc_ladder_full": 0.722,
+   "brier_production": 0.154432,
+   "brier_climatology": 0.044073,
+   "brier_ladder_full": 0.042717,
+   "mean_p_production_on_positive": 0.4199,
+   "bias_ratio": 9.1,
+   "oos_rows": 11670,
+   "brier_ladder_oos": 0.042846,
+   "brier_production_oos": 0.125146,
+   "brier_climatology_oos": 0.043353,
+   "skill_ladder_oos": 0.0117,
+   "skill_production_oos": -1.8867
+  }
+ },
+ "inversion": {
+  "ladder_inversions": 0,
+  "production_inversions": 6806,
+  "production_inversion_rate": 0.4442
+ },
+ "recall_at_budget": {
+  "production_20d": {
+   "events_total": 12,
+   "pre_warning_count": 4,
+   "pre_warning_rate": 0.333,
+   "pre_warning_ci": [
+    0.138,
+    0.609
+   ],
+   "lead_days_median": 199.0,
+   "episodes": [
+    {
+     "event": "us_black_monday_1987",
+     "status": "pre",
+     "lead_days": 143
+    },
+    {
+     "event": "us_early_90s_banking_stress",
+     "status": "pre",
+     "lead_days": 57
+    },
+    {
+     "event": "us_bond_massacre_1994",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_ltcm_1998",
+     "status": "pre",
+     "lead_days": 294
+    },
+    {
+     "event": "us_dotcom_unwind_2000",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_gfc_2008",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_funding_stress_2011",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_repo_crisis_2019",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_covid_liquidity_2020",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_rate_shock_2022",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_regional_banks_2023",
+     "status": "pre",
+     "lead_days": 255
+    },
+    {
+     "event": "us_nov_2026_risk_off",
+     "status": "missed",
+     "lead_days": null
+    }
+   ],
+   "threshold": 0.791,
+   "noise": 0.0249
+  },
+  "ladder_20d_oos": {
+   "events_total": 9,
+   "pre_warning_count": 3,
+   "pre_warning_rate": 0.333,
+   "pre_warning_ci": [
+    0.121,
+    0.646
+   ],
+   "lead_days_median": 23,
+   "episodes": [
+    {
+     "event": "us_black_monday_1987",
+     "status": "out_of_range",
+     "lead_days": null
+    },
+    {
+     "event": "us_early_90s_banking_stress",
+     "status": "out_of_range",
+     "lead_days": null
+    },
+    {
+     "event": "us_bond_massacre_1994",
+     "status": "out_of_range",
+     "lead_days": null
+    },
+    {
+     "event": "us_ltcm_1998",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_dotcom_unwind_2000",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_gfc_2008",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_funding_stress_2011",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_repo_crisis_2019",
+     "status": "missed",
+     "lead_days": null
+    },
+    {
+     "event": "us_covid_liquidity_2020",
+     "status": "pre",
+     "lead_days": 23
+    },
+    {
+     "event": "us_rate_shock_2022",
+     "status": "pre",
+     "lead_days": 2
+    },
+    {
+     "event": "us_regional_banks_2023",
+     "status": "pre",
+     "lead_days": 363
+    },
+    {
+     "event": "us_nov_2026_risk_off",
+     "status": "missed",
+     "lead_days": null
+    }
+   ],
+   "threshold": 0.03175,
+   "noise": 0.0249
+  }
+ },
+ "leave_one_out": {
+  "events_total": 12,
+  "pre_warning_count": 5,
+  "pre_warning_rate": 0.417,
+  "pre_warning_ci": [
+   0.193,
+   0.68
+  ],
+  "episodes": [
+   {
+    "event": "us_black_monday_1987",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.04299
+   },
+   {
+    "event": "us_early_90s_banking_stress",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.04073
+   },
+   {
+    "event": "us_bond_massacre_1994",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.04507
+   },
+   {
+    "event": "us_ltcm_1998",
+    "status": "pre",
+    "lead_days": 357,
+    "threshold": 0.0369,
+    "noise": 0.025
+   },
+   {
+    "event": "us_dotcom_unwind_2000",
+    "status": "pre",
+    "lead_days": 40,
+    "threshold": 0.03761,
+    "noise": 0.0248
+   },
+   {
+    "event": "us_gfc_2008",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.0399
+   },
+   {
+    "event": "us_funding_stress_2011",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.04422
+   },
+   {
+    "event": "us_repo_crisis_2019",
+    "status": "pre",
+    "lead_days": 268,
+    "threshold": 0.04186,
+    "noise": 0.0249
+   },
+   {
+    "event": "us_covid_liquidity_2020",
+    "status": "pre",
+    "lead_days": 23,
+    "threshold": 0.0356,
+    "noise": 0.0248
+   },
+   {
+    "event": "us_rate_shock_2022",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.04027
+   },
+   {
+    "event": "us_regional_banks_2023",
+    "status": "pre",
+    "lead_days": 348,
+    "threshold": 0.04109,
+    "noise": 0.0249
+   },
+   {
+    "event": "us_nov_2026_risk_off",
+    "status": "missed",
+    "lead_days": null,
+    "threshold": 0.03847
+   }
+  ]
+ },
+ "current": {
+  "as_of_date": "2026-12-13",
+  "ladder_p_5d": 0.008386,
+  "ladder_p_20d": 0.033123,
+  "ladder_p_60d": 0.096115,
+  "production_p_5d": 0.002066,
+  "production_p_20d": 0.819542,
+  "production_p_60d": 0.404864
+ },
+ "series": [
+  {
+   "date": "1985-01-31",
+   "q_5d": 0.003966,
+   "p_5d": 0.003966,
+   "p_20d": 0.015769,
+   "p_60d": 0.046565,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-02-28",
+   "q_5d": 0.006069,
+   "p_5d": 0.006069,
+   "p_20d": 0.024057,
+   "p_60d": 0.07045,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-03-31",
+   "q_5d": 0.005481,
+   "p_5d": 0.005481,
+   "p_20d": 0.021744,
+   "p_60d": 0.063824,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-04-30",
+   "q_5d": 0.00262,
+   "p_5d": 0.00262,
+   "p_20d": 0.010441,
+   "p_60d": 0.030996,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-05-31",
+   "q_5d": 0.003375,
+   "p_5d": 0.003375,
+   "p_20d": 0.01343,
+   "p_60d": 0.039752,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-06-30",
+   "q_5d": 0.002726,
+   "p_5d": 0.002726,
+   "p_20d": 0.010861,
+   "p_60d": 0.03223,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-07-31",
+   "q_5d": 0.00351,
+   "p_5d": 0.00351,
+   "p_20d": 0.013964,
+   "p_60d": 0.041311,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-08-31",
+   "q_5d": 0.005739,
+   "p_5d": 0.005739,
+   "p_20d": 0.02276,
+   "p_60d": 0.066737,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-09-30",
+   "q_5d": 0.008007,
+   "p_5d": 0.008007,
+   "p_20d": 0.031647,
+   "p_60d": 0.091968,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-10-31",
+   "q_5d": 0.005896,
+   "p_5d": 0.005896,
+   "p_20d": 0.023376,
+   "p_60d": 0.068502,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-11-30",
+   "q_5d": 0.007017,
+   "p_5d": 0.007017,
+   "p_20d": 0.027772,
+   "p_60d": 0.081025,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1985-12-31",
+   "q_5d": 0.006408,
+   "p_5d": 0.006408,
+   "p_20d": 0.025387,
+   "p_60d": 0.074243,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-01-31",
+   "q_5d": 0.002562,
+   "p_5d": 0.002562,
+   "p_20d": 0.010207,
+   "p_60d": 0.030309,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-02-28",
+   "q_5d": 0.001694,
+   "p_5d": 0.001694,
+   "p_20d": 0.006759,
+   "p_60d": 0.02014,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-03-31",
+   "q_5d": 0.001261,
+   "p_5d": 0.001261,
+   "p_20d": 0.005034,
+   "p_60d": 0.015026,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-04-30",
+   "q_5d": 0.001811,
+   "p_5d": 0.001811,
+   "p_20d": 0.007223,
+   "p_60d": 0.021513,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-05-31",
+   "q_5d": 0.00262,
+   "p_5d": 0.00262,
+   "p_20d": 0.01044,
+   "p_60d": 0.030994,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-06-30",
+   "q_5d": 0.001628,
+   "p_5d": 0.001628,
+   "p_20d": 0.006495,
+   "p_60d": 0.01936,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-07-31",
+   "q_5d": 0.0014,
+   "p_5d": 0.0014,
+   "p_20d": 0.005589,
+   "p_60d": 0.016672,
+   "prod_p_20d": 0.012,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-08-31",
+   "q_5d": 0.001111,
+   "p_5d": 0.001111,
+   "p_20d": 0.004437,
+   "p_60d": 0.013251,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-09-30",
+   "q_5d": 0.002013,
+   "p_5d": 0.002013,
+   "p_20d": 0.008029,
+   "p_60d": 0.023895,
+   "prod_p_20d": 0.003,
+   "prod_p_60d": 0.004,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-10-31",
+   "q_5d": 0.000554,
+   "p_5d": 0.000554,
+   "p_20d": 0.002216,
+   "p_60d": 0.006632,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-11-30",
+   "q_5d": 0.000662,
+   "p_5d": 0.000662,
+   "p_20d": 0.002643,
+   "p_60d": 0.007909,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1986-12-31",
+   "q_5d": 0.001005,
+   "p_5d": 0.001005,
+   "p_20d": 0.004015,
+   "p_60d": 0.011998,
+   "prod_p_20d": 0.136,
+   "prod_p_60d": 0.009,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-01-31",
+   "q_5d": 0.001553,
+   "p_5d": 0.001553,
+   "p_20d": 0.006197,
+   "p_60d": 0.018477,
+   "prod_p_20d": 0.008,
+   "prod_p_60d": 0.007,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-02-28",
+   "q_5d": 0.001845,
+   "p_5d": 0.001845,
+   "p_20d": 0.007359,
+   "p_60d": 0.021915,
+   "prod_p_20d": 0.003,
+   "prod_p_60d": 0.007,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-03-31",
+   "q_5d": 0.002714,
+   "p_5d": 0.002714,
+   "p_20d": 0.010813,
+   "p_60d": 0.03209,
+   "prod_p_20d": 0.611,
+   "prod_p_60d": 0.7,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-04-30",
+   "q_5d": 0.002339,
+   "p_5d": 0.002339,
+   "p_20d": 0.009322,
+   "p_60d": 0.027706,
+   "prod_p_20d": 0.727,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-05-31",
+   "q_5d": 0.002339,
+   "p_5d": 0.002339,
+   "p_20d": 0.009322,
+   "p_60d": 0.027706,
+   "prod_p_20d": 0.777,
+   "prod_p_60d": 0.921,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-06-30",
+   "q_5d": 0.001968,
+   "p_5d": 0.001968,
+   "p_20d": 0.007849,
+   "p_60d": 0.023363,
+   "prod_p_20d": 0.518,
+   "prod_p_60d": 0.707,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-07-31",
+   "q_5d": 0.002052,
+   "p_5d": 0.002052,
+   "p_20d": 0.008183,
+   "p_60d": 0.02435,
+   "prod_p_20d": 0.069,
+   "prod_p_60d": 0.346,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-08-31",
+   "q_5d": 0.002545,
+   "p_5d": 0.002545,
+   "p_20d": 0.010141,
+   "p_60d": 0.030116,
+   "prod_p_20d": 0.75,
+   "prod_p_60d": 0.888,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-09-30",
+   "q_5d": 0.004513,
+   "p_5d": 0.004513,
+   "p_20d": 0.017931,
+   "p_60d": 0.052833,
+   "prod_p_20d": 0.742,
+   "prod_p_60d": 0.876,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-10-31",
+   "q_5d": 0.001327,
+   "p_5d": 0.001327,
+   "p_20d": 0.005296,
+   "p_60d": 0.015803,
+   "prod_p_20d": 0.795,
+   "prod_p_60d": 0.495,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-11-30",
+   "q_5d": 0.002868,
+   "p_5d": 0.002868,
+   "p_20d": 0.011424,
+   "p_60d": 0.033883,
+   "prod_p_20d": 0.738,
+   "prod_p_60d": 0.792,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1987-12-31",
+   "q_5d": 0.001471,
+   "p_5d": 0.001471,
+   "p_20d": 0.005871,
+   "p_60d": 0.01751,
+   "prod_p_20d": 0.752,
+   "prod_p_60d": 0.268,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-01-31",
+   "q_5d": 0.000623,
+   "p_5d": 0.000623,
+   "p_20d": 0.002489,
+   "p_60d": 0.007448,
+   "prod_p_20d": 0.501,
+   "prod_p_60d": 0.145,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-02-29",
+   "q_5d": 0.001008,
+   "p_5d": 0.001008,
+   "p_20d": 0.004024,
+   "p_60d": 0.012024,
+   "prod_p_20d": 0.349,
+   "prod_p_60d": 0.406,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-03-31",
+   "q_5d": 0.001362,
+   "p_5d": 0.001362,
+   "p_20d": 0.005436,
+   "p_60d": 0.016221,
+   "prod_p_20d": 0.587,
+   "prod_p_60d": 0.443,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-04-30",
+   "q_5d": 0.001654,
+   "p_5d": 0.001654,
+   "p_20d": 0.006599,
+   "p_60d": 0.019665,
+   "prod_p_20d": 0.368,
+   "prod_p_60d": 0.591,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-05-31",
+   "q_5d": 0.001702,
+   "p_5d": 0.001702,
+   "p_20d": 0.00679,
+   "p_60d": 0.020232,
+   "prod_p_20d": 0.602,
+   "prod_p_60d": 0.902,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-06-30",
+   "q_5d": 0.00202,
+   "p_5d": 0.00202,
+   "p_20d": 0.008055,
+   "p_60d": 0.02397,
+   "prod_p_20d": 0.843,
+   "prod_p_60d": 0.729,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-07-31",
+   "q_5d": 0.001783,
+   "p_5d": 0.001783,
+   "p_20d": 0.007114,
+   "p_60d": 0.02119,
+   "prod_p_20d": 0.655,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-08-31",
+   "q_5d": 0.002189,
+   "p_5d": 0.002189,
+   "p_20d": 0.008729,
+   "p_60d": 0.025959,
+   "prod_p_20d": 0.862,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-09-30",
+   "q_5d": 0.00248,
+   "p_5d": 0.00248,
+   "p_20d": 0.009882,
+   "p_60d": 0.029354,
+   "prod_p_20d": 0.859,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-10-31",
+   "q_5d": 0.002884,
+   "p_5d": 0.002884,
+   "p_20d": 0.011488,
+   "p_60d": 0.03407,
+   "prod_p_20d": 0.685,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-11-30",
+   "q_5d": 0.002703,
+   "p_5d": 0.002703,
+   "p_20d": 0.010767,
+   "p_60d": 0.031955,
+   "prod_p_20d": 0.658,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1988-12-31",
+   "q_5d": 0.003207,
+   "p_5d": 0.003207,
+   "p_20d": 0.012765,
+   "p_60d": 0.037808,
+   "prod_p_20d": 0.839,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-01-31",
+   "q_5d": 0.003669,
+   "p_5d": 0.003669,
+   "p_20d": 0.014597,
+   "p_60d": 0.043156,
+   "prod_p_20d": 0.719,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-02-28",
+   "q_5d": 0.003312,
+   "p_5d": 0.003312,
+   "p_20d": 0.013184,
+   "p_60d": 0.039032,
+   "prod_p_20d": 0.875,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-03-31",
+   "q_5d": 0.010505,
+   "p_5d": 0.010505,
+   "p_20d": 0.041362,
+   "p_60d": 0.119024,
+   "prod_p_20d": 0.754,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-04-30",
+   "q_5d": 0.010652,
+   "p_5d": 0.010652,
+   "p_20d": 0.041932,
+   "p_60d": 0.120594,
+   "prod_p_20d": 0.754,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-05-31",
+   "q_5d": 0.011527,
+   "p_5d": 0.011527,
+   "p_20d": 0.045318,
+   "p_60d": 0.129885,
+   "prod_p_20d": 0.848,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-06-30",
+   "q_5d": 0.005242,
+   "p_5d": 0.005242,
+   "p_20d": 0.020802,
+   "p_60d": 0.061118,
+   "prod_p_20d": 0.783,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-07-31",
+   "q_5d": 0.004293,
+   "p_5d": 0.004293,
+   "p_20d": 0.01706,
+   "p_60d": 0.050313,
+   "prod_p_20d": 0.725,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-08-31",
+   "q_5d": 0.004421,
+   "p_5d": 0.004421,
+   "p_20d": 0.017565,
+   "p_60d": 0.051776,
+   "prod_p_20d": 0.716,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-09-30",
+   "q_5d": 0.005061,
+   "p_5d": 0.005061,
+   "p_20d": 0.020091,
+   "p_60d": 0.05907,
+   "prod_p_20d": 0.773,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-10-31",
+   "q_5d": 0.00287,
+   "p_5d": 0.00287,
+   "p_20d": 0.011429,
+   "p_60d": 0.033897,
+   "prod_p_20d": 0.721,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-11-30",
+   "q_5d": 0.002512,
+   "p_5d": 0.002512,
+   "p_20d": 0.010011,
+   "p_60d": 0.029732,
+   "prod_p_20d": 0.521,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1989-12-31",
+   "q_5d": 0.002026,
+   "p_5d": 0.002026,
+   "p_20d": 0.008081,
+   "p_60d": 0.024049,
+   "prod_p_20d": 0.431,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-01-31",
+   "q_5d": 0.002688,
+   "p_5d": 0.002688,
+   "p_20d": 0.010709,
+   "p_60d": 0.031785,
+   "prod_p_20d": 0.519,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-02-28",
+   "q_5d": 0.002986,
+   "p_5d": 0.002986,
+   "p_20d": 0.01189,
+   "p_60d": 0.035246,
+   "prod_p_20d": 0.114,
+   "prod_p_60d": 0.757,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-03-31",
+   "q_5d": 0.002795,
+   "p_5d": 0.002795,
+   "p_20d": 0.011133,
+   "p_60d": 0.03303,
+   "prod_p_20d": 0.002,
+   "prod_p_60d": 0.016,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-04-30",
+   "q_5d": 0.002579,
+   "p_5d": 0.002579,
+   "p_20d": 0.010275,
+   "p_60d": 0.030509,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.021,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-05-31",
+   "q_5d": 0.002737,
+   "p_5d": 0.002737,
+   "p_20d": 0.010903,
+   "p_60d": 0.032353,
+   "prod_p_20d": 0.011,
+   "prod_p_60d": 0.572,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-06-30",
+   "q_5d": 0.002708,
+   "p_5d": 0.002708,
+   "p_20d": 0.010788,
+   "p_60d": 0.032017,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.339,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-07-31",
+   "q_5d": 0.003306,
+   "p_5d": 0.003306,
+   "p_20d": 0.01316,
+   "p_60d": 0.038963,
+   "prod_p_20d": 0.522,
+   "prod_p_60d": 0.923,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-08-31",
+   "q_5d": 0.003791,
+   "p_5d": 0.003791,
+   "p_20d": 0.015078,
+   "p_60d": 0.044556,
+   "prod_p_20d": 0.764,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-09-30",
+   "q_5d": 0.003554,
+   "p_5d": 0.003554,
+   "p_20d": 0.014141,
+   "p_60d": 0.041827,
+   "prod_p_20d": 0.724,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-10-31",
+   "q_5d": 0.00376,
+   "p_5d": 0.00376,
+   "p_20d": 0.014954,
+   "p_60d": 0.044194,
+   "prod_p_20d": 0.824,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-11-30",
+   "q_5d": 0.003461,
+   "p_5d": 0.003461,
+   "p_20d": 0.013771,
+   "p_60d": 0.040747,
+   "prod_p_20d": 0.677,
+   "prod_p_60d": 0.514,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1990-12-31",
+   "q_5d": 0.002506,
+   "p_5d": 0.002506,
+   "p_20d": 0.009986,
+   "p_60d": 0.029659,
+   "prod_p_20d": 0.685,
+   "prod_p_60d": 0.352,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-01-31",
+   "q_5d": 0.001971,
+   "p_5d": 0.001971,
+   "p_20d": 0.00786,
+   "p_60d": 0.023395,
+   "prod_p_20d": 0.74,
+   "prod_p_60d": 0.776,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-02-28",
+   "q_5d": 0.00129,
+   "p_5d": 0.00129,
+   "p_20d": 0.005149,
+   "p_60d": 0.015369,
+   "prod_p_20d": 0.609,
+   "prod_p_60d": 0.359,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-03-31",
+   "q_5d": 0.001018,
+   "p_5d": 0.001018,
+   "p_20d": 0.004066,
+   "p_60d": 0.012148,
+   "prod_p_20d": 0.223,
+   "prod_p_60d": 0.212,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-04-30",
+   "q_5d": 0.001127,
+   "p_5d": 0.001127,
+   "p_20d": 0.0045,
+   "p_60d": 0.01344,
+   "prod_p_20d": 0.167,
+   "prod_p_60d": 0.714,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-05-31",
+   "q_5d": 0.001075,
+   "p_5d": 0.001075,
+   "p_20d": 0.004292,
+   "p_60d": 0.012821,
+   "prod_p_20d": 0.103,
+   "prod_p_60d": 0.599,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-06-30",
+   "q_5d": 0.002465,
+   "p_5d": 0.002465,
+   "p_20d": 0.009823,
+   "p_60d": 0.029179,
+   "prod_p_20d": 0.618,
+   "prod_p_60d": 0.904,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-07-31",
+   "q_5d": 0.001461,
+   "p_5d": 0.001461,
+   "p_20d": 0.00583,
+   "p_60d": 0.017387,
+   "prod_p_20d": 0.09,
+   "prod_p_60d": 0.636,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-08-31",
+   "q_5d": 0.001856,
+   "p_5d": 0.001856,
+   "p_20d": 0.007405,
+   "p_60d": 0.02205,
+   "prod_p_20d": 0.038,
+   "prod_p_60d": 0.49,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-09-30",
+   "q_5d": 0.002379,
+   "p_5d": 0.002379,
+   "p_20d": 0.009483,
+   "p_60d": 0.028181,
+   "prod_p_20d": 0.151,
+   "prod_p_60d": 0.318,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-10-31",
+   "q_5d": 0.002181,
+   "p_5d": 0.002181,
+   "p_20d": 0.008694,
+   "p_60d": 0.025856,
+   "prod_p_20d": 0.049,
+   "prod_p_60d": 0.152,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-11-30",
+   "q_5d": 0.001981,
+   "p_5d": 0.001981,
+   "p_20d": 0.007899,
+   "p_60d": 0.02351,
+   "prod_p_20d": 0.037,
+   "prod_p_60d": 0.096,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1991-12-31",
+   "q_5d": 0.00199,
+   "p_5d": 0.00199,
+   "p_20d": 0.007936,
+   "p_60d": 0.02362,
+   "prod_p_20d": 0.075,
+   "prod_p_60d": 0.008,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-01-31",
+   "q_5d": 0.002055,
+   "p_5d": 0.002055,
+   "p_20d": 0.008193,
+   "p_60d": 0.02438,
+   "prod_p_20d": 0.019,
+   "prod_p_60d": 0.105,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-02-29",
+   "q_5d": 0.001854,
+   "p_5d": 0.001854,
+   "p_20d": 0.007394,
+   "p_60d": 0.022019,
+   "prod_p_20d": 0.026,
+   "prod_p_60d": 0.058,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-03-31",
+   "q_5d": 0.00207,
+   "p_5d": 0.00207,
+   "p_20d": 0.008254,
+   "p_60d": 0.024559,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.037,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-04-30",
+   "q_5d": 0.002151,
+   "p_5d": 0.002151,
+   "p_20d": 0.008575,
+   "p_60d": 0.025504,
+   "prod_p_20d": 0.007,
+   "prod_p_60d": 0.047,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-05-31",
+   "q_5d": 0.003094,
+   "p_5d": 0.003094,
+   "p_20d": 0.012317,
+   "p_60d": 0.036499,
+   "prod_p_20d": 0.042,
+   "prod_p_60d": 0.033,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-06-30",
+   "q_5d": 0.003566,
+   "p_5d": 0.003566,
+   "p_20d": 0.014186,
+   "p_60d": 0.041959,
+   "prod_p_20d": 0.015,
+   "prod_p_60d": 0.077,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-07-31",
+   "q_5d": 0.002712,
+   "p_5d": 0.002712,
+   "p_20d": 0.010806,
+   "p_60d": 0.032069,
+   "prod_p_20d": 0.007,
+   "prod_p_60d": 0.012,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-08-31",
+   "q_5d": 0.002497,
+   "p_5d": 0.002497,
+   "p_20d": 0.009952,
+   "p_60d": 0.029561,
+   "prod_p_20d": 0.017,
+   "prod_p_60d": 0.003,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-09-30",
+   "q_5d": 0.001953,
+   "p_5d": 0.001953,
+   "p_20d": 0.007787,
+   "p_60d": 0.023181,
+   "prod_p_20d": 0.03,
+   "prod_p_60d": 0.006,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-10-31",
+   "q_5d": 0.001613,
+   "p_5d": 0.001613,
+   "p_20d": 0.006438,
+   "p_60d": 0.019191,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.003,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-11-30",
+   "q_5d": 0.001635,
+   "p_5d": 0.001635,
+   "p_20d": 0.006522,
+   "p_60d": 0.019439,
+   "prod_p_20d": 0.004,
+   "prod_p_60d": 0.02,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1992-12-31",
+   "q_5d": 0.001128,
+   "p_5d": 0.001128,
+   "p_20d": 0.004504,
+   "p_60d": 0.013451,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.007,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-01-31",
+   "q_5d": 0.002257,
+   "p_5d": 0.002257,
+   "p_20d": 0.008997,
+   "p_60d": 0.02675,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.017,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-02-28",
+   "q_5d": 0.002998,
+   "p_5d": 0.002998,
+   "p_20d": 0.011939,
+   "p_60d": 0.035391,
+   "prod_p_20d": 0.043,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-03-31",
+   "q_5d": 0.001777,
+   "p_5d": 0.001777,
+   "p_20d": 0.00709,
+   "p_60d": 0.02112,
+   "prod_p_20d": 0.022,
+   "prod_p_60d": 0.003,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-04-30",
+   "q_5d": 0.002322,
+   "p_5d": 0.002322,
+   "p_20d": 0.009257,
+   "p_60d": 0.027516,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-05-31",
+   "q_5d": 0.003136,
+   "p_5d": 0.003136,
+   "p_20d": 0.012487,
+   "p_60d": 0.036995,
+   "prod_p_20d": 0.01,
+   "prod_p_60d": 0.003,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-06-30",
+   "q_5d": 0.002156,
+   "p_5d": 0.002156,
+   "p_20d": 0.008596,
+   "p_60d": 0.025568,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.012,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-07-31",
+   "q_5d": 0.003035,
+   "p_5d": 0.003035,
+   "p_20d": 0.012084,
+   "p_60d": 0.035815,
+   "prod_p_20d": 0.012,
+   "prod_p_60d": 0.003,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-08-31",
+   "q_5d": 0.003235,
+   "p_5d": 0.003235,
+   "p_20d": 0.012877,
+   "p_60d": 0.038135,
+   "prod_p_20d": 0.004,
+   "prod_p_60d": 0.009,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-09-30",
+   "q_5d": 0.003845,
+   "p_5d": 0.003845,
+   "p_20d": 0.015291,
+   "p_60d": 0.045175,
+   "prod_p_20d": 0.004,
+   "prod_p_60d": 0.016,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-10-31",
+   "q_5d": 0.002424,
+   "p_5d": 0.002424,
+   "p_20d": 0.009663,
+   "p_60d": 0.028709,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.007,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-11-30",
+   "q_5d": 0.006076,
+   "p_5d": 0.006076,
+   "p_20d": 0.024084,
+   "p_60d": 0.070524,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.01,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1993-12-31",
+   "q_5d": 0.00246,
+   "p_5d": 0.00246,
+   "p_20d": 0.009803,
+   "p_60d": 0.029122,
+   "prod_p_20d": 0.012,
+   "prod_p_60d": 0.006,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-01-31",
+   "q_5d": 0.003445,
+   "p_5d": 0.003445,
+   "p_20d": 0.013709,
+   "p_60d": 0.040566,
+   "prod_p_20d": 0.022,
+   "prod_p_60d": 0.031,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-02-28",
+   "q_5d": 0.007446,
+   "p_5d": 0.007446,
+   "p_20d": 0.029453,
+   "p_60d": 0.085781,
+   "prod_p_20d": 0.036,
+   "prod_p_60d": 0.026,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-03-31",
+   "q_5d": 0.013509,
+   "p_5d": 0.013509,
+   "p_20d": 0.052951,
+   "p_60d": 0.150591,
+   "prod_p_20d": 0.093,
+   "prod_p_60d": 0.038,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-04-30",
+   "q_5d": 0.003835,
+   "p_5d": 0.003835,
+   "p_20d": 0.015251,
+   "p_60d": 0.045059,
+   "prod_p_20d": 0.011,
+   "prod_p_60d": 0.013,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-05-31",
+   "q_5d": 0.005212,
+   "p_5d": 0.005212,
+   "p_20d": 0.020686,
+   "p_60d": 0.060783,
+   "prod_p_20d": 0.008,
+   "prod_p_60d": 0.02,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-06-30",
+   "q_5d": 0.011169,
+   "p_5d": 0.011169,
+   "p_20d": 0.043935,
+   "p_60d": 0.126098,
+   "prod_p_20d": 0.183,
+   "prod_p_60d": 0.104,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-07-31",
+   "q_5d": 0.006032,
+   "p_5d": 0.006032,
+   "p_20d": 0.023911,
+   "p_60d": 0.07003,
+   "prod_p_20d": 0.013,
+   "prod_p_60d": 0.019,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-08-31",
+   "q_5d": 0.007948,
+   "p_5d": 0.007948,
+   "p_20d": 0.031415,
+   "p_60d": 0.091315,
+   "prod_p_20d": 0.011,
+   "prod_p_60d": 0.031,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-09-30",
+   "q_5d": 0.009747,
+   "p_5d": 0.009747,
+   "p_20d": 0.038421,
+   "p_60d": 0.110891,
+   "prod_p_20d": 0.013,
+   "prod_p_60d": 0.048,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-10-31",
+   "q_5d": 0.007673,
+   "p_5d": 0.007673,
+   "p_20d": 0.03034,
+   "p_60d": 0.088286,
+   "prod_p_20d": 0.025,
+   "prod_p_60d": 0.029,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-11-30",
+   "q_5d": 0.012596,
+   "p_5d": 0.012596,
+   "p_20d": 0.049439,
+   "p_60d": 0.141105,
+   "prod_p_20d": 0.024,
+   "prod_p_60d": 0.085,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1994-12-31",
+   "q_5d": 0.005641,
+   "p_5d": 0.005641,
+   "p_20d": 0.022376,
+   "p_60d": 0.065636,
+   "prod_p_20d": 0.021,
+   "prod_p_60d": 0.126,
+   "oos_p_20d": null
+  },
+  {
+   "date": "1995-01-31",
+   "q_5d": 0.007534,
+   "p_5d": 0.007534,
+   "p_20d": 0.029799,
+   "p_60d": 0.086758,
+   "prod_p_20d": 0.027,
+   "prod_p_60d": 0.159,
+   "oos_p_20d": 0.023375
+  },
+  {
+   "date": "1995-02-28",
+   "q_5d": 0.008195,
+   "p_5d": 0.008195,
+   "p_20d": 0.032379,
+   "p_60d": 0.094024,
+   "prod_p_20d": 0.07,
+   "prod_p_60d": 0.209,
+   "oos_p_20d": 0.021436
+  },
+  {
+   "date": "1995-03-31",
+   "q_5d": 0.008774,
+   "p_5d": 0.008774,
+   "p_20d": 0.034635,
+   "p_60d": 0.100348,
+   "prod_p_20d": 0.215,
+   "prod_p_60d": 0.105,
+   "oos_p_20d": 0.020028
+  },
+  {
+   "date": "1995-04-30",
+   "q_5d": 0.004253,
+   "p_5d": 0.004253,
+   "p_20d": 0.016905,
+   "p_60d": 0.049864,
+   "prod_p_20d": 0.015,
+   "prod_p_60d": 0.06,
+   "oos_p_20d": 0.018841
+  },
+  {
+   "date": "1995-05-31",
+   "q_5d": 0.005663,
+   "p_5d": 0.005663,
+   "p_20d": 0.022461,
+   "p_60d": 0.065882,
+   "prod_p_20d": 0.035,
+   "prod_p_60d": 0.074,
+   "oos_p_20d": 0.018922
+  },
+  {
+   "date": "1995-06-30",
+   "q_5d": 0.003128,
+   "p_5d": 0.003128,
+   "p_20d": 0.012453,
+   "p_60d": 0.036897,
+   "prod_p_20d": 0.015,
+   "prod_p_60d": 0.066,
+   "oos_p_20d": 0.017287
+  },
+  {
+   "date": "1995-07-31",
+   "q_5d": 0.008673,
+   "p_5d": 0.008673,
+   "p_20d": 0.034242,
+   "p_60d": 0.099248,
+   "prod_p_20d": 0.019,
+   "prod_p_60d": 0.032,
+   "oos_p_20d": 0.021686
+  },
+  {
+   "date": "1995-08-31",
+   "q_5d": 0.004086,
+   "p_5d": 0.004086,
+   "p_20d": 0.016244,
+   "p_60d": 0.047944,
+   "prod_p_20d": 0.115,
+   "prod_p_60d": 0.018,
+   "oos_p_20d": 0.017464
+  },
+  {
+   "date": "1995-09-30",
+   "q_5d": 0.004947,
+   "p_5d": 0.004947,
+   "p_20d": 0.019642,
+   "p_60d": 0.057776,
+   "prod_p_20d": 0.033,
+   "prod_p_60d": 0.188,
+   "oos_p_20d": 0.019089
+  },
+  {
+   "date": "1995-10-31",
+   "q_5d": 0.0056,
+   "p_5d": 0.0056,
+   "p_20d": 0.022212,
+   "p_60d": 0.065167,
+   "prod_p_20d": 0.042,
+   "prod_p_60d": 0.181,
+   "oos_p_20d": 0.019457
+  },
+  {
+   "date": "1995-11-30",
+   "q_5d": 0.003393,
+   "p_5d": 0.003393,
+   "p_20d": 0.013503,
+   "p_60d": 0.039964,
+   "prod_p_20d": 0.03,
+   "prod_p_60d": 0.15,
+   "oos_p_20d": 0.017476
+  },
+  {
+   "date": "1995-12-31",
+   "q_5d": 0.005338,
+   "p_5d": 0.005338,
+   "p_20d": 0.021183,
+   "p_60d": 0.062213,
+   "prod_p_20d": 0.036,
+   "prod_p_60d": 0.068,
+   "oos_p_20d": 0.018424
+  },
+  {
+   "date": "1996-01-31",
+   "q_5d": 0.005269,
+   "p_5d": 0.005269,
+   "p_20d": 0.020908,
+   "p_60d": 0.061423,
+   "prod_p_20d": 0.049,
+   "prod_p_60d": 0.117,
+   "oos_p_20d": 0.01541
+  },
+  {
+   "date": "1996-02-29",
+   "q_5d": 0.008247,
+   "p_5d": 0.008247,
+   "p_20d": 0.032582,
+   "p_60d": 0.094597,
+   "prod_p_20d": 0.111,
+   "prod_p_60d": 0.239,
+   "oos_p_20d": 0.016252
+  },
+  {
+   "date": "1996-03-31",
+   "q_5d": 0.007748,
+   "p_5d": 0.007748,
+   "p_20d": 0.030634,
+   "p_60d": 0.089116,
+   "prod_p_20d": 0.044,
+   "prod_p_60d": 0.185,
+   "oos_p_20d": 0.016825
+  },
+  {
+   "date": "1996-04-30",
+   "q_5d": 0.00456,
+   "p_5d": 0.00456,
+   "p_20d": 0.018115,
+   "p_60d": 0.053366,
+   "prod_p_20d": 0.107,
+   "prod_p_60d": 0.177,
+   "oos_p_20d": 0.017063
+  },
+  {
+   "date": "1996-05-31",
+   "q_5d": 0.0041,
+   "p_5d": 0.0041,
+   "p_20d": 0.016301,
+   "p_60d": 0.048109,
+   "prod_p_20d": 0.039,
+   "prod_p_60d": 0.078,
+   "oos_p_20d": 0.017583
+  },
+  {
+   "date": "1996-06-30",
+   "q_5d": 0.004483,
+   "p_5d": 0.004483,
+   "p_20d": 0.017814,
+   "p_60d": 0.052494,
+   "prod_p_20d": 0.008,
+   "prod_p_60d": 0.071,
+   "oos_p_20d": 0.018583
+  },
+  {
+   "date": "1996-07-31",
+   "q_5d": 0.011799,
+   "p_5d": 0.011799,
+   "p_20d": 0.046367,
+   "p_60d": 0.132751,
+   "prod_p_20d": 0.123,
+   "prod_p_60d": 0.32,
+   "oos_p_20d": 0.017693
+  },
+  {
+   "date": "1996-08-31",
+   "q_5d": 0.007264,
+   "p_5d": 0.007264,
+   "p_20d": 0.02874,
+   "p_60d": 0.083765,
+   "prod_p_20d": 0.027,
+   "prod_p_60d": 0.083,
+   "oos_p_20d": 0.018771
+  },
+  {
+   "date": "1996-09-30",
+   "q_5d": 0.009572,
+   "p_5d": 0.009572,
+   "p_20d": 0.037742,
+   "p_60d": 0.109008,
+   "prod_p_20d": 0.099,
+   "prod_p_60d": 0.249,
+   "oos_p_20d": 0.018715
+  },
+  {
+   "date": "1996-10-31",
+   "q_5d": 0.009057,
+   "p_5d": 0.009057,
+   "p_20d": 0.03574,
+   "p_60d": 0.103433,
+   "prod_p_20d": 0.103,
+   "prod_p_60d": 0.307,
+   "oos_p_20d": 0.018279
+  },
+  {
+   "date": "1996-11-30",
+   "q_5d": 0.006611,
+   "p_5d": 0.006611,
+   "p_20d": 0.026183,
+   "p_60d": 0.076511,
+   "prod_p_20d": 0.07,
+   "prod_p_60d": 0.217,
+   "oos_p_20d": 0.016779
+  },
+  {
+   "date": "1996-12-31",
+   "q_5d": 0.0117,
+   "p_5d": 0.0117,
+   "p_20d": 0.045984,
+   "p_60d": 0.131706,
+   "prod_p_20d": 0.277,
+   "prod_p_60d": 0.586,
+   "oos_p_20d": 0.016925
+  },
+  {
+   "date": "1997-01-31",
+   "q_5d": 0.004918,
+   "p_5d": 0.004918,
+   "p_20d": 0.019529,
+   "p_60d": 0.05745,
+   "prod_p_20d": 0.218,
+   "prod_p_60d": 0.278,
+   "oos_p_20d": 0.014103
+  },
+  {
+   "date": "1997-02-28",
+   "q_5d": 0.006094,
+   "p_5d": 0.006094,
+   "p_20d": 0.024152,
+   "p_60d": 0.070721,
+   "prod_p_20d": 0.177,
+   "prod_p_60d": 0.492,
+   "oos_p_20d": 0.014728
+  },
+  {
+   "date": "1997-03-31",
+   "q_5d": 0.012248,
+   "p_5d": 0.012248,
+   "p_20d": 0.0481,
+   "p_60d": 0.137471,
+   "prod_p_20d": 0.367,
+   "prod_p_60d": 0.716,
+   "oos_p_20d": 0.015234
+  },
+  {
+   "date": "1997-04-30",
+   "q_5d": 0.006524,
+   "p_5d": 0.006524,
+   "p_20d": 0.025841,
+   "p_60d": 0.075537,
+   "prod_p_20d": 0.064,
+   "prod_p_60d": 0.388,
+   "oos_p_20d": 0.01463
+  },
+  {
+   "date": "1997-05-31",
+   "q_5d": 0.006592,
+   "p_5d": 0.006592,
+   "p_20d": 0.026109,
+   "p_60d": 0.076299,
+   "prod_p_20d": 0.214,
+   "prod_p_60d": 0.28,
+   "oos_p_20d": 0.013758
+  },
+  {
+   "date": "1997-06-30",
+   "q_5d": 0.010947,
+   "p_5d": 0.010947,
+   "p_20d": 0.043074,
+   "p_60d": 0.123736,
+   "prod_p_20d": 0.217,
+   "prod_p_60d": 0.638,
+   "oos_p_20d": 0.014917
+  },
+  {
+   "date": "1997-07-31",
+   "q_5d": 0.006163,
+   "p_5d": 0.006163,
+   "p_20d": 0.024425,
+   "p_60d": 0.071501,
+   "prod_p_20d": 0.22,
+   "prod_p_60d": 0.414,
+   "oos_p_20d": 0.013578
+  },
+  {
+   "date": "1997-08-31",
+   "q_5d": 0.009212,
+   "p_5d": 0.009212,
+   "p_20d": 0.036343,
+   "p_60d": 0.105115,
+   "prod_p_20d": 0.237,
+   "prod_p_60d": 0.502,
+   "oos_p_20d": 0.013228
+  },
+  {
+   "date": "1997-09-30",
+   "q_5d": 0.008631,
+   "p_5d": 0.008631,
+   "p_20d": 0.034078,
+   "p_60d": 0.09879,
+   "prod_p_20d": 0.12,
+   "prod_p_60d": 0.557,
+   "oos_p_20d": 0.014721
+  },
+  {
+   "date": "1997-10-31",
+   "q_5d": 0.013065,
+   "p_5d": 0.013065,
+   "p_20d": 0.051244,
+   "p_60d": 0.14599,
+   "prod_p_20d": 0.499,
+   "prod_p_60d": 0.856,
+   "oos_p_20d": 0.013726
+  },
+  {
+   "date": "1997-11-30",
+   "q_5d": 0.00992,
+   "p_5d": 0.00992,
+   "p_20d": 0.039092,
+   "p_60d": 0.112751,
+   "prod_p_20d": 0.184,
+   "prod_p_60d": 0.327,
+   "oos_p_20d": 0.014365
+  },
+  {
+   "date": "1997-12-31",
+   "q_5d": 0.007179,
+   "p_5d": 0.007179,
+   "p_20d": 0.028407,
+   "p_60d": 0.082824,
+   "prod_p_20d": 0.024,
+   "prod_p_60d": 0.477,
+   "oos_p_20d": 0.015068
+  },
+  {
+   "date": "1998-01-31",
+   "q_5d": 0.00566,
+   "p_5d": 0.00566,
+   "p_20d": 0.022447,
+   "p_60d": 0.065842,
+   "prod_p_20d": 0.052,
+   "prod_p_60d": 0.556,
+   "oos_p_20d": 0.012409
+  },
+  {
+   "date": "1998-02-28",
+   "q_5d": 0.005996,
+   "p_5d": 0.005996,
+   "p_20d": 0.023769,
+   "p_60d": 0.069625,
+   "prod_p_20d": 0.1,
+   "prod_p_60d": 0.451,
+   "oos_p_20d": 0.012096
+  },
+  {
+   "date": "1998-03-31",
+   "q_5d": 0.01017,
+   "p_5d": 0.01017,
+   "p_20d": 0.040063,
+   "p_60d": 0.115437,
+   "prod_p_20d": 0.639,
+   "prod_p_60d": 0.489,
+   "oos_p_20d": 0.010541
+  },
+  {
+   "date": "1998-04-30",
+   "q_5d": 0.005469,
+   "p_5d": 0.005469,
+   "p_20d": 0.021699,
+   "p_60d": 0.063694,
+   "prod_p_20d": 0.089,
+   "prod_p_60d": 0.691,
+   "oos_p_20d": 0.012677
+  },
+  {
+   "date": "1998-05-31",
+   "q_5d": 0.009099,
+   "p_5d": 0.009099,
+   "p_20d": 0.035903,
+   "p_60d": 0.103887,
+   "prod_p_20d": 0.526,
+   "prod_p_60d": 0.725,
+   "oos_p_20d": 0.01107
+  },
+  {
+   "date": "1998-06-30",
+   "q_5d": 0.010891,
+   "p_5d": 0.010891,
+   "p_20d": 0.042859,
+   "p_60d": 0.123144,
+   "prod_p_20d": 0.187,
+   "prod_p_60d": 0.89,
+   "oos_p_20d": 0.010517
+  },
+  {
+   "date": "1998-07-31",
+   "q_5d": 0.011973,
+   "p_5d": 0.011973,
+   "p_20d": 0.047039,
+   "p_60d": 0.134582,
+   "prod_p_20d": 0.561,
+   "prod_p_60d": 0.642,
+   "oos_p_20d": 0.00973
+  },
+  {
+   "date": "1998-08-31",
+   "q_5d": 0.013833,
+   "p_5d": 0.013833,
+   "p_20d": 0.054195,
+   "p_60d": 0.153934,
+   "prod_p_20d": 0.93,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": 0.007918
+  },
+  {
+   "date": "1998-09-30",
+   "q_5d": 0.006791,
+   "p_5d": 0.006791,
+   "p_20d": 0.026889,
+   "p_60d": 0.078518,
+   "prod_p_20d": 0.93,
+   "prod_p_60d": 0.785,
+   "oos_p_20d": 0.008181
+  },
+  {
+   "date": "1998-10-31",
+   "q_5d": 0.004662,
+   "p_5d": 0.004662,
+   "p_20d": 0.018516,
+   "p_60d": 0.054527,
+   "prod_p_20d": 0.187,
+   "prod_p_60d": 0.008,
+   "oos_p_20d": 0.009223
+  },
+  {
+   "date": "1998-11-30",
+   "q_5d": 0.004115,
+   "p_5d": 0.004115,
+   "p_20d": 0.016359,
+   "p_60d": 0.048278,
+   "prod_p_20d": 0.066,
+   "prod_p_60d": 0.067,
+   "oos_p_20d": 0.009773
+  },
+  {
+   "date": "1998-12-31",
+   "q_5d": 0.002633,
+   "p_5d": 0.002633,
+   "p_20d": 0.010491,
+   "p_60d": 0.031144,
+   "prod_p_20d": 0.247,
+   "prod_p_60d": 0.01,
+   "oos_p_20d": 0.010083
+  },
+  {
+   "date": "1999-01-31",
+   "q_5d": 0.00274,
+   "p_5d": 0.00274,
+   "p_20d": 0.010914,
+   "p_60d": 0.032386,
+   "prod_p_20d": 0.103,
+   "prod_p_60d": 0.02,
+   "oos_p_20d": 0.015967
+  },
+  {
+   "date": "1999-02-28",
+   "q_5d": 0.004373,
+   "p_5d": 0.004373,
+   "p_20d": 0.017378,
+   "p_60d": 0.051232,
+   "prod_p_20d": 0.059,
+   "prod_p_60d": 0.066,
+   "oos_p_20d": 0.018643
+  },
+  {
+   "date": "1999-03-31",
+   "q_5d": 0.002623,
+   "p_5d": 0.002623,
+   "p_20d": 0.010452,
+   "p_60d": 0.031029,
+   "prod_p_20d": 0.012,
+   "prod_p_60d": 0.055,
+   "oos_p_20d": 0.015094
+  },
+  {
+   "date": "1999-04-30",
+   "q_5d": 0.003033,
+   "p_5d": 0.003033,
+   "p_20d": 0.012078,
+   "p_60d": 0.035797,
+   "prod_p_20d": 0.071,
+   "prod_p_60d": 0.226,
+   "oos_p_20d": 0.016048
+  },
+  {
+   "date": "1999-05-31",
+   "q_5d": 0.004117,
+   "p_5d": 0.004117,
+   "p_20d": 0.016365,
+   "p_60d": 0.048295,
+   "prod_p_20d": 0.024,
+   "prod_p_60d": 0.153,
+   "oos_p_20d": 0.017746
+  },
+  {
+   "date": "1999-06-30",
+   "q_5d": 0.002507,
+   "p_5d": 0.002507,
+   "p_20d": 0.009989,
+   "p_60d": 0.029667,
+   "prod_p_20d": 0.056,
+   "prod_p_60d": 0.108,
+   "oos_p_20d": 0.015307
+  },
+  {
+   "date": "1999-07-31",
+   "q_5d": 0.003972,
+   "p_5d": 0.003972,
+   "p_20d": 0.015795,
+   "p_60d": 0.046639,
+   "prod_p_20d": 0.108,
+   "prod_p_60d": 0.04,
+   "oos_p_20d": 0.01803
+  },
+  {
+   "date": "1999-08-31",
+   "q_5d": 0.005777,
+   "p_5d": 0.005777,
+   "p_20d": 0.022909,
+   "p_60d": 0.067165,
+   "prod_p_20d": 0.201,
+   "prod_p_60d": 0.128,
+   "oos_p_20d": 0.020733
+  },
+  {
+   "date": "1999-09-30",
+   "q_5d": 0.006642,
+   "p_5d": 0.006642,
+   "p_20d": 0.026305,
+   "p_60d": 0.076858,
+   "prod_p_20d": 0.076,
+   "prod_p_60d": 0.029,
+   "oos_p_20d": 0.02165
+  },
+  {
+   "date": "1999-10-31",
+   "q_5d": 0.003996,
+   "p_5d": 0.003996,
+   "p_20d": 0.01589,
+   "p_60d": 0.046917,
+   "prod_p_20d": 0.055,
+   "prod_p_60d": 0.023,
+   "oos_p_20d": 0.01828
+  },
+  {
+   "date": "1999-11-30",
+   "q_5d": 0.004793,
+   "p_5d": 0.004793,
+   "p_20d": 0.019034,
+   "p_60d": 0.056023,
+   "prod_p_20d": 0.133,
+   "prod_p_60d": 0.138,
+   "oos_p_20d": 0.019329
+  },
+  {
+   "date": "1999-12-31",
+   "q_5d": 0.004959,
+   "p_5d": 0.004959,
+   "p_20d": 0.019689,
+   "p_60d": 0.057913,
+   "prod_p_20d": 0.059,
+   "prod_p_60d": 0.041,
+   "oos_p_20d": 0.019119
+  },
+  {
+   "date": "2000-01-31",
+   "q_5d": 0.009401,
+   "p_5d": 0.009401,
+   "p_20d": 0.037076,
+   "p_60d": 0.107155,
+   "prod_p_20d": 0.293,
+   "prod_p_60d": 0.189,
+   "oos_p_20d": 0.019809
+  },
+  {
+   "date": "2000-02-29",
+   "q_5d": 0.010201,
+   "p_5d": 0.010201,
+   "p_20d": 0.040185,
+   "p_60d": 0.115775,
+   "prod_p_20d": 0.232,
+   "prod_p_60d": 0.159,
+   "oos_p_20d": 0.020388
+  },
+  {
+   "date": "2000-03-31",
+   "q_5d": 0.008052,
+   "p_5d": 0.008052,
+   "p_20d": 0.031819,
+   "p_60d": 0.092453,
+   "prod_p_20d": 0.596,
+   "prod_p_60d": 0.134,
+   "oos_p_20d": 0.017837
+  },
+  {
+   "date": "2000-04-30",
+   "q_5d": 0.0084,
+   "p_5d": 0.0084,
+   "p_20d": 0.03318,
+   "p_60d": 0.096274,
+   "prod_p_20d": 0.1,
+   "prod_p_60d": 0.112,
+   "oos_p_20d": 0.018724
+  },
+  {
+   "date": "2000-05-31",
+   "q_5d": 0.007271,
+   "p_5d": 0.007271,
+   "p_20d": 0.028767,
+   "p_60d": 0.083842,
+   "prod_p_20d": 0.61,
+   "prod_p_60d": 0.146,
+   "oos_p_20d": 0.017165
+  },
+  {
+   "date": "2000-06-30",
+   "q_5d": 0.006217,
+   "p_5d": 0.006217,
+   "p_20d": 0.024638,
+   "p_60d": 0.072108,
+   "prod_p_20d": 0.042,
+   "prod_p_60d": 0.247,
+   "oos_p_20d": 0.016857
+  },
+  {
+   "date": "2000-07-31",
+   "q_5d": 0.004182,
+   "p_5d": 0.004182,
+   "p_20d": 0.016625,
+   "p_60d": 0.04905,
+   "prod_p_20d": 0.147,
+   "prod_p_60d": 0.094,
+   "oos_p_20d": 0.014412
+  },
+  {
+   "date": "2000-08-31",
+   "q_5d": 0.003086,
+   "p_5d": 0.003086,
+   "p_20d": 0.012287,
+   "p_60d": 0.036411,
+   "prod_p_20d": 0.224,
+   "prod_p_60d": 0.041,
+   "oos_p_20d": 0.012829
+  },
+  {
+   "date": "2000-09-30",
+   "q_5d": 0.004637,
+   "p_5d": 0.004637,
+   "p_20d": 0.018418,
+   "p_60d": 0.054243,
+   "prod_p_20d": 0.199,
+   "prod_p_60d": 0.017,
+   "oos_p_20d": 0.014789
+  },
+  {
+   "date": "2000-10-31",
+   "q_5d": 0.005355,
+   "p_5d": 0.005355,
+   "p_20d": 0.021248,
+   "p_60d": 0.062399,
+   "prod_p_20d": 0.077,
+   "prod_p_60d": 0.046,
+   "oos_p_20d": 0.015656
+  },
+  {
+   "date": "2000-11-30",
+   "q_5d": 0.006739,
+   "p_5d": 0.006739,
+   "p_20d": 0.026683,
+   "p_60d": 0.077932,
+   "prod_p_20d": 0.762,
+   "prod_p_60d": 0.047,
+   "oos_p_20d": 0.016625
+  },
+  {
+   "date": "2000-12-31",
+   "q_5d": 0.003737,
+   "p_5d": 0.003737,
+   "p_20d": 0.014866,
+   "p_60d": 0.043937,
+   "prod_p_20d": 0.083,
+   "prod_p_60d": 0.007,
+   "oos_p_20d": 0.013695
+  },
+  {
+   "date": "2001-01-31",
+   "q_5d": 0.002731,
+   "p_5d": 0.002731,
+   "p_20d": 0.01088,
+   "p_60d": 0.032286,
+   "prod_p_20d": 0.192,
+   "prod_p_60d": 0.008,
+   "oos_p_20d": 0.014962
+  },
+  {
+   "date": "2001-02-28",
+   "q_5d": 0.003174,
+   "p_5d": 0.003174,
+   "p_20d": 0.012636,
+   "p_60d": 0.037431,
+   "prod_p_20d": 0.109,
+   "prod_p_60d": 0.009,
+   "oos_p_20d": 0.016933
+  },
+  {
+   "date": "2001-03-31",
+   "q_5d": 0.002929,
+   "p_5d": 0.002929,
+   "p_20d": 0.011663,
+   "p_60d": 0.034582,
+   "prod_p_20d": 0.202,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": 0.015649
+  },
+  {
+   "date": "2001-04-30",
+   "q_5d": 0.00345,
+   "p_5d": 0.00345,
+   "p_20d": 0.01373,
+   "p_60d": 0.040628,
+   "prod_p_20d": 0.019,
+   "prod_p_60d": 0.011,
+   "oos_p_20d": 0.016882
+  },
+  {
+   "date": "2001-05-31",
+   "q_5d": 0.002635,
+   "p_5d": 0.002635,
+   "p_20d": 0.010497,
+   "p_60d": 0.03116,
+   "prod_p_20d": 0.111,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": 0.013852
+  },
+  {
+   "date": "2001-06-30",
+   "q_5d": 0.002166,
+   "p_5d": 0.002166,
+   "p_20d": 0.008636,
+   "p_60d": 0.025684,
+   "prod_p_20d": 0.062,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.012309
+  },
+  {
+   "date": "2001-07-31",
+   "q_5d": 0.004146,
+   "p_5d": 0.004146,
+   "p_20d": 0.01648,
+   "p_60d": 0.048629,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": 0.0189
+  },
+  {
+   "date": "2001-08-31",
+   "q_5d": 0.005543,
+   "p_5d": 0.005543,
+   "p_20d": 0.021987,
+   "p_60d": 0.064523,
+   "prod_p_20d": 0.105,
+   "prod_p_60d": 0.003,
+   "oos_p_20d": 0.022496
+  },
+  {
+   "date": "2001-09-30",
+   "q_5d": 0.006953,
+   "p_5d": 0.006953,
+   "p_20d": 0.027524,
+   "p_60d": 0.080319,
+   "prod_p_20d": 0.183,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.026131
+  },
+  {
+   "date": "2001-10-31",
+   "q_5d": 0.004866,
+   "p_5d": 0.004866,
+   "p_20d": 0.019323,
+   "p_60d": 0.056856,
+   "prod_p_20d": 0.258,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.021422
+  },
+  {
+   "date": "2001-11-30",
+   "q_5d": 0.002912,
+   "p_5d": 0.002912,
+   "p_20d": 0.011596,
+   "p_60d": 0.034386,
+   "prod_p_20d": 0.014,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.015257
+  },
+  {
+   "date": "2001-12-31",
+   "q_5d": 0.001716,
+   "p_5d": 0.001716,
+   "p_20d": 0.006848,
+   "p_60d": 0.020404,
+   "prod_p_20d": 0.037,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.011332
+  },
+  {
+   "date": "2002-01-31",
+   "q_5d": 0.001884,
+   "p_5d": 0.001884,
+   "p_20d": 0.007515,
+   "p_60d": 0.022377,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.010786
+  },
+  {
+   "date": "2002-02-28",
+   "q_5d": 0.002376,
+   "p_5d": 0.002376,
+   "p_20d": 0.009469,
+   "p_60d": 0.028138,
+   "prod_p_20d": 0.002,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.012495
+  },
+  {
+   "date": "2002-03-31",
+   "q_5d": 0.002267,
+   "p_5d": 0.002267,
+   "p_20d": 0.009038,
+   "p_60d": 0.026871,
+   "prod_p_20d": 0.017,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.011208
+  },
+  {
+   "date": "2002-04-30",
+   "q_5d": 0.003314,
+   "p_5d": 0.003314,
+   "p_20d": 0.013189,
+   "p_60d": 0.039048,
+   "prod_p_20d": 0.018,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.014951
+  },
+  {
+   "date": "2002-05-31",
+   "q_5d": 0.002405,
+   "p_5d": 0.002405,
+   "p_20d": 0.009585,
+   "p_60d": 0.028479,
+   "prod_p_20d": 0.007,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.012138
+  },
+  {
+   "date": "2002-06-30",
+   "q_5d": 0.004635,
+   "p_5d": 0.004635,
+   "p_20d": 0.01841,
+   "p_60d": 0.054219,
+   "prod_p_20d": 0.15,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.017197
+  },
+  {
+   "date": "2002-07-31",
+   "q_5d": 0.003598,
+   "p_5d": 0.003598,
+   "p_20d": 0.014315,
+   "p_60d": 0.042334,
+   "prod_p_20d": 0.179,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.015503
+  },
+  {
+   "date": "2002-08-31",
+   "q_5d": 0.004458,
+   "p_5d": 0.004458,
+   "p_20d": 0.017712,
+   "p_60d": 0.052202,
+   "prod_p_20d": 0.246,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.01734
+  },
+  {
+   "date": "2002-09-30",
+   "q_5d": 0.005612,
+   "p_5d": 0.005612,
+   "p_20d": 0.022258,
+   "p_60d": 0.0653,
+   "prod_p_20d": 0.254,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.019567
+  },
+  {
+   "date": "2002-10-31",
+   "q_5d": 0.003688,
+   "p_5d": 0.003688,
+   "p_20d": 0.014672,
+   "p_60d": 0.043373,
+   "prod_p_20d": 0.172,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.016007
+  },
+  {
+   "date": "2002-11-30",
+   "q_5d": 0.002311,
+   "p_5d": 0.002311,
+   "p_20d": 0.009212,
+   "p_60d": 0.027383,
+   "prod_p_20d": 0.061,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.012027
+  },
+  {
+   "date": "2002-12-31",
+   "q_5d": 0.003351,
+   "p_5d": 0.003351,
+   "p_20d": 0.013338,
+   "p_60d": 0.039482,
+   "prod_p_20d": 0.212,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.014747
+  },
+  {
+   "date": "2003-01-31",
+   "q_5d": 0.003801,
+   "p_5d": 0.003801,
+   "p_20d": 0.015119,
+   "p_60d": 0.044674,
+   "prod_p_20d": 0.093,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.013975
+  },
+  {
+   "date": "2003-02-28",
+   "q_5d": 0.001807,
+   "p_5d": 0.001807,
+   "p_20d": 0.00721,
+   "p_60d": 0.021474,
+   "prod_p_20d": 0.13,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.008639
+  },
+  {
+   "date": "2003-03-31",
+   "q_5d": 0.002665,
+   "p_5d": 0.002665,
+   "p_20d": 0.010617,
+   "p_60d": 0.031513,
+   "prod_p_20d": 0.138,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.010699
+  },
+  {
+   "date": "2003-04-30",
+   "q_5d": 0.000925,
+   "p_5d": 0.000925,
+   "p_20d": 0.003694,
+   "p_60d": 0.011041,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006329
+  },
+  {
+   "date": "2003-05-31",
+   "q_5d": 0.000747,
+   "p_5d": 0.000747,
+   "p_20d": 0.002984,
+   "p_60d": 0.008925,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005299
+  },
+  {
+   "date": "2003-06-30",
+   "q_5d": 0.001155,
+   "p_5d": 0.001155,
+   "p_20d": 0.004611,
+   "p_60d": 0.013768,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00705
+  },
+  {
+   "date": "2003-07-31",
+   "q_5d": 0.000855,
+   "p_5d": 0.000855,
+   "p_20d": 0.003416,
+   "p_60d": 0.010213,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00591
+  },
+  {
+   "date": "2003-08-31",
+   "q_5d": 0.000894,
+   "p_5d": 0.000894,
+   "p_20d": 0.00357,
+   "p_60d": 0.01067,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006157
+  },
+  {
+   "date": "2003-09-30",
+   "q_5d": 0.002299,
+   "p_5d": 0.002299,
+   "p_20d": 0.009165,
+   "p_60d": 0.027243,
+   "prod_p_20d": 0.011,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009583
+  },
+  {
+   "date": "2003-10-31",
+   "q_5d": 0.001551,
+   "p_5d": 0.001551,
+   "p_20d": 0.006188,
+   "p_60d": 0.01845,
+   "prod_p_20d": 0.002,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007761
+  },
+  {
+   "date": "2003-11-30",
+   "q_5d": 0.001545,
+   "p_5d": 0.001545,
+   "p_20d": 0.006167,
+   "p_60d": 0.018388,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.008403
+  },
+  {
+   "date": "2003-12-31",
+   "q_5d": 0.002057,
+   "p_5d": 0.002057,
+   "p_20d": 0.008202,
+   "p_60d": 0.024406,
+   "prod_p_20d": 0.0,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009804
+  },
+  {
+   "date": "2004-01-31",
+   "q_5d": 0.002214,
+   "p_5d": 0.002214,
+   "p_20d": 0.008828,
+   "p_60d": 0.02625,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009767
+  },
+  {
+   "date": "2004-02-29",
+   "q_5d": 0.002321,
+   "p_5d": 0.002321,
+   "p_20d": 0.00925,
+   "p_60d": 0.027494,
+   "prod_p_20d": 0.003,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009436
+  },
+  {
+   "date": "2004-03-31",
+   "q_5d": 0.003498,
+   "p_5d": 0.003498,
+   "p_20d": 0.013919,
+   "p_60d": 0.041178,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.010964
+  },
+  {
+   "date": "2004-04-30",
+   "q_5d": 0.003342,
+   "p_5d": 0.003342,
+   "p_20d": 0.0133,
+   "p_60d": 0.039373,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.011707
+  },
+  {
+   "date": "2004-05-31",
+   "q_5d": 0.00287,
+   "p_5d": 0.00287,
+   "p_20d": 0.01143,
+   "p_60d": 0.0339,
+   "prod_p_20d": 0.004,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.010297
+  },
+  {
+   "date": "2004-06-30",
+   "q_5d": 0.002328,
+   "p_5d": 0.002328,
+   "p_20d": 0.009278,
+   "p_60d": 0.027577,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009978
+  },
+  {
+   "date": "2004-07-31",
+   "q_5d": 0.003545,
+   "p_5d": 0.003545,
+   "p_20d": 0.014105,
+   "p_60d": 0.041722,
+   "prod_p_20d": 0.002,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.01217
+  },
+  {
+   "date": "2004-08-31",
+   "q_5d": 0.003476,
+   "p_5d": 0.003476,
+   "p_20d": 0.013832,
+   "p_60d": 0.040925,
+   "prod_p_20d": 0.002,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.012563
+  },
+  {
+   "date": "2004-09-30",
+   "q_5d": 0.002302,
+   "p_5d": 0.002302,
+   "p_20d": 0.009178,
+   "p_60d": 0.027281,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009198
+  },
+  {
+   "date": "2004-10-31",
+   "q_5d": 0.00273,
+   "p_5d": 0.00273,
+   "p_20d": 0.010877,
+   "p_60d": 0.032277,
+   "prod_p_20d": 0.007,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009907
+  },
+  {
+   "date": "2004-11-30",
+   "q_5d": 0.001122,
+   "p_5d": 0.001122,
+   "p_20d": 0.00448,
+   "p_60d": 0.01338,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00626
+  },
+  {
+   "date": "2004-12-31",
+   "q_5d": 0.001464,
+   "p_5d": 0.001464,
+   "p_20d": 0.005841,
+   "p_60d": 0.017422,
+   "prod_p_20d": 0.01,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007048
+  },
+  {
+   "date": "2005-01-31",
+   "q_5d": 0.003181,
+   "p_5d": 0.003181,
+   "p_20d": 0.012665,
+   "p_60d": 0.037517,
+   "prod_p_20d": 0.001,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.012947
+  },
+  {
+   "date": "2005-02-28",
+   "q_5d": 0.003206,
+   "p_5d": 0.003206,
+   "p_20d": 0.012764,
+   "p_60d": 0.037805,
+   "prod_p_20d": 0.003,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.012607
+  },
+  {
+   "date": "2005-03-31",
+   "q_5d": 0.004096,
+   "p_5d": 0.004096,
+   "p_20d": 0.016285,
+   "p_60d": 0.048064,
+   "prod_p_20d": 0.026,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.012438
+  },
+  {
+   "date": "2005-04-30",
+   "q_5d": 0.005683,
+   "p_5d": 0.005683,
+   "p_20d": 0.022541,
+   "p_60d": 0.06611,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.004,
+   "oos_p_20d": 0.016548
+  },
+  {
+   "date": "2005-05-31",
+   "q_5d": 0.007469,
+   "p_5d": 0.007469,
+   "p_20d": 0.029543,
+   "p_60d": 0.086037,
+   "prod_p_20d": 0.018,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": 0.018124
+  },
+  {
+   "date": "2005-06-30",
+   "q_5d": 0.006196,
+   "p_5d": 0.006196,
+   "p_20d": 0.024555,
+   "p_60d": 0.071872,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.007,
+   "oos_p_20d": 0.017878
+  },
+  {
+   "date": "2005-07-31",
+   "q_5d": 0.004369,
+   "p_5d": 0.004369,
+   "p_20d": 0.017361,
+   "p_60d": 0.051184,
+   "prod_p_20d": 0.01,
+   "prod_p_60d": 0.009,
+   "oos_p_20d": 0.014205
+  },
+  {
+   "date": "2005-08-31",
+   "q_5d": 0.004688,
+   "p_5d": 0.004688,
+   "p_20d": 0.01862,
+   "p_60d": 0.054825,
+   "prod_p_20d": 0.004,
+   "prod_p_60d": 0.011,
+   "oos_p_20d": 0.016292
+  },
+  {
+   "date": "2005-09-30",
+   "q_5d": 0.004915,
+   "p_5d": 0.004915,
+   "p_20d": 0.019514,
+   "p_60d": 0.057408,
+   "prod_p_20d": 0.029,
+   "prod_p_60d": 0.004,
+   "oos_p_20d": 0.014611
+  },
+  {
+   "date": "2005-10-31",
+   "q_5d": 0.004807,
+   "p_5d": 0.004807,
+   "p_20d": 0.01909,
+   "p_60d": 0.056185,
+   "prod_p_20d": 0.013,
+   "prod_p_60d": 0.01,
+   "oos_p_20d": 0.014962
+  },
+  {
+   "date": "2005-11-30",
+   "q_5d": 0.005268,
+   "p_5d": 0.005268,
+   "p_20d": 0.020906,
+   "p_60d": 0.061416,
+   "prod_p_20d": 0.035,
+   "prod_p_60d": 0.011,
+   "oos_p_20d": 0.015264
+  },
+  {
+   "date": "2005-12-31",
+   "q_5d": 0.004876,
+   "p_5d": 0.004876,
+   "p_20d": 0.019362,
+   "p_60d": 0.05697,
+   "prod_p_20d": 0.079,
+   "prod_p_60d": 0.018,
+   "oos_p_20d": 0.014067
+  },
+  {
+   "date": "2006-01-31",
+   "q_5d": 0.006499,
+   "p_5d": 0.006499,
+   "p_20d": 0.025745,
+   "p_60d": 0.075263,
+   "prod_p_20d": 0.015,
+   "prod_p_60d": 0.025,
+   "oos_p_20d": 0.018294
+  },
+  {
+   "date": "2006-02-28",
+   "q_5d": 0.004297,
+   "p_5d": 0.004297,
+   "p_20d": 0.017079,
+   "p_60d": 0.050368,
+   "prod_p_20d": 0.057,
+   "prod_p_60d": 0.024,
+   "oos_p_20d": 0.012987
+  },
+  {
+   "date": "2006-03-31",
+   "q_5d": 0.004054,
+   "p_5d": 0.004054,
+   "p_20d": 0.016119,
+   "p_60d": 0.047583,
+   "prod_p_20d": 0.069,
+   "prod_p_60d": 0.086,
+   "oos_p_20d": 0.013949
+  },
+  {
+   "date": "2006-04-30",
+   "q_5d": 0.002692,
+   "p_5d": 0.002692,
+   "p_20d": 0.010723,
+   "p_60d": 0.031826,
+   "prod_p_20d": 0.105,
+   "prod_p_60d": 0.017,
+   "oos_p_20d": 0.009004
+  },
+  {
+   "date": "2006-05-31",
+   "q_5d": 0.007072,
+   "p_5d": 0.007072,
+   "p_20d": 0.027991,
+   "p_60d": 0.081643,
+   "prod_p_20d": 0.056,
+   "prod_p_60d": 0.039,
+   "oos_p_20d": 0.017879
+  },
+  {
+   "date": "2006-06-30",
+   "q_5d": 0.005768,
+   "p_5d": 0.005768,
+   "p_20d": 0.022875,
+   "p_60d": 0.067067,
+   "prod_p_20d": 0.024,
+   "prod_p_60d": 0.046,
+   "oos_p_20d": 0.015164
+  },
+  {
+   "date": "2006-07-31",
+   "q_5d": 0.006925,
+   "p_5d": 0.006925,
+   "p_20d": 0.027412,
+   "p_60d": 0.080001,
+   "prod_p_20d": 0.08,
+   "prod_p_60d": 0.135,
+   "oos_p_20d": 0.017808
+  },
+  {
+   "date": "2006-08-31",
+   "q_5d": 0.005738,
+   "p_5d": 0.005738,
+   "p_20d": 0.022754,
+   "p_60d": 0.066719,
+   "prod_p_20d": 0.093,
+   "prod_p_60d": 0.107,
+   "oos_p_20d": 0.01482
+  },
+  {
+   "date": "2006-09-30",
+   "q_5d": 0.005085,
+   "p_5d": 0.005085,
+   "p_20d": 0.020186,
+   "p_60d": 0.059344,
+   "prod_p_20d": 0.082,
+   "prod_p_60d": 0.097,
+   "oos_p_20d": 0.013948
+  },
+  {
+   "date": "2006-10-31",
+   "q_5d": 0.003721,
+   "p_5d": 0.003721,
+   "p_20d": 0.014801,
+   "p_60d": 0.043748,
+   "prod_p_20d": 0.048,
+   "prod_p_60d": 0.365,
+   "oos_p_20d": 0.012161
+  },
+  {
+   "date": "2006-11-30",
+   "q_5d": 0.003507,
+   "p_5d": 0.003507,
+   "p_20d": 0.013953,
+   "p_60d": 0.041277,
+   "prod_p_20d": 0.127,
+   "prod_p_60d": 0.16,
+   "oos_p_20d": 0.010917
+  },
+  {
+   "date": "2006-12-31",
+   "q_5d": 0.003027,
+   "p_5d": 0.003027,
+   "p_20d": 0.012054,
+   "p_60d": 0.035729,
+   "prod_p_20d": 0.129,
+   "prod_p_60d": 0.077,
+   "oos_p_20d": 0.009877
+  },
+  {
+   "date": "2007-01-31",
+   "q_5d": 0.003144,
+   "p_5d": 0.003144,
+   "p_20d": 0.012519,
+   "p_60d": 0.037088,
+   "prod_p_20d": 0.114,
+   "prod_p_60d": 0.372,
+   "oos_p_20d": 0.010458
+  },
+  {
+   "date": "2007-02-28",
+   "q_5d": 0.006252,
+   "p_5d": 0.006252,
+   "p_20d": 0.024775,
+   "p_60d": 0.072498,
+   "prod_p_20d": 0.525,
+   "prod_p_60d": 0.371,
+   "oos_p_20d": 0.013988
+  },
+  {
+   "date": "2007-03-31",
+   "q_5d": 0.002828,
+   "p_5d": 0.002828,
+   "p_20d": 0.011264,
+   "p_60d": 0.033412,
+   "prod_p_20d": 0.127,
+   "prod_p_60d": 0.086,
+   "oos_p_20d": 0.008768
+  },
+  {
+   "date": "2007-04-30",
+   "q_5d": 0.003094,
+   "p_5d": 0.003094,
+   "p_20d": 0.01232,
+   "p_60d": 0.036508,
+   "prod_p_20d": 0.108,
+   "prod_p_60d": 0.137,
+   "oos_p_20d": 0.009532
+  },
+  {
+   "date": "2007-05-31",
+   "q_5d": 0.003861,
+   "p_5d": 0.003861,
+   "p_20d": 0.015354,
+   "p_60d": 0.045358,
+   "prod_p_20d": 0.156,
+   "prod_p_60d": 0.238,
+   "oos_p_20d": 0.011065
+  },
+  {
+   "date": "2007-06-30",
+   "q_5d": 0.004403,
+   "p_5d": 0.004403,
+   "p_20d": 0.017496,
+   "p_60d": 0.051576,
+   "prod_p_20d": 0.219,
+   "prod_p_60d": 0.214,
+   "oos_p_20d": 0.011848
+  },
+  {
+   "date": "2007-07-31",
+   "q_5d": 0.005922,
+   "p_5d": 0.005922,
+   "p_20d": 0.023478,
+   "p_60d": 0.068794,
+   "prod_p_20d": 0.3,
+   "prod_p_60d": 0.352,
+   "oos_p_20d": 0.014029
+  },
+  {
+   "date": "2007-08-31",
+   "q_5d": 0.004502,
+   "p_5d": 0.004502,
+   "p_20d": 0.017886,
+   "p_60d": 0.052703,
+   "prod_p_20d": 0.204,
+   "prod_p_60d": 0.284,
+   "oos_p_20d": 0.012703
+  },
+  {
+   "date": "2007-09-30",
+   "q_5d": 0.003082,
+   "p_5d": 0.003082,
+   "p_20d": 0.012273,
+   "p_60d": 0.036369,
+   "prod_p_20d": 0.161,
+   "prod_p_60d": 0.066,
+   "oos_p_20d": 0.008996
+  },
+  {
+   "date": "2007-10-31",
+   "q_5d": 0.002936,
+   "p_5d": 0.002936,
+   "p_20d": 0.011693,
+   "p_60d": 0.03467,
+   "prod_p_20d": 0.126,
+   "prod_p_60d": 0.055,
+   "oos_p_20d": 0.008923
+  },
+  {
+   "date": "2007-11-30",
+   "q_5d": 0.003954,
+   "p_5d": 0.003954,
+   "p_20d": 0.015723,
+   "p_60d": 0.04643,
+   "prod_p_20d": 0.057,
+   "prod_p_60d": 0.11,
+   "oos_p_20d": 0.011873
+  },
+  {
+   "date": "2007-12-31",
+   "q_5d": 0.002482,
+   "p_5d": 0.002482,
+   "p_20d": 0.009891,
+   "p_60d": 0.02938,
+   "prod_p_20d": 0.062,
+   "prod_p_60d": 0.029,
+   "oos_p_20d": 0.008796
+  },
+  {
+   "date": "2008-01-31",
+   "q_5d": 0.00373,
+   "p_5d": 0.00373,
+   "p_20d": 0.014838,
+   "p_60d": 0.043858,
+   "prod_p_20d": 0.308,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": 0.012298
+  },
+  {
+   "date": "2008-02-29",
+   "q_5d": 0.002893,
+   "p_5d": 0.002893,
+   "p_20d": 0.011522,
+   "p_60d": 0.03417,
+   "prod_p_20d": 0.381,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009878
+  },
+  {
+   "date": "2008-03-31",
+   "q_5d": 0.00235,
+   "p_5d": 0.00235,
+   "p_20d": 0.009367,
+   "p_60d": 0.027837,
+   "prod_p_20d": 0.324,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.008455
+  },
+  {
+   "date": "2008-04-30",
+   "q_5d": 0.001157,
+   "p_5d": 0.001157,
+   "p_20d": 0.004619,
+   "p_60d": 0.013794,
+   "prod_p_20d": 0.115,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.00577
+  },
+  {
+   "date": "2008-05-31",
+   "q_5d": 0.000918,
+   "p_5d": 0.000918,
+   "p_20d": 0.003666,
+   "p_60d": 0.010957,
+   "prod_p_20d": 0.195,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004459
+  },
+  {
+   "date": "2008-06-30",
+   "q_5d": 0.002002,
+   "p_5d": 0.002002,
+   "p_20d": 0.007985,
+   "p_60d": 0.023765,
+   "prod_p_20d": 0.309,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.008204
+  },
+  {
+   "date": "2008-07-31",
+   "q_5d": 0.001674,
+   "p_5d": 0.001674,
+   "p_20d": 0.006678,
+   "p_60d": 0.019901,
+   "prod_p_20d": 0.286,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00692
+  },
+  {
+   "date": "2008-08-31",
+   "q_5d": 0.001648,
+   "p_5d": 0.001648,
+   "p_20d": 0.006577,
+   "p_60d": 0.019601,
+   "prod_p_20d": 0.301,
+   "prod_p_60d": 0.001,
+   "oos_p_20d": 0.006959
+  },
+  {
+   "date": "2008-09-30",
+   "q_5d": 0.003425,
+   "p_5d": 0.003425,
+   "p_20d": 0.01363,
+   "p_60d": 0.040336,
+   "prod_p_20d": 0.424,
+   "prod_p_60d": 0.043,
+   "oos_p_20d": 0.011717
+  },
+  {
+   "date": "2008-10-31",
+   "q_5d": 0.002896,
+   "p_5d": 0.002896,
+   "p_20d": 0.011532,
+   "p_60d": 0.0342,
+   "prod_p_20d": 0.206,
+   "prod_p_60d": 0.012,
+   "oos_p_20d": 0.011321
+  },
+  {
+   "date": "2008-11-30",
+   "q_5d": 0.001831,
+   "p_5d": 0.001831,
+   "p_20d": 0.007302,
+   "p_60d": 0.021747,
+   "prod_p_20d": 0.204,
+   "prod_p_60d": 0.008,
+   "oos_p_20d": 0.008248
+  },
+  {
+   "date": "2008-12-31",
+   "q_5d": 0.001399,
+   "p_5d": 0.001399,
+   "p_20d": 0.005584,
+   "p_60d": 0.016658,
+   "prod_p_20d": 0.212,
+   "prod_p_60d": 0.002,
+   "oos_p_20d": 0.006968
+  },
+  {
+   "date": "2009-01-31",
+   "q_5d": 0.001401,
+   "p_5d": 0.001401,
+   "p_20d": 0.00559,
+   "p_60d": 0.016677,
+   "prod_p_20d": 0.225,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005515
+  },
+  {
+   "date": "2009-02-28",
+   "q_5d": 0.001374,
+   "p_5d": 0.001374,
+   "p_20d": 0.005485,
+   "p_60d": 0.016366,
+   "prod_p_20d": 0.264,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005334
+  },
+  {
+   "date": "2009-03-31",
+   "q_5d": 0.00094,
+   "p_5d": 0.00094,
+   "p_20d": 0.003755,
+   "p_60d": 0.011222,
+   "prod_p_20d": 0.222,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004452
+  },
+  {
+   "date": "2009-04-30",
+   "q_5d": 0.001083,
+   "p_5d": 0.001083,
+   "p_20d": 0.004326,
+   "p_60d": 0.012923,
+   "prod_p_20d": 0.259,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004388
+  },
+  {
+   "date": "2009-05-31",
+   "q_5d": 0.000823,
+   "p_5d": 0.000823,
+   "p_20d": 0.003288,
+   "p_60d": 0.009831,
+   "prod_p_20d": 0.242,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.003838
+  },
+  {
+   "date": "2009-06-30",
+   "q_5d": 0.00106,
+   "p_5d": 0.00106,
+   "p_20d": 0.004232,
+   "p_60d": 0.012642,
+   "prod_p_20d": 0.266,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004318
+  },
+  {
+   "date": "2009-07-31",
+   "q_5d": 0.001342,
+   "p_5d": 0.001342,
+   "p_20d": 0.005359,
+   "p_60d": 0.015991,
+   "prod_p_20d": 0.26,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005009
+  },
+  {
+   "date": "2009-08-31",
+   "q_5d": 0.001624,
+   "p_5d": 0.001624,
+   "p_20d": 0.006481,
+   "p_60d": 0.019318,
+   "prod_p_20d": 0.25,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005651
+  },
+  {
+   "date": "2009-09-30",
+   "q_5d": 0.001502,
+   "p_5d": 0.001502,
+   "p_20d": 0.005993,
+   "p_60d": 0.017871,
+   "prod_p_20d": 0.159,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006042
+  },
+  {
+   "date": "2009-10-31",
+   "q_5d": 0.002022,
+   "p_5d": 0.002022,
+   "p_20d": 0.008063,
+   "p_60d": 0.023993,
+   "prod_p_20d": 0.226,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007093
+  },
+  {
+   "date": "2009-11-30",
+   "q_5d": 0.001565,
+   "p_5d": 0.001565,
+   "p_20d": 0.006246,
+   "p_60d": 0.018622,
+   "prod_p_20d": 0.251,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005551
+  },
+  {
+   "date": "2009-12-31",
+   "q_5d": 0.001543,
+   "p_5d": 0.001543,
+   "p_20d": 0.006159,
+   "p_60d": 0.018363,
+   "prod_p_20d": 0.067,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006423
+  },
+  {
+   "date": "2010-01-31",
+   "q_5d": 0.003193,
+   "p_5d": 0.003193,
+   "p_20d": 0.01271,
+   "p_60d": 0.037649,
+   "prod_p_20d": 0.159,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00982
+  },
+  {
+   "date": "2010-02-28",
+   "q_5d": 0.00157,
+   "p_5d": 0.00157,
+   "p_20d": 0.006265,
+   "p_60d": 0.018679,
+   "prod_p_20d": 0.064,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006122
+  },
+  {
+   "date": "2010-03-31",
+   "q_5d": 0.001625,
+   "p_5d": 0.001625,
+   "p_20d": 0.006485,
+   "p_60d": 0.01933,
+   "prod_p_20d": 0.023,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00646
+  },
+  {
+   "date": "2010-04-30",
+   "q_5d": 0.002463,
+   "p_5d": 0.002463,
+   "p_20d": 0.009817,
+   "p_60d": 0.029163,
+   "prod_p_20d": 0.076,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.008437
+  },
+  {
+   "date": "2010-05-31",
+   "q_5d": 0.003245,
+   "p_5d": 0.003245,
+   "p_20d": 0.012918,
+   "p_60d": 0.038257,
+   "prod_p_20d": 0.171,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.011716
+  },
+  {
+   "date": "2010-06-30",
+   "q_5d": 0.002613,
+   "p_5d": 0.002613,
+   "p_20d": 0.01041,
+   "p_60d": 0.030906,
+   "prod_p_20d": 0.258,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007647
+  },
+  {
+   "date": "2010-07-31",
+   "q_5d": 0.002323,
+   "p_5d": 0.002323,
+   "p_20d": 0.009258,
+   "p_60d": 0.027518,
+   "prod_p_20d": 0.212,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007248
+  },
+  {
+   "date": "2010-08-31",
+   "q_5d": 0.002718,
+   "p_5d": 0.002718,
+   "p_20d": 0.010828,
+   "p_60d": 0.032133,
+   "prod_p_20d": 0.136,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.010037
+  },
+  {
+   "date": "2010-09-30",
+   "q_5d": 0.001675,
+   "p_5d": 0.001675,
+   "p_20d": 0.006681,
+   "p_60d": 0.01991,
+   "prod_p_20d": 0.187,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006094
+  },
+  {
+   "date": "2010-10-31",
+   "q_5d": 0.001585,
+   "p_5d": 0.001585,
+   "p_20d": 0.006326,
+   "p_60d": 0.018858,
+   "prod_p_20d": 0.198,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.005721
+  },
+  {
+   "date": "2010-11-30",
+   "q_5d": 0.001119,
+   "p_5d": 0.001119,
+   "p_20d": 0.00447,
+   "p_60d": 0.013351,
+   "prod_p_20d": 0.057,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004897
+  },
+  {
+   "date": "2010-12-31",
+   "q_5d": 0.000499,
+   "p_5d": 0.000499,
+   "p_20d": 0.001993,
+   "p_60d": 0.005968,
+   "prod_p_20d": 0.02,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.002655
+  },
+  {
+   "date": "2011-01-31",
+   "q_5d": 0.000945,
+   "p_5d": 0.000945,
+   "p_20d": 0.003775,
+   "p_60d": 0.011282,
+   "prod_p_20d": 0.075,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.003891
+  },
+  {
+   "date": "2011-02-28",
+   "q_5d": 0.000485,
+   "p_5d": 0.000485,
+   "p_20d": 0.001938,
+   "p_60d": 0.005804,
+   "prod_p_20d": 0.018,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.002377
+  },
+  {
+   "date": "2011-03-31",
+   "q_5d": 0.000684,
+   "p_5d": 0.000684,
+   "p_20d": 0.002735,
+   "p_60d": 0.008181,
+   "prod_p_20d": 0.008,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.003299
+  },
+  {
+   "date": "2011-04-30",
+   "q_5d": 0.000542,
+   "p_5d": 0.000542,
+   "p_20d": 0.002168,
+   "p_60d": 0.00649,
+   "prod_p_20d": 0.022,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.002467
+  },
+  {
+   "date": "2011-05-31",
+   "q_5d": 0.001226,
+   "p_5d": 0.001226,
+   "p_20d": 0.004894,
+   "p_60d": 0.01461,
+   "prod_p_20d": 0.026,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004639
+  },
+  {
+   "date": "2011-06-30",
+   "q_5d": 0.001722,
+   "p_5d": 0.001722,
+   "p_20d": 0.006869,
+   "p_60d": 0.020465,
+   "prod_p_20d": 0.006,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007047
+  },
+  {
+   "date": "2011-07-31",
+   "q_5d": 0.003541,
+   "p_5d": 0.003541,
+   "p_20d": 0.014089,
+   "p_60d": 0.041674,
+   "prod_p_20d": 0.208,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009609
+  },
+  {
+   "date": "2011-08-31",
+   "q_5d": 0.00257,
+   "p_5d": 0.00257,
+   "p_20d": 0.010242,
+   "p_60d": 0.030413,
+   "prod_p_20d": 0.208,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009125
+  },
+  {
+   "date": "2011-09-30",
+   "q_5d": 0.003829,
+   "p_5d": 0.003829,
+   "p_20d": 0.015229,
+   "p_60d": 0.044994,
+   "prod_p_20d": 0.23,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.012855
+  },
+  {
+   "date": "2011-10-31",
+   "q_5d": 0.002567,
+   "p_5d": 0.002567,
+   "p_20d": 0.010227,
+   "p_60d": 0.030367,
+   "prod_p_20d": 0.23,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.008146
+  },
+  {
+   "date": "2011-11-30",
+   "q_5d": 0.001757,
+   "p_5d": 0.001757,
+   "p_20d": 0.007009,
+   "p_60d": 0.020879,
+   "prod_p_20d": 0.174,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007539
+  },
+  {
+   "date": "2011-12-31",
+   "q_5d": 0.001029,
+   "p_5d": 0.001029,
+   "p_20d": 0.004109,
+   "p_60d": 0.012276,
+   "prod_p_20d": 0.081,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00487
+  },
+  {
+   "date": "2012-01-31",
+   "q_5d": 0.001257,
+   "p_5d": 0.001257,
+   "p_20d": 0.005018,
+   "p_60d": 0.014978,
+   "prod_p_20d": 0.025,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.006948
+  },
+  {
+   "date": "2012-02-29",
+   "q_5d": 0.00086,
+   "p_5d": 0.00086,
+   "p_20d": 0.003436,
+   "p_60d": 0.010273,
+   "prod_p_20d": 0.065,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.004776
+  },
+  {
+   "date": "2012-03-31",
+   "q_5d": 0.000765,
+   "p_5d": 0.000765,
+   "p_20d": 0.003056,
+   "p_60d": 0.009139,
+   "prod_p_20d": 0.005,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00529
+  },
+  {
+   "date": "2012-04-30",
+   "q_5d": 0.001554,
+   "p_5d": 0.001554,
+   "p_20d": 0.006203,
+   "p_60d": 0.018494,
+   "prod_p_20d": 0.159,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.007671
+  },
+  {
+   "date": "2012-05-31",
+   "q_5d": 0.003673,
+   "p_5d": 0.003673,
+   "p_20d": 0.014612,
+   "p_60d": 0.043198,
+   "prod_p_20d": 0.241,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.014169
+  },
+  {
+   "date": "2012-06-30",
+   "q_5d": 0.001981,
+   "p_5d": 0.001981,
+   "p_20d": 0.0079,
+   "p_60d": 0.023512,
+   "prod_p_20d": 0.011,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.010918
+  },
+  {
+   "date": "2012-07-31",
+   "q_5d": 0.002815,
+   "p_5d": 0.002815,
+   "p_20d": 0.011213,
+   "p_60d": 0.033264,
+   "prod_p_20d": 0.225,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.011722
+  },
+  {
+   "date": "2012-08-31",
+   "q_5d": 0.001796,
+   "p_5d": 0.001796,
+   "p_20d": 0.007164,
+   "p_60d": 0.021338,
+   "prod_p_20d": 0.027,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.00945
+  },
+  {
+   "date": "2012-09-30",
+   "q_5d": 0.001596,
+   "p_5d": 0.001596,
+   "p_20d": 0.00637,
+   "p_60d": 0.018989,
+   "prod_p_20d": 0.002,
+   "prod_p_60d": 0.0,
+   "oos_p_20d": 0.009598
+  },
+  {
+   "date": "2012-10-31",
+   "q_5d": 0.003644,
+   "p_5d": 0.003644,
+   "p_20d": 0.014497,
+   "p_60d": 0.042863,
+   "prod_p_20d": 0.183716,
+   "prod_p_60d": 0.413483,
+   "oos_p_20d": 0.01535
+  },
+  {
+   "date": "2012-11-30",
+   "q_5d": 0.00196,
+   "p_5d": 0.00196,
+   "p_20d": 0.007817,
+   "p_60d": 0.023267,
+   "prod_p_20d": 0.233495,
+   "prod_p_60d": 0.186124,
+   "oos_p_20d": 0.00965
+  },
+  {
+   "date": "2012-12-31",
+   "q_5d": 0.002384,
+   "p_5d": 0.002384,
+   "p_20d": 0.009501,
+   "p_60d": 0.028234,
+   "prod_p_20d": 0.144265,
+   "prod_p_60d": 0.074122,
+   "oos_p_20d": 0.011981
+  },
+  {
+   "date": "2013-01-31",
+   "q_5d": 0.002066,
+   "p_5d": 0.002066,
+   "p_20d": 0.008239,
+   "p_60d": 0.024515,
+   "prod_p_20d": 0.206795,
+   "prod_p_60d": 0.209801,
+   "oos_p_20d": 0.009756
+  },
+  {
+   "date": "2013-02-28",
+   "q_5d": 0.001642,
+   "p_5d": 0.001642,
+   "p_20d": 0.006552,
+   "p_60d": 0.019526,
+   "prod_p_20d": 0.131254,
+   "prod_p_60d": 0.070867,
+   "oos_p_20d": 0.008517
+  },
+  {
+   "date": "2013-03-31",
+   "q_5d": 0.001412,
+   "p_5d": 0.001412,
+   "p_20d": 0.005635,
+   "p_60d": 0.016811,
+   "prod_p_20d": 0.076293,
+   "prod_p_60d": 0.014619,
+   "oos_p_20d": 0.00857
+  },
+  {
+   "date": "2013-04-30",
+   "q_5d": 0.001964,
+   "p_5d": 0.001964,
+   "p_20d": 0.007834,
+   "p_60d": 0.023318,
+   "prod_p_20d": 0.22806,
+   "prod_p_60d": 0.2632,
+   "oos_p_20d": 0.009244
+  },
+  {
+   "date": "2013-05-31",
+   "q_5d": 0.00156,
+   "p_5d": 0.00156,
+   "p_20d": 0.006226,
+   "p_60d": 0.018561,
+   "prod_p_20d": 0.126289,
+   "prod_p_60d": 0.126587,
+   "oos_p_20d": 0.008488
+  },
+  {
+   "date": "2013-06-30",
+   "q_5d": 0.001821,
+   "p_5d": 0.001821,
+   "p_20d": 0.007264,
+   "p_60d": 0.021634,
+   "prod_p_20d": 0.068815,
+   "prod_p_60d": 0.186169,
+   "oos_p_20d": 0.009761
+  },
+  {
+   "date": "2013-07-31",
+   "q_5d": 0.001252,
+   "p_5d": 0.001252,
+   "p_20d": 0.004998,
+   "p_60d": 0.01492,
+   "prod_p_20d": 0.056563,
+   "prod_p_60d": 0.208239,
+   "oos_p_20d": 0.008148
+  },
+  {
+   "date": "2013-08-31",
+   "q_5d": 0.002157,
+   "p_5d": 0.002157,
+   "p_20d": 0.008599,
+   "p_60d": 0.025577,
+   "prod_p_20d": 0.052248,
+   "prod_p_60d": 0.423991,
+   "oos_p_20d": 0.01155
+  },
+  {
+   "date": "2013-09-30",
+   "q_5d": 0.001459,
+   "p_5d": 0.001459,
+   "p_20d": 0.005823,
+   "p_60d": 0.017368,
+   "prod_p_20d": 0.063046,
+   "prod_p_60d": 0.275056,
+   "oos_p_20d": 0.008527
+  },
+  {
+   "date": "2013-10-31",
+   "q_5d": 0.001268,
+   "p_5d": 0.001268,
+   "p_20d": 0.005062,
+   "p_60d": 0.015109,
+   "prod_p_20d": 0.09937,
+   "prod_p_60d": 0.1527,
+   "oos_p_20d": 0.007568
+  },
+  {
+   "date": "2013-11-30",
+   "q_5d": 0.001589,
+   "p_5d": 0.001589,
+   "p_20d": 0.006341,
+   "p_60d": 0.018903,
+   "prod_p_20d": 0.085289,
+   "prod_p_60d": 0.034289,
+   "oos_p_20d": 0.009266
+  },
+  {
+   "date": "2013-12-31",
+   "q_5d": 0.001499,
+   "p_5d": 0.001499,
+   "p_20d": 0.005983,
+   "p_60d": 0.017842,
+   "prod_p_20d": 0.046012,
+   "prod_p_60d": 0.316611,
+   "oos_p_20d": 0.00909
+  },
+  {
+   "date": "2014-01-31",
+   "q_5d": 0.002548,
+   "p_5d": 0.002548,
+   "p_20d": 0.010154,
+   "p_60d": 0.030153,
+   "prod_p_20d": 0.09326,
+   "prod_p_60d": 0.590932,
+   "oos_p_20d": 0.011594
+  },
+  {
+   "date": "2014-02-28",
+   "q_5d": 0.000818,
+   "p_5d": 0.000818,
+   "p_20d": 0.003267,
+   "p_60d": 0.009769,
+   "prod_p_20d": 0.038776,
+   "prod_p_60d": 0.270203,
+   "oos_p_20d": 0.005356
+  },
+  {
+   "date": "2014-03-31",
+   "q_5d": 0.001039,
+   "p_5d": 0.001039,
+   "p_20d": 0.004152,
+   "p_60d": 0.012403,
+   "prod_p_20d": 0.034911,
+   "prod_p_60d": 0.340097,
+   "oos_p_20d": 0.006567
+  },
+  {
+   "date": "2014-04-30",
+   "q_5d": 0.001654,
+   "p_5d": 0.001654,
+   "p_20d": 0.0066,
+   "p_60d": 0.019669,
+   "prod_p_20d": 0.063154,
+   "prod_p_60d": 0.667659,
+   "oos_p_20d": 0.008104
+  },
+  {
+   "date": "2014-05-31",
+   "q_5d": 0.001321,
+   "p_5d": 0.001321,
+   "p_20d": 0.005274,
+   "p_60d": 0.015738,
+   "prod_p_20d": 0.043727,
+   "prod_p_60d": 0.535895,
+   "oos_p_20d": 0.00749
+  },
+  {
+   "date": "2014-06-30",
+   "q_5d": 0.001539,
+   "p_5d": 0.001539,
+   "p_20d": 0.006144,
+   "p_60d": 0.018318,
+   "prod_p_20d": 0.032562,
+   "prod_p_60d": 0.841748,
+   "oos_p_20d": 0.008659
+  },
+  {
+   "date": "2014-07-31",
+   "q_5d": 0.003024,
+   "p_5d": 0.003024,
+   "p_20d": 0.01204,
+   "p_60d": 0.035686,
+   "prod_p_20d": 0.033029,
+   "prod_p_60d": 0.654761,
+   "oos_p_20d": 0.014941
+  },
+  {
+   "date": "2014-08-31",
+   "q_5d": 0.002023,
+   "p_5d": 0.002023,
+   "p_20d": 0.008067,
+   "p_60d": 0.024005,
+   "prod_p_20d": 0.084653,
+   "prod_p_60d": 0.696908,
+   "oos_p_20d": 0.009878
+  },
+  {
+   "date": "2014-09-30",
+   "q_5d": 0.003512,
+   "p_5d": 0.003512,
+   "p_20d": 0.013973,
+   "p_60d": 0.041337,
+   "prod_p_20d": 0.057827,
+   "prod_p_60d": 0.642617,
+   "oos_p_20d": 0.015999
+  },
+  {
+   "date": "2014-10-31",
+   "q_5d": 0.003245,
+   "p_5d": 0.003245,
+   "p_20d": 0.012918,
+   "p_60d": 0.038254,
+   "prod_p_20d": 0.142259,
+   "prod_p_60d": 0.352862,
+   "oos_p_20d": 0.013449
+  },
+  {
+   "date": "2014-11-30",
+   "q_5d": 0.00199,
+   "p_5d": 0.00199,
+   "p_20d": 0.007936,
+   "p_60d": 0.02362,
+   "prod_p_20d": 0.203553,
+   "prod_p_60d": 0.092888,
+   "oos_p_20d": 0.00881
+  },
+  {
+   "date": "2014-12-31",
+   "q_5d": 0.003798,
+   "p_5d": 0.003798,
+   "p_20d": 0.015104,
+   "p_60d": 0.04463,
+   "prod_p_20d": 0.051274,
+   "prod_p_60d": 0.44458,
+   "oos_p_20d": 0.017606
+  },
+  {
+   "date": "2015-01-31",
+   "q_5d": 0.00469,
+   "p_5d": 0.00469,
+   "p_20d": 0.018629,
+   "p_60d": 0.054852,
+   "prod_p_20d": 0.154536,
+   "prod_p_60d": 0.516677,
+   "oos_p_20d": 0.017119
+  },
+  {
+   "date": "2015-02-28",
+   "q_5d": 0.0013,
+   "p_5d": 0.0013,
+   "p_20d": 0.005191,
+   "p_60d": 0.015493,
+   "prod_p_20d": 0.047519,
+   "prod_p_60d": 0.71419,
+   "oos_p_20d": 0.006716
+  },
+  {
+   "date": "2015-03-31",
+   "q_5d": 0.002049,
+   "p_5d": 0.002049,
+   "p_20d": 0.008171,
+   "p_60d": 0.024314,
+   "prod_p_20d": 0.055208,
+   "prod_p_60d": 0.5748,
+   "oos_p_20d": 0.009599
+  },
+  {
+   "date": "2015-04-30",
+   "q_5d": 0.002048,
+   "p_5d": 0.002048,
+   "p_20d": 0.008167,
+   "p_60d": 0.024301,
+   "prod_p_20d": 0.136629,
+   "prod_p_60d": 0.217934,
+   "oos_p_20d": 0.008753
+  },
+  {
+   "date": "2015-05-31",
+   "q_5d": 0.002949,
+   "p_5d": 0.002949,
+   "p_20d": 0.011743,
+   "p_60d": 0.034817,
+   "prod_p_20d": 0.251919,
+   "prod_p_60d": 0.219843,
+   "oos_p_20d": 0.011563
+  },
+  {
+   "date": "2015-06-30",
+   "q_5d": 0.003346,
+   "p_5d": 0.003346,
+   "p_20d": 0.013316,
+   "p_60d": 0.039419,
+   "prod_p_20d": 0.06986,
+   "prod_p_60d": 0.052477,
+   "oos_p_20d": 0.014574
+  },
+  {
+   "date": "2015-07-31",
+   "q_5d": 0.002806,
+   "p_5d": 0.002806,
+   "p_20d": 0.011175,
+   "p_60d": 0.033152,
+   "prod_p_20d": 0.145967,
+   "prod_p_60d": 0.026389,
+   "oos_p_20d": 0.011966
+  },
+  {
+   "date": "2015-08-31",
+   "q_5d": 0.006431,
+   "p_5d": 0.006431,
+   "p_20d": 0.025479,
+   "p_60d": 0.074505,
+   "prod_p_20d": 0.271304,
+   "prod_p_60d": 0.009201,
+   "oos_p_20d": 0.020467
+  },
+  {
+   "date": "2015-09-30",
+   "q_5d": 0.003137,
+   "p_5d": 0.003137,
+   "p_20d": 0.01249,
+   "p_60d": 0.037004,
+   "prod_p_20d": 0.148594,
+   "prod_p_60d": 0.005223,
+   "oos_p_20d": 0.012922
+  },
+  {
+   "date": "2015-10-31",
+   "q_5d": 0.002068,
+   "p_5d": 0.002068,
+   "p_20d": 0.008246,
+   "p_60d": 0.024534,
+   "prod_p_20d": 0.219222,
+   "prod_p_60d": 0.014975,
+   "oos_p_20d": 0.008841
+  },
+  {
+   "date": "2015-11-30",
+   "q_5d": 0.002708,
+   "p_5d": 0.002708,
+   "p_20d": 0.010788,
+   "p_60d": 0.032017,
+   "prod_p_20d": 0.133307,
+   "prod_p_60d": 0.01277,
+   "oos_p_20d": 0.011251
+  },
+  {
+   "date": "2015-12-31",
+   "q_5d": 0.002606,
+   "p_5d": 0.002606,
+   "p_20d": 0.010383,
+   "p_60d": 0.030827,
+   "prod_p_20d": 0.127183,
+   "prod_p_60d": 0.020159,
+   "oos_p_20d": 0.01117
+  },
+  {
+   "date": "2016-01-31",
+   "q_5d": 0.005057,
+   "p_5d": 0.005057,
+   "p_20d": 0.020076,
+   "p_60d": 0.059027,
+   "prod_p_20d": 0.415693,
+   "prod_p_60d": 0.007427,
+   "oos_p_20d": 0.016099
+  },
+  {
+   "date": "2016-02-29",
+   "q_5d": 0.003571,
+   "p_5d": 0.003571,
+   "p_20d": 0.014209,
+   "p_60d": 0.042024,
+   "prod_p_20d": 0.233445,
+   "prod_p_60d": 0.000399,
+   "oos_p_20d": 0.013338
+  },
+  {
+   "date": "2016-03-31",
+   "q_5d": 0.001615,
+   "p_5d": 0.001615,
+   "p_20d": 0.006444,
+   "p_60d": 0.019208,
+   "prod_p_20d": 0.164612,
+   "prod_p_60d": 0.023141,
+   "oos_p_20d": 0.006933
+  },
+  {
+   "date": "2016-04-30",
+   "q_5d": 0.001642,
+   "p_5d": 0.001642,
+   "p_20d": 0.00655,
+   "p_60d": 0.019522,
+   "prod_p_20d": 0.134061,
+   "prod_p_60d": 0.043655,
+   "oos_p_20d": 0.007048
+  },
+  {
+   "date": "2016-05-31",
+   "q_5d": 0.001635,
+   "p_5d": 0.001635,
+   "p_20d": 0.006525,
+   "p_60d": 0.019446,
+   "prod_p_20d": 0.185977,
+   "prod_p_60d": 0.071785,
+   "oos_p_20d": 0.006863
+  },
+  {
+   "date": "2016-06-30",
+   "q_5d": 0.00183,
+   "p_5d": 0.00183,
+   "p_20d": 0.0073,
+   "p_60d": 0.02174,
+   "prod_p_20d": 0.173669,
+   "prod_p_60d": 0.012738,
+   "oos_p_20d": 0.00741
+  },
+  {
+   "date": "2016-07-31",
+   "q_5d": 0.001785,
+   "p_5d": 0.001785,
+   "p_20d": 0.00712,
+   "p_60d": 0.02121,
+   "prod_p_20d": 0.188294,
+   "prod_p_60d": 0.072562,
+   "oos_p_20d": 0.007306
+  },
+  {
+   "date": "2016-08-31",
+   "q_5d": 0.00188,
+   "p_5d": 0.00188,
+   "p_20d": 0.007499,
+   "p_60d": 0.022328,
+   "prod_p_20d": 0.057967,
+   "prod_p_60d": 0.248028,
+   "oos_p_20d": 0.008064
+  },
+  {
+   "date": "2016-09-30",
+   "q_5d": 0.001123,
+   "p_5d": 0.001123,
+   "p_20d": 0.004485,
+   "p_60d": 0.013396,
+   "prod_p_20d": 0.062988,
+   "prod_p_60d": 0.188765,
+   "oos_p_20d": 0.005263
+  },
+  {
+   "date": "2016-10-31",
+   "q_5d": 0.003235,
+   "p_5d": 0.003235,
+   "p_20d": 0.012879,
+   "p_60d": 0.038141,
+   "prod_p_20d": 0.193067,
+   "prod_p_60d": 0.142235,
+   "oos_p_20d": 0.01167
+  },
+  {
+   "date": "2016-11-30",
+   "q_5d": 0.001311,
+   "p_5d": 0.001311,
+   "p_20d": 0.005233,
+   "p_60d": 0.015618,
+   "prod_p_20d": 0.149314,
+   "prod_p_60d": 0.107725,
+   "oos_p_20d": 0.005833
+  },
+  {
+   "date": "2016-12-31",
+   "q_5d": 0.002058,
+   "p_5d": 0.002058,
+   "p_20d": 0.008207,
+   "p_60d": 0.024421,
+   "prod_p_20d": 0.04224,
+   "prod_p_60d": 0.436168,
+   "oos_p_20d": 0.008779
+  },
+  {
+   "date": "2017-01-31",
+   "q_5d": 0.002392,
+   "p_5d": 0.002392,
+   "p_20d": 0.009534,
+   "p_60d": 0.02833,
+   "prod_p_20d": 0.050368,
+   "prod_p_60d": 0.601619,
+   "oos_p_20d": 0.00957
+  },
+  {
+   "date": "2017-02-28",
+   "q_5d": 0.002614,
+   "p_5d": 0.002614,
+   "p_20d": 0.010414,
+   "p_60d": 0.030917,
+   "prod_p_20d": 0.048041,
+   "prod_p_60d": 0.413954,
+   "oos_p_20d": 0.010414
+  },
+  {
+   "date": "2017-03-31",
+   "q_5d": 0.002896,
+   "p_5d": 0.002896,
+   "p_20d": 0.011536,
+   "p_60d": 0.034209,
+   "prod_p_20d": 0.052366,
+   "prod_p_60d": 0.601063,
+   "oos_p_20d": 0.0111
+  },
+  {
+   "date": "2017-04-30",
+   "q_5d": 0.0022,
+   "p_5d": 0.0022,
+   "p_20d": 0.008772,
+   "p_60d": 0.026086,
+   "prod_p_20d": 0.037324,
+   "prod_p_60d": 0.349907,
+   "oos_p_20d": 0.009218
+  },
+  {
+   "date": "2017-05-31",
+   "q_5d": 0.003414,
+   "p_5d": 0.003414,
+   "p_20d": 0.013586,
+   "p_60d": 0.040207,
+   "prod_p_20d": 0.114951,
+   "prod_p_60d": 0.574698,
+   "oos_p_20d": 0.012724
+  },
+  {
+   "date": "2017-06-30",
+   "q_5d": 0.003372,
+   "p_5d": 0.003372,
+   "p_20d": 0.01342,
+   "p_60d": 0.039723,
+   "prod_p_20d": 0.033246,
+   "prod_p_60d": 0.557085,
+   "oos_p_20d": 0.012997
+  },
+  {
+   "date": "2017-07-31",
+   "q_5d": 0.002599,
+   "p_5d": 0.002599,
+   "p_20d": 0.010356,
+   "p_60d": 0.030749,
+   "prod_p_20d": 0.095902,
+   "prod_p_60d": 0.641487,
+   "oos_p_20d": 0.009851
+  },
+  {
+   "date": "2017-08-31",
+   "q_5d": 0.002459,
+   "p_5d": 0.002459,
+   "p_20d": 0.009801,
+   "p_60d": 0.029117,
+   "prod_p_20d": 0.032375,
+   "prod_p_60d": 0.471107,
+   "oos_p_20d": 0.010294
+  },
+  {
+   "date": "2017-09-30",
+   "q_5d": 0.003662,
+   "p_5d": 0.003662,
+   "p_20d": 0.014568,
+   "p_60d": 0.043071,
+   "prod_p_20d": 0.011227,
+   "prod_p_60d": 0.759512,
+   "oos_p_20d": 0.014
+  },
+  {
+   "date": "2017-10-31",
+   "q_5d": 0.003073,
+   "p_5d": 0.003073,
+   "p_20d": 0.012234,
+   "p_60d": 0.036254,
+   "prod_p_20d": 0.059207,
+   "prod_p_60d": 0.622588,
+   "oos_p_20d": 0.011494
+  },
+  {
+   "date": "2017-11-30",
+   "q_5d": 0.003472,
+   "p_5d": 0.003472,
+   "p_20d": 0.013815,
+   "p_60d": 0.040876,
+   "prod_p_20d": 0.003838,
+   "prod_p_60d": 0.445895,
+   "oos_p_20d": 0.013969
+  },
+  {
+   "date": "2017-12-31",
+   "q_5d": 0.003462,
+   "p_5d": 0.003462,
+   "p_20d": 0.013778,
+   "p_60d": 0.040767,
+   "prod_p_20d": 0.005279,
+   "prod_p_60d": 0.787099,
+   "oos_p_20d": 0.013413
+  },
+  {
+   "date": "2018-01-31",
+   "q_5d": 0.007561,
+   "p_5d": 0.007561,
+   "p_20d": 0.029903,
+   "p_60d": 0.087052,
+   "prod_p_20d": 0.031526,
+   "prod_p_60d": 0.797382,
+   "oos_p_20d": 0.023627
+  },
+  {
+   "date": "2018-02-28",
+   "q_5d": 0.01016,
+   "p_5d": 0.01016,
+   "p_20d": 0.040023,
+   "p_60d": 0.115329,
+   "prod_p_20d": 0.006865,
+   "prod_p_60d": 0.619485,
+   "oos_p_20d": 0.031014
+  },
+  {
+   "date": "2018-03-31",
+   "q_5d": 0.008789,
+   "p_5d": 0.008789,
+   "p_20d": 0.034697,
+   "p_60d": 0.10052,
+   "prod_p_20d": 0.004712,
+   "prod_p_60d": 0.536642,
+   "oos_p_20d": 0.026829
+  },
+  {
+   "date": "2018-04-30",
+   "q_5d": 0.008598,
+   "p_5d": 0.008598,
+   "p_20d": 0.033952,
+   "p_60d": 0.098437,
+   "prod_p_20d": 0.007557,
+   "prod_p_60d": 0.657215,
+   "oos_p_20d": 0.026768
+  },
+  {
+   "date": "2018-05-31",
+   "q_5d": 0.008669,
+   "p_5d": 0.008669,
+   "p_20d": 0.034226,
+   "p_60d": 0.099205,
+   "prod_p_20d": 0.022425,
+   "prod_p_60d": 0.711295,
+   "oos_p_20d": 0.02618
+  },
+  {
+   "date": "2018-06-30",
+   "q_5d": 0.005394,
+   "p_5d": 0.005394,
+   "p_20d": 0.021404,
+   "p_60d": 0.062847,
+   "prod_p_20d": 0.070554,
+   "prod_p_60d": 0.914966,
+   "oos_p_20d": 0.017046
+  },
+  {
+   "date": "2018-07-31",
+   "q_5d": 0.00597,
+   "p_5d": 0.00597,
+   "p_20d": 0.023666,
+   "p_60d": 0.06933,
+   "prod_p_20d": 0.012272,
+   "prod_p_60d": 0.786416,
+   "oos_p_20d": 0.019876
+  },
+  {
+   "date": "2018-08-31",
+   "q_5d": 0.005758,
+   "p_5d": 0.005758,
+   "p_20d": 0.022833,
+   "p_60d": 0.066947,
+   "prod_p_20d": 0.019881,
+   "prod_p_60d": 0.759306,
+   "oos_p_20d": 0.018804
+  },
+  {
+   "date": "2018-09-30",
+   "q_5d": 0.005494,
+   "p_5d": 0.005494,
+   "p_20d": 0.021795,
+   "p_60d": 0.06397,
+   "prod_p_20d": 0.01174,
+   "prod_p_60d": 0.818366,
+   "oos_p_20d": 0.018096
+  },
+  {
+   "date": "2018-10-31",
+   "q_5d": 0.007,
+   "p_5d": 0.007,
+   "p_20d": 0.027706,
+   "p_60d": 0.080837,
+   "prod_p_20d": 0.031932,
+   "prod_p_60d": 0.62406,
+   "oos_p_20d": 0.022291
+  },
+  {
+   "date": "2018-11-30",
+   "q_5d": 0.005225,
+   "p_5d": 0.005225,
+   "p_20d": 0.020735,
+   "p_60d": 0.060925,
+   "prod_p_20d": 0.067298,
+   "prod_p_60d": 0.584047,
+   "oos_p_20d": 0.016872
+  },
+  {
+   "date": "2018-12-31",
+   "q_5d": 0.011337,
+   "p_5d": 0.011337,
+   "p_20d": 0.044582,
+   "p_60d": 0.127872,
+   "prod_p_20d": 0.441037,
+   "prod_p_60d": 0.579972,
+   "oos_p_20d": 0.030108
+  },
+  {
+   "date": "2019-01-31",
+   "q_5d": 0.003674,
+   "p_5d": 0.003674,
+   "p_20d": 0.014614,
+   "p_60d": 0.043205,
+   "prod_p_20d": 0.043996,
+   "prod_p_60d": 0.229415,
+   "oos_p_20d": 0.011441
+  },
+  {
+   "date": "2019-02-28",
+   "q_5d": 0.002762,
+   "p_5d": 0.002762,
+   "p_20d": 0.011,
+   "p_60d": 0.032639,
+   "prod_p_20d": 0.124363,
+   "prod_p_60d": 0.772216,
+   "oos_p_20d": 0.009688
+  },
+  {
+   "date": "2019-03-31",
+   "q_5d": 0.00219,
+   "p_5d": 0.00219,
+   "p_20d": 0.008733,
+   "p_60d": 0.025972,
+   "prod_p_20d": 0.039854,
+   "prod_p_60d": 0.552064,
+   "oos_p_20d": 0.007573
+  },
+  {
+   "date": "2019-04-30",
+   "q_5d": 0.002064,
+   "p_5d": 0.002064,
+   "p_20d": 0.00823,
+   "p_60d": 0.024487,
+   "prod_p_20d": 0.034894,
+   "prod_p_60d": 0.489579,
+   "oos_p_20d": 0.007397
+  },
+  {
+   "date": "2019-05-31",
+   "q_5d": 0.006099,
+   "p_5d": 0.006099,
+   "p_20d": 0.024173,
+   "p_60d": 0.070779,
+   "prod_p_20d": 0.117038,
+   "prod_p_60d": 0.257144,
+   "oos_p_20d": 0.017655
+  },
+  {
+   "date": "2019-06-30",
+   "q_5d": 0.003698,
+   "p_5d": 0.003698,
+   "p_20d": 0.014711,
+   "p_60d": 0.043488,
+   "prod_p_20d": 0.040633,
+   "prod_p_60d": 0.310355,
+   "oos_p_20d": 0.011546
+  },
+  {
+   "date": "2019-07-31",
+   "q_5d": 0.004601,
+   "p_5d": 0.004601,
+   "p_20d": 0.018276,
+   "p_60d": 0.053832,
+   "prod_p_20d": 0.037503,
+   "prod_p_60d": 0.737263,
+   "oos_p_20d": 0.013553
+  },
+  {
+   "date": "2019-08-31",
+   "q_5d": 0.005017,
+   "p_5d": 0.005017,
+   "p_20d": 0.019916,
+   "p_60d": 0.058565,
+   "prod_p_20d": 0.093472,
+   "prod_p_60d": 0.343365,
+   "oos_p_20d": 0.015325
+  },
+  {
+   "date": "2019-09-30",
+   "q_5d": 0.003655,
+   "p_5d": 0.003655,
+   "p_20d": 0.014539,
+   "p_60d": 0.042986,
+   "prod_p_20d": 0.039753,
+   "prod_p_60d": 0.500831,
+   "oos_p_20d": 0.011392
+  },
+  {
+   "date": "2019-10-31",
+   "q_5d": 0.003968,
+   "p_5d": 0.003968,
+   "p_20d": 0.015778,
+   "p_60d": 0.046591,
+   "prod_p_20d": 0.071466,
+   "prod_p_60d": 0.424941,
+   "oos_p_20d": 0.012907
+  },
+  {
+   "date": "2019-11-30",
+   "q_5d": 0.00268,
+   "p_5d": 0.00268,
+   "p_20d": 0.010678,
+   "p_60d": 0.031694,
+   "prod_p_20d": 0.030377,
+   "prod_p_60d": 0.220014,
+   "oos_p_20d": 0.009215
+  },
+  {
+   "date": "2019-12-31",
+   "q_5d": 0.002823,
+   "p_5d": 0.002823,
+   "p_20d": 0.011246,
+   "p_60d": 0.033359,
+   "prod_p_20d": 0.002414,
+   "prod_p_60d": 0.04843,
+   "oos_p_20d": 0.009518
+  },
+  {
+   "date": "2020-01-31",
+   "q_5d": 0.006398,
+   "p_5d": 0.006398,
+   "p_20d": 0.025347,
+   "p_60d": 0.07413,
+   "prod_p_20d": 0.098483,
+   "prod_p_60d": 0.230337,
+   "oos_p_20d": 0.020952
+  },
+  {
+   "date": "2020-02-29",
+   "q_5d": 0.011776,
+   "p_5d": 0.011776,
+   "p_20d": 0.04628,
+   "p_60d": 0.132514,
+   "prod_p_20d": 0.19931,
+   "prod_p_60d": 0.84789,
+   "oos_p_20d": 0.032255
+  },
+  {
+   "date": "2020-03-31",
+   "q_5d": 0.008459,
+   "p_5d": 0.008459,
+   "p_20d": 0.033409,
+   "p_60d": 0.096915,
+   "prod_p_20d": 0.219874,
+   "prod_p_60d": 0.254072,
+   "oos_p_20d": 0.02307
+  },
+  {
+   "date": "2020-04-30",
+   "q_5d": 0.002185,
+   "p_5d": 0.002185,
+   "p_20d": 0.008713,
+   "p_60d": 0.025912,
+   "prod_p_20d": 0.697813,
+   "prod_p_60d": 0.025057,
+   "oos_p_20d": 0.00788
+  },
+  {
+   "date": "2020-05-31",
+   "q_5d": 0.001723,
+   "p_5d": 0.001723,
+   "p_20d": 0.006876,
+   "p_60d": 0.020486,
+   "prod_p_20d": 0.264588,
+   "prod_p_60d": 0.011205,
+   "oos_p_20d": 0.007054
+  },
+  {
+   "date": "2020-06-30",
+   "q_5d": 0.002427,
+   "p_5d": 0.002427,
+   "p_20d": 0.009673,
+   "p_60d": 0.028738,
+   "prod_p_20d": 0.324269,
+   "prod_p_60d": 0.025519,
+   "oos_p_20d": 0.00973
+  },
+  {
+   "date": "2020-07-31",
+   "q_5d": 0.001228,
+   "p_5d": 0.001228,
+   "p_20d": 0.004903,
+   "p_60d": 0.014636,
+   "prod_p_20d": 0.22674,
+   "prod_p_60d": 0.009318,
+   "oos_p_20d": 0.006172
+  },
+  {
+   "date": "2020-08-31",
+   "q_5d": 0.0015,
+   "p_5d": 0.0015,
+   "p_20d": 0.005985,
+   "p_60d": 0.017848,
+   "prod_p_20d": 0.100299,
+   "prod_p_60d": 0.02174,
+   "oos_p_20d": 0.007258
+  },
+  {
+   "date": "2020-09-30",
+   "q_5d": 0.001733,
+   "p_5d": 0.001733,
+   "p_20d": 0.006912,
+   "p_60d": 0.020594,
+   "prod_p_20d": 0.101999,
+   "prod_p_60d": 0.002997,
+   "oos_p_20d": 0.007901
+  },
+  {
+   "date": "2020-10-31",
+   "q_5d": 0.004595,
+   "p_5d": 0.004595,
+   "p_20d": 0.018255,
+   "p_60d": 0.053772,
+   "prod_p_20d": 0.316104,
+   "prod_p_60d": 0.223104,
+   "oos_p_20d": 0.014618
+  },
+  {
+   "date": "2020-11-30",
+   "q_5d": 0.001123,
+   "p_5d": 0.001123,
+   "p_20d": 0.004484,
+   "p_60d": 0.013393,
+   "prod_p_20d": 0.03962,
+   "prod_p_60d": 0.010294,
+   "oos_p_20d": 0.005998
+  },
+  {
+   "date": "2020-12-31",
+   "q_5d": 0.00125,
+   "p_5d": 0.00125,
+   "p_20d": 0.00499,
+   "p_60d": 0.014895,
+   "prod_p_20d": 0.040039,
+   "prod_p_60d": 0.010789,
+   "oos_p_20d": 0.006212
+  },
+  {
+   "date": "2021-01-31",
+   "q_5d": 0.002943,
+   "p_5d": 0.002943,
+   "p_20d": 0.011721,
+   "p_60d": 0.034752,
+   "prod_p_20d": 0.22118,
+   "prod_p_60d": 0.863333,
+   "oos_p_20d": 0.01115
+  },
+  {
+   "date": "2021-02-28",
+   "q_5d": 0.001093,
+   "p_5d": 0.001093,
+   "p_20d": 0.004367,
+   "p_60d": 0.013043,
+   "prod_p_20d": 0.051354,
+   "prod_p_60d": 0.877179,
+   "oos_p_20d": 0.004952
+  },
+  {
+   "date": "2021-03-31",
+   "q_5d": 0.00295,
+   "p_5d": 0.00295,
+   "p_20d": 0.011747,
+   "p_60d": 0.034829,
+   "prod_p_20d": 0.033321,
+   "prod_p_60d": 0.489647,
+   "oos_p_20d": 0.012672
+  },
+  {
+   "date": "2021-04-30",
+   "q_5d": 0.003289,
+   "p_5d": 0.003289,
+   "p_20d": 0.013092,
+   "p_60d": 0.038764,
+   "prod_p_20d": 0.082995,
+   "prod_p_60d": 0.436667,
+   "oos_p_20d": 0.013135
+  },
+  {
+   "date": "2021-05-31",
+   "q_5d": 0.0033,
+   "p_5d": 0.0033,
+   "p_20d": 0.013133,
+   "p_60d": 0.038885,
+   "prod_p_20d": 0.007795,
+   "prod_p_60d": 0.184366,
+   "oos_p_20d": 0.014488
+  },
+  {
+   "date": "2021-06-30",
+   "q_5d": 0.003859,
+   "p_5d": 0.003859,
+   "p_20d": 0.015348,
+   "p_60d": 0.04534,
+   "prod_p_20d": 0.014774,
+   "prod_p_60d": 0.049535,
+   "oos_p_20d": 0.016163
+  },
+  {
+   "date": "2021-07-31",
+   "q_5d": 0.004517,
+   "p_5d": 0.004517,
+   "p_20d": 0.017944,
+   "p_60d": 0.052872,
+   "prod_p_20d": 0.086633,
+   "prod_p_60d": 0.287237,
+   "oos_p_20d": 0.017557
+  },
+  {
+   "date": "2021-08-31",
+   "q_5d": 0.003971,
+   "p_5d": 0.003971,
+   "p_20d": 0.015792,
+   "p_60d": 0.04663,
+   "prod_p_20d": 0.04687,
+   "prod_p_60d": 0.680985,
+   "oos_p_20d": 0.015813
+  },
+  {
+   "date": "2021-09-30",
+   "q_5d": 0.006708,
+   "p_5d": 0.006708,
+   "p_20d": 0.026564,
+   "p_60d": 0.077594,
+   "prod_p_20d": 0.013283,
+   "prod_p_60d": 0.866825,
+   "oos_p_20d": 0.026198
+  },
+  {
+   "date": "2021-10-31",
+   "q_5d": 0.004008,
+   "p_5d": 0.004008,
+   "p_20d": 0.015935,
+   "p_60d": 0.047048,
+   "prod_p_20d": 0.006738,
+   "prod_p_60d": 0.177764,
+   "oos_p_20d": 0.0173
+  },
+  {
+   "date": "2021-11-30",
+   "q_5d": 0.00712,
+   "p_5d": 0.00712,
+   "p_20d": 0.028176,
+   "p_60d": 0.082168,
+   "prod_p_20d": 0.055294,
+   "prod_p_60d": 0.629297,
+   "oos_p_20d": 0.028169
+  },
+  {
+   "date": "2021-12-31",
+   "q_5d": 0.006612,
+   "p_5d": 0.006612,
+   "p_20d": 0.026185,
+   "p_60d": 0.076517,
+   "prod_p_20d": 0.074577,
+   "prod_p_60d": 0.480518,
+   "oos_p_20d": 0.023458
+  },
+  {
+   "date": "2022-01-31",
+   "q_5d": 0.008558,
+   "p_5d": 0.008558,
+   "p_20d": 0.033796,
+   "p_60d": 0.098001,
+   "prod_p_20d": 0.01917,
+   "prod_p_60d": 0.244985,
+   "oos_p_20d": 0.038307
+  },
+  {
+   "date": "2022-02-28",
+   "q_5d": 0.008075,
+   "p_5d": 0.008075,
+   "p_20d": 0.031909,
+   "p_60d": 0.092705,
+   "prod_p_20d": 0.361108,
+   "prod_p_60d": 0.2516,
+   "oos_p_20d": 0.03135
+  },
+  {
+   "date": "2022-03-31",
+   "q_5d": 0.009023,
+   "p_5d": 0.009023,
+   "p_20d": 0.035605,
+   "p_60d": 0.103057,
+   "prod_p_20d": 0.068285,
+   "prod_p_60d": 0.061543,
+   "oos_p_20d": 0.033854
+  },
+  {
+   "date": "2022-04-30",
+   "q_5d": 0.011191,
+   "p_5d": 0.011191,
+   "p_20d": 0.044017,
+   "p_60d": 0.126324,
+   "prod_p_20d": 0.257076,
+   "prod_p_60d": 0.93,
+   "oos_p_20d": 0.041782
+  },
+  {
+   "date": "2022-05-31",
+   "q_5d": 0.005581,
+   "p_5d": 0.005581,
+   "p_20d": 0.022137,
+   "p_60d": 0.064952,
+   "prod_p_20d": 0.127682,
+   "prod_p_60d": 0.652266,
+   "oos_p_20d": 0.020419
+  },
+  {
+   "date": "2022-06-30",
+   "q_5d": 0.007763,
+   "p_5d": 0.007763,
+   "p_20d": 0.030692,
+   "p_60d": 0.089278,
+   "prod_p_20d": 0.729666,
+   "prod_p_60d": 0.309931,
+   "oos_p_20d": 0.02787
+  },
+  {
+   "date": "2022-07-31",
+   "q_5d": 0.008596,
+   "p_5d": 0.008596,
+   "p_20d": 0.033941,
+   "p_60d": 0.098407,
+   "prod_p_20d": 0.778195,
+   "prod_p_60d": 0.003952,
+   "oos_p_20d": 0.026884
+  },
+  {
+   "date": "2022-08-31",
+   "q_5d": 0.008724,
+   "p_5d": 0.008724,
+   "p_20d": 0.034443,
+   "p_60d": 0.09981,
+   "prod_p_20d": 0.217522,
+   "prod_p_60d": 0.770587,
+   "oos_p_20d": 0.031357
+  },
+  {
+   "date": "2022-09-30",
+   "q_5d": 0.010389,
+   "p_5d": 0.010389,
+   "p_20d": 0.040911,
+   "p_60d": 0.117781,
+   "prod_p_20d": 0.875835,
+   "prod_p_60d": 0.737984,
+   "oos_p_20d": 0.036118
+  },
+  {
+   "date": "2022-10-31",
+   "q_5d": 0.008855,
+   "p_5d": 0.008855,
+   "p_20d": 0.034952,
+   "p_60d": 0.101233,
+   "prod_p_20d": 0.464831,
+   "prod_p_60d": 0.085994,
+   "oos_p_20d": 0.029512
+  },
+  {
+   "date": "2022-11-30",
+   "q_5d": 0.009265,
+   "p_5d": 0.009265,
+   "p_20d": 0.036546,
+   "p_60d": 0.105681,
+   "prod_p_20d": 0.333787,
+   "prod_p_60d": 0.292064,
+   "oos_p_20d": 0.03358
+  },
+  {
+   "date": "2022-12-31",
+   "q_5d": 0.010703,
+   "p_5d": 0.010703,
+   "p_20d": 0.042129,
+   "p_60d": 0.121138,
+   "prod_p_20d": 0.924152,
+   "prod_p_60d": 0.852629,
+   "oos_p_20d": 0.031437
+  },
+  {
+   "date": "2023-01-31",
+   "q_5d": 0.008247,
+   "p_5d": 0.008247,
+   "p_20d": 0.032581,
+   "p_60d": 0.094592,
+   "prod_p_20d": 0.346741,
+   "prod_p_60d": 0.648077,
+   "oos_p_20d": 0.023734
+  },
+  {
+   "date": "2023-02-28",
+   "q_5d": 0.010002,
+   "p_5d": 0.010002,
+   "p_20d": 0.039413,
+   "p_60d": 0.113639,
+   "prod_p_20d": 0.923614,
+   "prod_p_60d": 0.62538,
+   "oos_p_20d": 0.025051
+  },
+  {
+   "date": "2023-03-31",
+   "q_5d": 0.008646,
+   "p_5d": 0.008646,
+   "p_20d": 0.034138,
+   "p_60d": 0.098959,
+   "prod_p_20d": 0.461737,
+   "prod_p_60d": 0.88747,
+   "oos_p_20d": 0.024504
+  },
+  {
+   "date": "2023-04-30",
+   "q_5d": 0.006897,
+   "p_5d": 0.006897,
+   "p_20d": 0.027303,
+   "p_60d": 0.079692,
+   "prod_p_20d": 0.164694,
+   "prod_p_60d": 0.708918,
+   "oos_p_20d": 0.021778
+  },
+  {
+   "date": "2023-05-31",
+   "q_5d": 0.010715,
+   "p_5d": 0.010715,
+   "p_20d": 0.042177,
+   "p_60d": 0.12127,
+   "prod_p_20d": 0.826841,
+   "prod_p_60d": 0.193151,
+   "oos_p_20d": 0.026211
+  },
+  {
+   "date": "2023-06-30",
+   "q_5d": 0.006895,
+   "p_5d": 0.006895,
+   "p_20d": 0.027297,
+   "p_60d": 0.079675,
+   "prod_p_20d": 0.292551,
+   "prod_p_60d": 0.677261,
+   "oos_p_20d": 0.022502
+  },
+  {
+   "date": "2023-07-31",
+   "q_5d": 0.013298,
+   "p_5d": 0.013298,
+   "p_20d": 0.05214,
+   "p_60d": 0.148405,
+   "prod_p_20d": 0.196464,
+   "prod_p_60d": 0.71951,
+   "oos_p_20d": 0.040027
+  },
+  {
+   "date": "2023-08-31",
+   "q_5d": 0.006672,
+   "p_5d": 0.006672,
+   "p_20d": 0.026422,
+   "p_60d": 0.077189,
+   "prod_p_20d": 0.245462,
+   "prod_p_60d": 0.575771,
+   "oos_p_20d": 0.022476
+  },
+  {
+   "date": "2023-09-30",
+   "q_5d": 0.007995,
+   "p_5d": 0.007995,
+   "p_20d": 0.031599,
+   "p_60d": 0.091834,
+   "prod_p_20d": 0.107085,
+   "prod_p_60d": 0.838485,
+   "oos_p_20d": 0.025594
+  },
+  {
+   "date": "2023-10-31",
+   "q_5d": 0.007785,
+   "p_5d": 0.007785,
+   "p_20d": 0.030779,
+   "p_60d": 0.089524,
+   "prod_p_20d": 0.535055,
+   "prod_p_60d": 0.550323,
+   "oos_p_20d": 0.020846
+  },
+  {
+   "date": "2023-11-30",
+   "q_5d": 0.010305,
+   "p_5d": 0.010305,
+   "p_20d": 0.040588,
+   "p_60d": 0.116888,
+   "prod_p_20d": 0.067495,
+   "prod_p_60d": 0.215866,
+   "oos_p_20d": 0.038753
+  },
+  {
+   "date": "2023-12-31",
+   "q_5d": 0.007846,
+   "p_5d": 0.007846,
+   "p_20d": 0.031018,
+   "p_60d": 0.090197,
+   "prod_p_20d": 0.081731,
+   "prod_p_60d": 0.74379,
+   "oos_p_20d": 0.029236
+  },
+  {
+   "date": "2024-01-31",
+   "q_5d": 0.005424,
+   "p_5d": 0.005424,
+   "p_20d": 0.021519,
+   "p_60d": 0.063179,
+   "prod_p_20d": 0.211479,
+   "prod_p_60d": 0.775681,
+   "oos_p_20d": 0.021043
+  },
+  {
+   "date": "2024-02-29",
+   "q_5d": 0.005184,
+   "p_5d": 0.005184,
+   "p_20d": 0.020574,
+   "p_60d": 0.060461,
+   "prod_p_20d": 0.157044,
+   "prod_p_60d": 0.162926,
+   "oos_p_20d": 0.020086
+  },
+  {
+   "date": "2024-03-31",
+   "q_5d": 0.004048,
+   "p_5d": 0.004048,
+   "p_20d": 0.016092,
+   "p_60d": 0.047503,
+   "prod_p_20d": 0.589541,
+   "prod_p_60d": 0.4801,
+   "oos_p_20d": 0.015307
+  },
+  {
+   "date": "2024-04-30",
+   "q_5d": 0.009791,
+   "p_5d": 0.009791,
+   "p_20d": 0.038593,
+   "p_60d": 0.111367,
+   "prod_p_20d": 0.386217,
+   "prod_p_60d": 0.141562,
+   "oos_p_20d": 0.03881
+  },
+  {
+   "date": "2024-05-31",
+   "q_5d": 0.003839,
+   "p_5d": 0.003839,
+   "p_20d": 0.015266,
+   "p_60d": 0.045103,
+   "prod_p_20d": 0.091866,
+   "prod_p_60d": 0.113002,
+   "oos_p_20d": 0.01599
+  },
+  {
+   "date": "2024-06-30",
+   "q_5d": 0.005077,
+   "p_5d": 0.005077,
+   "p_20d": 0.020153,
+   "p_60d": 0.059249,
+   "prod_p_20d": 0.224733,
+   "prod_p_60d": 0.121802,
+   "oos_p_20d": 0.021159
+  },
+  {
+   "date": "2024-07-31",
+   "q_5d": 0.00618,
+   "p_5d": 0.00618,
+   "p_20d": 0.024492,
+   "p_60d": 0.07169,
+   "prod_p_20d": 0.651967,
+   "prod_p_60d": 0.756434,
+   "oos_p_20d": 0.023071
+  },
+  {
+   "date": "2024-08-31",
+   "q_5d": 0.005858,
+   "p_5d": 0.005858,
+   "p_20d": 0.023229,
+   "p_60d": 0.06808,
+   "prod_p_20d": 0.110463,
+   "prod_p_60d": 0.536578,
+   "oos_p_20d": 0.023815
+  },
+  {
+   "date": "2024-09-30",
+   "q_5d": 0.00375,
+   "p_5d": 0.00375,
+   "p_20d": 0.014917,
+   "p_60d": 0.044087,
+   "prod_p_20d": 0.032974,
+   "prod_p_60d": 0.761155,
+   "oos_p_20d": 0.015987
+  },
+  {
+   "date": "2024-10-31",
+   "q_5d": 0.004559,
+   "p_5d": 0.004559,
+   "p_20d": 0.018112,
+   "p_60d": 0.053356,
+   "prod_p_20d": 0.139921,
+   "prod_p_60d": 0.189841,
+   "oos_p_20d": 0.018337
+  },
+  {
+   "date": "2024-11-30",
+   "q_5d": 0.001634,
+   "p_5d": 0.001634,
+   "p_20d": 0.006519,
+   "p_60d": 0.01943,
+   "prod_p_20d": 0.057056,
+   "prod_p_60d": 0.090802,
+   "oos_p_20d": 0.006946
+  },
+  {
+   "date": "2024-12-31",
+   "q_5d": 0.004527,
+   "p_5d": 0.004527,
+   "p_20d": 0.017985,
+   "p_60d": 0.052989,
+   "prod_p_20d": 0.141056,
+   "prod_p_60d": 0.133117,
+   "oos_p_20d": 0.018888
+  },
+  {
+   "date": "2025-01-31",
+   "q_5d": 0.003912,
+   "p_5d": 0.003912,
+   "p_20d": 0.015558,
+   "p_60d": 0.04595,
+   "prod_p_20d": 0.646974,
+   "prod_p_60d": 0.209745,
+   "oos_p_20d": 0.014573
+  },
+  {
+   "date": "2025-02-28",
+   "q_5d": 0.005785,
+   "p_5d": 0.005785,
+   "p_20d": 0.022941,
+   "p_60d": 0.067255,
+   "prod_p_20d": 0.18063,
+   "prod_p_60d": 0.091421,
+   "oos_p_20d": 0.022713
+  },
+  {
+   "date": "2025-03-31",
+   "q_5d": 0.008777,
+   "p_5d": 0.008777,
+   "p_20d": 0.034649,
+   "p_60d": 0.100386,
+   "prod_p_20d": 0.300868,
+   "prod_p_60d": 0.624248,
+   "oos_p_20d": 0.033221
+  },
+  {
+   "date": "2025-04-30",
+   "q_5d": 0.009166,
+   "p_5d": 0.009166,
+   "p_20d": 0.036163,
+   "p_60d": 0.104614,
+   "prod_p_20d": 0.316565,
+   "prod_p_60d": 0.841524,
+   "oos_p_20d": 0.034142
+  },
+  {
+   "date": "2025-05-31",
+   "q_5d": 0.003422,
+   "p_5d": 0.003422,
+   "p_20d": 0.013616,
+   "p_60d": 0.040296,
+   "prod_p_20d": 0.067905,
+   "prod_p_60d": 0.206943,
+   "oos_p_20d": 0.013745
+  },
+  {
+   "date": "2025-06-30",
+   "q_5d": 0.003375,
+   "p_5d": 0.003375,
+   "p_20d": 0.013432,
+   "p_60d": 0.039758,
+   "prod_p_20d": 0.072723,
+   "prod_p_60d": 0.190996,
+   "oos_p_20d": 0.013265
+  },
+  {
+   "date": "2025-07-31",
+   "q_5d": 0.002755,
+   "p_5d": 0.002755,
+   "p_20d": 0.010974,
+   "p_60d": 0.032563,
+   "prod_p_20d": 0.351061,
+   "prod_p_60d": 0.078871,
+   "oos_p_20d": 0.010712
+  },
+  {
+   "date": "2025-08-31",
+   "q_5d": 0.00197,
+   "p_5d": 0.00197,
+   "p_20d": 0.007857,
+   "p_60d": 0.023385,
+   "prod_p_20d": 0.048313,
+   "prod_p_60d": 0.031419,
+   "oos_p_20d": 0.008298
+  },
+  {
+   "date": "2025-09-30",
+   "q_5d": 0.00232,
+   "p_5d": 0.00232,
+   "p_20d": 0.009248,
+   "p_60d": 0.027487,
+   "prod_p_20d": 0.045784,
+   "prod_p_60d": 0.046852,
+   "oos_p_20d": 0.009797
+  },
+  {
+   "date": "2025-10-31",
+   "q_5d": 0.002619,
+   "p_5d": 0.002619,
+   "p_20d": 0.010435,
+   "p_60d": 0.030979,
+   "prod_p_20d": 0.144574,
+   "prod_p_60d": 0.105278,
+   "oos_p_20d": 0.010547
+  },
+  {
+   "date": "2025-11-30",
+   "q_5d": 0.003808,
+   "p_5d": 0.003808,
+   "p_20d": 0.015146,
+   "p_60d": 0.044753,
+   "prod_p_20d": 0.156118,
+   "prod_p_60d": 0.08,
+   "oos_p_20d": 0.015086
+  },
+  {
+   "date": "2025-12-31",
+   "q_5d": 0.002545,
+   "p_5d": 0.002545,
+   "p_20d": 0.010139,
+   "p_60d": 0.030111,
+   "prod_p_20d": 0.067123,
+   "prod_p_60d": 0.275135,
+   "oos_p_20d": 0.010064
+  },
+  {
+   "date": "2026-01-31",
+   "q_5d": 0.003654,
+   "p_5d": 0.003654,
+   "p_20d": 0.014537,
+   "p_60d": 0.042981,
+   "prod_p_20d": 0.03,
+   "prod_p_60d": 0.08,
+   "oos_p_20d": 0.014443
+  },
+  {
+   "date": "2026-02-28",
+   "q_5d": 0.003423,
+   "p_5d": 0.003423,
+   "p_20d": 0.013622,
+   "p_60d": 0.040311,
+   "prod_p_20d": 0.032371,
+   "prod_p_60d": 0.182735,
+   "oos_p_20d": 0.013179
+  },
+  {
+   "date": "2026-03-31",
+   "q_5d": 0.006754,
+   "p_5d": 0.006754,
+   "p_20d": 0.026745,
+   "p_60d": 0.078107,
+   "prod_p_20d": 0.030714,
+   "prod_p_60d": 0.1258,
+   "oos_p_20d": 0.024312
+  },
+  {
+   "date": "2026-04-30",
+   "q_5d": 0.003482,
+   "p_5d": 0.003482,
+   "p_20d": 0.013856,
+   "p_60d": 0.040994,
+   "prod_p_20d": 0.016227,
+   "prod_p_60d": 0.2406,
+   "oos_p_20d": 0.012007
+  },
+  {
+   "date": "2026-05-31",
+   "q_5d": 0.001372,
+   "p_5d": 0.001372,
+   "p_20d": 0.005478,
+   "p_60d": 0.016345,
+   "prod_p_20d": 0.139241,
+   "prod_p_60d": 0.3,
+   "oos_p_20d": 0.005194
+  },
+  {
+   "date": "2026-06-30",
+   "q_5d": 0.004654,
+   "p_5d": 0.004654,
+   "p_20d": 0.018485,
+   "p_60d": 0.054438,
+   "prod_p_20d": 0.122311,
+   "prod_p_60d": 0.315411,
+   "oos_p_20d": 0.014491
+  },
+  {
+   "date": "2026-07-31",
+   "q_5d": 0.004075,
+   "p_5d": 0.004075,
+   "p_20d": 0.0162,
+   "p_60d": 0.047817,
+   "prod_p_20d": 0.052197,
+   "prod_p_60d": 0.410272,
+   "oos_p_20d": 0.013029
+  },
+  {
+   "date": "2026-08-31",
+   "q_5d": 0.003246,
+   "p_5d": 0.003246,
+   "p_20d": 0.012919,
+   "p_60d": 0.038258,
+   "prod_p_20d": 0.027767,
+   "prod_p_60d": 0.33785,
+   "oos_p_20d": 0.010727
+  },
+  {
+   "date": "2026-09-30",
+   "q_5d": 0.005396,
+   "p_5d": 0.005396,
+   "p_20d": 0.021412,
+   "p_60d": 0.06287,
+   "prod_p_20d": 0.10221,
+   "prod_p_60d": 0.489961,
+   "oos_p_20d": 0.015719
+  },
+  {
+   "date": "2026-10-31",
+   "q_5d": 0.006674,
+   "p_5d": 0.006674,
+   "p_20d": 0.02643,
+   "p_60d": 0.077212,
+   "prod_p_20d": 0.299584,
+   "prod_p_60d": 0.521098,
+   "oos_p_20d": 0.020969
+  },
+  {
+   "date": "2026-11-30",
+   "q_5d": 0.008938,
+   "p_5d": 0.008938,
+   "p_20d": 0.035277,
+   "p_60d": 0.102143,
+   "prod_p_20d": 0.723915,
+   "prod_p_60d": 0.354038,
+   "oos_p_20d": 0.02711
+  },
+  {
+   "date": "2026-12-13",
+   "q_5d": 0.008386,
+   "p_5d": 0.008386,
+   "p_20d": 0.033123,
+   "p_60d": 0.096115,
+   "prod_p_20d": 0.819542,
+   "prod_p_60d": 0.404864,
+   "oos_p_20d": 0.025368
+  }
+ ]
+}
