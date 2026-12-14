@@ -8,6 +8,8 @@ import {
   formatSignedNumber
 } from "../../format";
 import type { AssessmentSnapshot, ProbabilityHorizonOverlayDiagnostics } from "../../types";
+import { probabilityBandTier } from "../../components/RiskLevelChip";
+import { ThresholdPositionBar } from "../../components/ThresholdPositionBar";
 import { RuleBox } from "../shared/panelHelpers";
 import type { DecisionSignalLayerRowModel } from "./useDecisionViewModel";
 import {
@@ -406,6 +408,7 @@ export function ProbabilityTile({
     : forceAuditOnly
       ? "当前数值用于辅助观察，不单独决定动作档位。"
       : band.note;
+  const bandTier = probabilityBandTier(value);
 
   return (
     <div
@@ -415,7 +418,15 @@ export function ProbabilityTile({
     >
       <div className="tile-head">
         <span>{label}</span>
-        <em>{displayThresholdDistance.label}</em>
+        <span className="tile-head-badges">
+          <span
+            className={`risk-level-chip risk-chip-${bandTier}`}
+            title={`概率分位带：${band.label}（与下方四带口径一致）`}
+          >
+            {band.label}
+          </span>
+          <em>{displayThresholdDistance.label}</em>
+        </span>
       </div>
       <span className="probability-value-label">{valueLabel}</span>
       <strong>{primaryValue}</strong>
@@ -432,6 +443,11 @@ export function ProbabilityTile({
           <small>{anomaly.detail}</small>
         </div>
       ) : null}
+      <ThresholdPositionBar
+        value={value}
+        threshold={threshold}
+        thresholdLabel={thresholdLabel}
+      />
       <div className="probability-distance-summary">
         <span>{distanceLabel}</span>
         <strong>{distanceHeadline}</strong>
@@ -449,7 +465,7 @@ export function ProbabilityTile({
               ? "模型状态"
               : forceAuditOnly
                 ? "主结论口径"
-                : "当前占动作线"}
+                : "已达动作线比例"}
           </span>
           <strong>
             {distanceJudgmentDisabled

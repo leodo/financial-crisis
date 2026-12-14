@@ -19,6 +19,7 @@ import {
   qualityLabel
 } from "../../format";
 import { SimpleGroupedBarChart } from "../../simpleCharts";
+import { navigateToIndicatorFocus } from "../../navigation";
 import type { AssessmentSnapshot, RiskSnapshot } from "../../types";
 import {
   BulletList,
@@ -67,7 +68,7 @@ function backtestSummaryCopy(assessment: AssessmentSnapshot) {
   return `${localCoverage}${structural}${action}`;
 }
 
-function displayedUpgradeCondition(
+export function displayedUpgradeCondition(
   assessment: AssessmentSnapshot,
   posture: { upgrade_condition: string }
 ) {
@@ -120,7 +121,7 @@ export function DecisionWhyNowPanel({
       <BulletList items={posture.reasons.map(humanizeNarrativeCopy)} />
       <div className="driver-preview">
         <strong>{decisionContent.panels.whyNowTopDrivers}</strong>
-        <DriverList rows={drivers} />
+        <DriverList rows={drivers} onSelectIndicator={navigateToIndicatorFocus} />
       </div>
       <RuleBox label="近端优先说明">
         {decisionContent.panels.whyNowDriverTiming}
@@ -145,7 +146,11 @@ export function DecisionReliefPanel({
     <section className="surface">
       <SurfaceHeader title="为什么还没更糟" icon={ShieldCheck} />
       <p className="body-copy">{decisionContent.panels.reliefBody}</p>
-      <DriverList rows={assessment.top_relief_drivers.slice(0, 3)} reverse />
+      <DriverList
+        rows={assessment.top_relief_drivers.slice(0, 3)}
+        reverse
+        onSelectIndicator={navigateToIndicatorFocus}
+      />
       <RuleBox label="降级条件">{humanizeNarrativeCopy(posture.downgrade_condition)}</RuleBox>
       <RuleBox label="旧版评分层辅助解释">{humanizeNarrativeCopy(overview.level_reason)}</RuleBox>
     </section>
@@ -161,7 +166,7 @@ export function DecisionAnalogPanel({
 }) {
   const closestAnalog = analogRows[0];
   return (
-    <section className="surface">
+    <section className="surface" id="historical-analogs">
       <SurfaceHeader title="历史类比" icon={GitCompareArrows} />
       {closestAnalog ? (
         <div className="analog-callout">
@@ -206,7 +211,7 @@ export function DecisionActionPlanPanel({
     mvpProbabilityInputIsAuditOnly(assessment) || !assessment.method.actionability_enabled;
 
   return (
-    <section className="surface">
+    <section className="surface" id="action-plan">
       <SurfaceHeader title="组合动作建议" icon={ChartColumnIncreasing} />
       <p className="body-copy">{humanizeNarrativeCopy(assessment.position_guidance.action_summary)}</p>
       <MetricGrid items={actionPlanMetrics} />

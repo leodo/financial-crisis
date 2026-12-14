@@ -56,7 +56,28 @@ export function humanizeNarrativeCopy(text: string): string {
     .replaceAll("当前信号", "当前读数")
     .replaceAll("按人工规则评分", "按规则触发评分")
     .replaceAll("当前处于相对低压区。", "当前处在低压区，更像缓冲项。")
-    .replaceAll("压力 公告", "压力公告");
+    .replaceAll("压力 公告", "压力公告")
+    // —— 批次 3 / 建议 8：残余术语清理（长词组在前，避免被短规则截断）——
+    .replaceAll("PIT feature snapshot", "时点特征快照")
+    .replaceAll("PIT feature-backed", "时点特征支撑")
+    .replaceAll("PIT feature backed", "时点特征支撑")
+    .replaceAll("PIT snapshot", "时点快照")
+    .replaceAll("PIT 快照", "时点快照")
+    .replaceAll("PIT 特征", "时点特征")
+    .replaceAll("PIT 证据层", "时点证据层")
+    .replaceAll("PIT 可见性", "时点可见性")
+    .replaceAll("PIT 口径", "时点口径")
+    .replaceAll("raw PIT", "原始时点")
+    .replaceAll(/\bPIT\b/g, "时点（PIT）")
+    .replaceAll("snapshot bridge", "快照桥接")
+    .replaceAll("replay run", "回放运行")
+    .replaceAll(/\breplay\b/g, "回放")
+    .replaceAll("active release", "当前生效版本")
+    .replaceAll("20d head", "20日模型头部")
+    .replaceAll(/\bhead\b/g, "模型头部")
+    .replaceAll(/\bgate\b/g, "闸门开关")
+    .replaceAll("formal dataset", "正式数据集")
+    .replaceAll(/\btail\b/g, "尾部");
 }
 
 export function humanizeMethodNote(text: string): string {
@@ -69,6 +90,7 @@ export function humanizeAuditNote(text: string): string {
   return humanizeNarrativeCopy(text)
     .replaceAll("release registry", "版本登记册")
     .replaceAll("historical replay run / point", "历史回放结果")
+    .replaceAll("historical 回放运行 / point", "历史回放结果")
     .replaceAll("prediction snapshot", "预测快照")
     .replaceAll("runtime probability mode", "运行中的概率层")
     .replaceAll("release manifest", "版本登记状态")

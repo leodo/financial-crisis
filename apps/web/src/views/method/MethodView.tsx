@@ -80,6 +80,21 @@ export default function MethodView({
         </section>
       </section>
 
+      <details className="surface glossary-details">
+        <summary>
+          <strong>术语对照表</strong>
+          <span>{methodContent.glossaryIntro}</span>
+        </summary>
+        <DetailRows
+          compact
+          items={methodContent.glossaryRows.map(([term, definition], index) => ({
+            id: `glossary-${index}`,
+            title: term,
+            detail: definition
+          }))}
+        />
+      </details>
+
       <section className="surface">
         <SurfaceHeader title="版本与边界" icon={History} />
           <div className="version-list">

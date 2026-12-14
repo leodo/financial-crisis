@@ -133,7 +133,7 @@
 }
 
 .score-band span {
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -320,7 +320,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
 }
 

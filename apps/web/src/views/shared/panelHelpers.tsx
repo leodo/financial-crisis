@@ -13,6 +13,8 @@ export interface MetricItem {
   value: string;
   hint?: string;
   valueClassName?: string;
+  /** 可选风险档位芯片（task-19 批次 1：统一红绿灯视觉锚点）。 */
+  chip?: ReactNode;
 }
 
 export type MetricPair = [string, string];
@@ -120,12 +122,25 @@ export function BulletList({
   );
 }
 
+/** 批次 4 / 建议 10b：左列分组簇标题，复用 SurfaceHeader 的排版语言，不新增视觉语言。 */
+export function GroupHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <div className="group-header" role="heading" aria-level={3}>
+      <strong>{title}</strong>
+      {subtitle ? <span>{subtitle}</span> : null}
+    </div>
+  );
+}
+
 export function DriverList({
   rows,
-  reverse = false
+  reverse = false,
+  onSelectIndicator
 }: {
   rows: AssessmentSnapshot["top_risk_drivers"];
   reverse?: boolean;
+  /** 批次 3 / 建议 9a：驱动行可点击跳转到指标细项并高亮对应行。 */
+  onSelectIndicator?: (indicatorId: string) => void;
 }) {
   const reliefLabel = (score: number) => {
     if (score <= 20) {
@@ -142,15 +157,31 @@ export function DriverList({
 
   return (
     <DetailRows
-      items={rows.map((row) => ({
-        id: row.indicator_id,
-        title:
+      items={rows.map((row) => {
+        const label =
           indicatorRefLabel(row.indicator_id) !== row.indicator_id
             ? indicatorRefLabel(row.indicator_id)
-            : humanizeNarrativeCopy(row.display_name),
-        detail: humanizeNarrativeCopy(row.explanation),
-        meta: reverse ? reliefLabel(row.score) : formatNumber(row.score)
-      }))}
+            : humanizeNarrativeCopy(row.display_name);
+        return {
+          id: row.indicator_id,
+          title: onSelectIndicator ? (
+            <button
+              className="driver-link-button"
+              onClick={() => {
+                onSelectIndicator(row.indicator_id);
+              }}
+              title="在指标细项中查看这一行"
+              type="button"
+            >
+              {label}
+            </button>
+          ) : (
+            label
+          ),
+          detail: humanizeNarrativeCopy(row.explanation),
+          meta: reverse ? reliefLabel(row.score) : formatNumber(row.score)
+        };
+      })}
     />
   );
 }
@@ -179,16 +210,19 @@ export function Metric({
   label,
   value,
   hint,
-  valueClassName
+  valueClassName,
+  chip
 }: {
   label: string;
   value: string;
   hint?: string;
   valueClassName?: string;
+  chip?: ReactNode;
 }) {
   return (
     <div className="metric">
       <span>{label}</span>
+      {chip ?? null}
       <strong className={valueClassName}>{value}</strong>
       {hint ? <small className="metric-note">{hint}</small> : null}
     </div>
@@ -211,6 +245,7 @@ export function MetricGrid({
           value={item.value}
           hint={item.hint}
           valueClassName={item.valueClassName}
+          chip={item.chip}
         />
       ))}
     </div>

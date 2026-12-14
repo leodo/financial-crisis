@@ -254,6 +254,36 @@ export function SimpleLineChart({
           </g>
         ))}
 
+        {model.referenceLines?.map((line) => {
+          if (line.value < yMin || line.value > yMax) {
+            return null;
+          }
+          const lineY = y(line.value);
+          return (
+            <g className="simple-chart-reference-line" key={line.label}>
+              <line
+                x1={margins.left}
+                x2={width - margins.right}
+                y1={lineY}
+                y2={lineY}
+                stroke={line.color}
+                strokeDasharray="6 4"
+                strokeWidth="1.4"
+                opacity="0.9"
+              />
+              <text
+                x={width - margins.right - 4}
+                y={Math.max(margins.top + 10, lineY - 5)}
+                textAnchor="end"
+                className="simple-chart-reference-label"
+                fill={line.color}
+              >
+                {line.label}
+              </text>
+            </g>
+          );
+        })}
+
         {model.series.map((series) => {
           const points = series.values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
           const baselineY = y(yMin);

@@ -1,4 +1,5 @@
 import {
+  formatNumber,
   pointInTimeModeLabel,
   probabilityModeLabel,
   releaseServingStatusLabel
@@ -156,4 +157,21 @@ export function describeAnalogWindow(
   }
 
   return `当前最接近 ${analog.name}（${phase}），历史上约提前 ${analog.lead_time_days} 天进入结构抬升，约提前 ${analog.actionable_lead_time_days} 天进入可执行预警。`;
+}
+
+/**
+ * 建议 6：把历史类比的相似度/峰值与提前量接入"离危机多近"语境。
+ * 提前量属于模板参照口径（历史上同类情形从信号到峰值用了多久），
+ * 不是当前倒计时；保留现有防误读话术的边界。
+ */
+export function describeAnalogReferenceContext(
+  analog: AssessmentSnapshot["historical_analogs"][number] | undefined
+): string {
+  if (!analog) {
+    return "";
+  }
+
+  return ` 该类比结构相似度 ${formatNumber(analog.similarity_score)} / 100，历史峰值强度 ${formatNumber(
+    analog.peak_score
+  )} 分；提前量属于模板参照口径（历史上同类情形从信号到峰值所用时间），不代表当前还剩多少天，动作升级仍需事件确认、数据新鲜度和规则层共振。`;
 }

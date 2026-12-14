@@ -70,6 +70,16 @@ const POSTURE_CLAUSE_DESCRIPTORS: Record<string, PostureClauseDescriptor> = {
     summary: "原本存在 hedge 级信号，但当前数据质量太差，系统拒绝直接升级档位。",
     kind: "blocker"
   },
+  prepare_continuity_bridge: {
+    label: "档位连续性桥接",
+    summary: "上一期档位尚未满足降级条件，系统沿用上期判断作为过渡，避免档位来回跳动。",
+    kind: "trigger"
+  },
+  prepare_probability_plateau: {
+    label: "概率高位平台",
+    summary: "概率读数在高位连续持平，系统维持当前档位，等待方向选择后再升级或降级。",
+    kind: "trigger"
+  },
   preference_conservative_escalation: {
     label: "保守偏好上调档位",
     summary: "用户偏好更保守，系统把基础执行节奏再上调一档处理。",

@@ -7,6 +7,9 @@ import {
   timeBucketLabel
 } from "../../format";
 import type { AssessmentMethodResponse, AssessmentSnapshot, PostureGuidance } from "../../types";
+import { RiskLevelChip } from "../../components/RiskLevelChip";
+import { ThresholdPositionBar } from "../../components/ThresholdPositionBar";
+import { navigateToView, scrollToAnchor } from "../../navigation";
 import type { MetricItem } from "../shared/panelHelpers";
 import { MetricGrid, RuleBox, SurfaceHeader } from "../shared/panelHelpers";
 import {
@@ -22,6 +25,7 @@ import {
   probabilityModelTwentyDayIsCold,
   type ProbabilityDiagnosticAnomaly
 } from "./probabilityDiagnostics";
+import { describeAnalogReferenceContext } from "./logic";
 import type {
   DecisionRuntimeCard,
   DecisionRuntimeNotice
@@ -89,11 +93,14 @@ export function DecisionPrelude({
 export function DecisionHeroSummary({
   assessment,
   posture,
-  heroMetrics
+  heroMetrics,
+  recentChangeMetrics
 }: {
   assessment: AssessmentSnapshot;
   posture: PostureGuidance;
   heroMetrics: MetricItem[];
+  /** 批次 4 / 建议 10a：原 OperatorBrief"今日/本周"卡并入 hero 的最近变化摘要行。 */
+  recentChangeMetrics: MetricItem[];
 }) {
   const anomalyHorizons = probabilityDiagnosticAnomalyHorizons(assessment);
   const mvpRiskState = currentMvpRiskState(assessment);
@@ -122,18 +129,106 @@ export function DecisionHeroSummary({
   );
 
   return (
-    <section className={heroClassName}>
+    <section className={heroClassName} id="decision-hero">
       <span className="kicker">{probabilityAuditActive ? "当前 MVP 风险状态" : "当前执行节奏"}</span>
       <div className="hero-value">{heroValue}</div>
+      <div className="hero-chip-row" aria-label="风险档位芯片">
+        <RiskLevelChip
+          scale="posture"
+          level={assessment.posture}
+          label={postureLabel(assessment.posture)}
+          auditOnly={probabilityAuditActive}
+        />
+        <RiskLevelChip
+          scale="timeBucket"
+          level={assessment.time_to_risk_bucket}
+          label={timeBucketLabel(assessment.time_to_risk_bucket)}
+          auditOnly={probabilityAuditActive}
+        />
+      </div>
       <div className="hero-subtitle">{heroSubtitle}</div>
+      {recentChangeMetrics.length > 0 ? (
+        <div className="hero-recent-changes" aria-label="最近变化摘要">
+          {recentChangeMetrics.map((item) => (
+            <span className="hero-recent-change-item" key={item.label} title={item.hint}>
+              <span className="hero-recent-change-label">{item.label}</span>
+              <strong className={item.valueClassName}>{item.value}</strong>
+            </span>
+          ))}
+          <button
+            className="hero-recent-change-link"
+            onClick={() => {
+              scrollToAnchor("today-week-changes");
+            }}
+            title="跳到“今日与本周变化”看完整数字与解读"
+            type="button"
+          >
+            看明细 →
+          </button>
+        </div>
+      ) : null}
       <div className="decision-answer-grid" aria-label="首屏四问摘要">
         {decisionAnswers.map((item) => (
           <div className={`decision-answer ${item.tone}`} key={item.id}>
             <span>{item.question}</span>
             <strong>{item.answer}</strong>
             <small>{item.detail}</small>
+            {item.link ? (
+              <button
+                className="decision-answer-link"
+                onClick={() => {
+                  if (item.link?.kind === "view") {
+                    navigateToView({ view: item.link.view });
+                  } else if (item.link?.kind === "anchor") {
+                    scrollToAnchor(item.link.anchor);
+                  }
+                }}
+                title={item.link.kind === "view" ? "跳转到风险驱动拆解页" : "跳转到本页对应面板"}
+                type="button"
+              >
+                {item.link.label}
+              </button>
+            ) : null}
           </div>
         ))}
+      </div>
+      <div className="hero-quick-links" aria-label="快速跳转">
+        <button
+          onClick={() => {
+            navigateToView({ view: "sources" });
+          }}
+          title="看数据覆盖率、源健康与生产可用性约束"
+          type="button"
+        >
+          数据可信度 →
+        </button>
+        <button
+          onClick={() => {
+            navigateToView({ view: "indicators" });
+          }}
+          title="看全部关键指标的当前状态与历史分位"
+          type="button"
+        >
+          指标细项 →
+        </button>
+        <button
+          onClick={() => {
+            scrollToAnchor("historical-analogs");
+          }}
+          title="看历史类比结构与提前量（模板参照口径）"
+          type="button"
+        >
+          历史类比 →
+        </button>
+        <button
+          onClick={() => {
+            scrollToAnchor("probability-trend");
+          }}
+          title="看概率轨迹与进入线参考线"
+          type="button"
+        >
+          概率轨迹 →
+        </button>
       </div>
       <p>{heroSummary}</p>
       <MetricGrid className="hero-metrics" items={heroMetrics} />
@@ -147,6 +242,8 @@ interface DecisionAnswerItem {
   answer: string;
   detail: string;
   tone: "answer-observe" | "answer-prepare" | "answer-hedge" | "answer-defend" | "answer-audit";
+  /** 批次 3 / 建议 9a：四问从死文字变为可点击跳转（锚点或跨视图）。 */
+  link?: { kind: "anchor"; anchor: string; label: string } | { kind: "view"; view: "drivers"; label: string };
 }
 
 function buildDecisionAnswerItems(
@@ -178,28 +275,32 @@ function buildDecisionAnswerItems(
       detail: probabilityAuditActive
         ? "当前不会把正式小概率直接当成低风险证明。"
         : "这是当前执行节奏，不是危机发生概率。",
-      tone: probabilityAuditActive ? "answer-audit" : postureTone
+      tone: probabilityAuditActive ? "answer-audit" : postureTone,
+      link: { kind: "anchor", anchor: "posture-playbook", label: "看档位说明 →" }
     },
     {
       id: "risk-distance",
       question: "离风险多远",
       answer: distanceAnswer,
       detail: distanceDetail,
-      tone: probabilityAuditActive ? "answer-audit" : postureTone
+      tone: probabilityAuditActive ? "answer-audit" : postureTone,
+      link: { kind: "anchor", anchor: "risk-horizon", label: "看离风险多远 →" }
     },
     {
       id: "primary-reason",
       question: "为什么",
       answer: probabilityAuditActive ? "规则层 + 参考概率" : "证据分层合成",
       detail: whyDetail,
-      tone: probabilityAuditActive ? "answer-audit" : postureTone
+      tone: probabilityAuditActive ? "answer-audit" : postureTone,
+      link: { kind: "view", view: "drivers", label: "看为什么（驱动拆解）→" }
     },
     {
       id: "current-action",
       question: "现在做什么",
       answer: action.label,
       detail: `${action.detail} 当前预算：${positionBudgetCopy(assessment)}。`,
-      tone: action.tone
+      tone: action.tone,
+      link: { kind: "anchor", anchor: "action-plan", label: "看现在做什么 →" }
     }
   ];
 }
@@ -297,19 +398,34 @@ export function DecisionRiskHorizon({
   const riskDistanceSummary = buildRiskDistanceSummary(assessment, method);
   const riskHorizonSanityNote = buildRiskHorizonSanityNote(assessment, method);
   const probabilityAuditActive = mvpProbabilityInputIsAuditOnly(assessment);
+  const nearestAnalog = assessment.historical_analogs[0];
+  const analogReferenceContext = describeAnalogReferenceContext(nearestAnalog);
 
   return (
-    <section className="surface">
+    <section className="surface" id="risk-horizon">
       <SurfaceHeader title="离风险还有多远" icon={Siren} />
       <div className="risk-horizon-summary">
         <div>
           <span>风险时距</span>
           <strong>{riskDistanceSummary.bucketLabel}</strong>
+          <RiskLevelChip
+            scale="timeBucket"
+            level={assessment.time_to_risk_bucket}
+            label={timeBucketLabel(assessment.time_to_risk_bucket)}
+            auditOnly={probabilityAuditActive}
+          />
           <small>{riskDistanceSummary.bucketDetail}</small>
         </div>
         <div>
           <span>{riskDistanceSummary.nearestLabel}</span>
           <strong>{riskDistanceSummary.nearestValue}</strong>
+          {riskDistanceSummary.nearestBar ? (
+            <ThresholdPositionBar
+              value={riskDistanceSummary.nearestBar.value}
+              threshold={riskDistanceSummary.nearestBar.threshold}
+              thresholdLabel={riskDistanceSummary.nearestBar.thresholdLabel}
+            />
+          ) : null}
           <small>{riskDistanceSummary.nearestDetail}</small>
         </div>
         <div>
@@ -365,8 +481,8 @@ export function DecisionRiskHorizon({
       </RuleBox>
       <RuleBox label="历史参照">
         {probabilityAuditActive
-          ? `${analogWindowDescription} 当前历史类比只作为结构参照，不把偏低的正式概率直接解释成风险已经远离。`
-          : analogWindowDescription}
+          ? `${analogWindowDescription} 当前历史类比只作为结构参照，不把偏低的正式概率直接解释成风险已经远离。${analogReferenceContext}`
+          : `${analogWindowDescription}${analogReferenceContext}`}
       </RuleBox>
     </section>
   );
@@ -461,8 +577,16 @@ function buildRiskDistanceSummary(
         : nearest
           ? nearest.gap === 0
             ? "已触线"
-            : `占线 ${formatProbabilityPercentExact(nearest.share)}`
+            : `达线 ${formatProbabilityPercentExact(nearest.share)}`
           : "未配置",
+    nearestBar:
+      auditOnly || !nearest
+        ? null
+        : {
+            value: nearest.value,
+            threshold: nearest.threshold,
+            thresholdLabel: nearest.label
+          },
     nearestDetail:
       auditOnly
         ? `当前不计算阈值占比、放大倍数或仓位时距，避免把模型偏冷的小概率误读成“风险很远”。阻断项：${mvpBlockers} 下一步：${mvpNextActions}`
@@ -554,7 +678,7 @@ export function DecisionPosturePlaybook({
   assessment: AssessmentSnapshot;
 }) {
   return (
-    <section className="surface">
+    <section className="surface" id="posture-playbook">
       <SurfaceHeader title="四档执行节奏在做什么" icon={ShieldCheck} />
       <p className="body-copy">{decisionContent.posture.intro}</p>
       <PostureLadder current={assessment.posture} />

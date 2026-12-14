@@ -28,12 +28,27 @@ export interface LineChartPointDetail {
   detail?: string;
 }
 
+/** 批次 3 / 建议 12：概率轨迹图的水平参考线（执行档进入线）。 */
+export interface LineChartReferenceLine {
+  value: number;
+  label: string;
+  color: string;
+}
+
 export interface LineChartModel {
   categories: string[];
   minValue?: number;
   maxValue: number;
   series: LineChartSeriesModel[];
   valueType: "percent" | "score";
+  referenceLines?: LineChartReferenceLine[];
+}
+
+/** 轨迹参考线所需的运行阈值（method.runtime_thresholds 的子集）。 */
+export interface ProbabilityThresholdInput {
+  defend_p5d: number;
+  hedge_p20d: number;
+  prepare_p60d: number;
 }
 
 export interface HorizontalBarRowModel {
@@ -68,7 +83,10 @@ export interface ProbabilityTrendMetric {
 type ProbabilityTrendMode = "calibrated" | "raw";
 const RECENT_PROBABILITY_WINDOW_POINTS = 90;
 
-export function buildProbabilityTrendModel(history: AssessmentHistoryPoint[]) {
+export function buildProbabilityTrendModel(
+  history: AssessmentHistoryPoint[],
+  thresholds?: ProbabilityThresholdInput
+) {
   const mode = selectProbabilityTrendMode(history);
   const chartHistory = selectProbabilityTrendWindow(history, mode);
   const baseNote =
@@ -83,13 +101,54 @@ export function buildProbabilityTrendModel(history: AssessmentHistoryPoint[]) {
   const sanityNote = buildProbabilityTrendSanityNote(chartHistory, mode);
   const scaleNote = buildProbabilityTrendScaleNote(chartHistory, mode);
 
+  const chart = buildProbabilityTrendChart(chartHistory, mode);
+  const referenceLines = buildTrendReferenceLines(thresholds);
+  if (referenceLines.length > 0) {
+    chart.referenceLines = referenceLines;
+  }
+  const referenceNote =
+    referenceLines.length > 0
+      ? `虚线是当前运行配置的执行档进入线（准备 / 对冲 / 防守，来自方法页运行阈值），不是历史回测线；看轨迹与进入线的相对位置，判断“离动作线多远”。进入线是相对位置，不是剩余天数，也不是自动交易信号。${
+          mode === "raw"
+            ? "当前为原始概率口径，进入线仍是正式口径，位置对比只作方向参考。"
+            : ""
+        }`
+      : "";
+
   return {
-    chart: buildProbabilityTrendChart(chartHistory, mode),
+    chart,
     twentyDayZoomChart: buildTwentyDayZoomChart(chartHistory, mode),
     relativeChart: buildProbabilityRelativeTrendChart(chartHistory, mode),
     summaryMetrics: buildProbabilityTrendSummaryMetrics(chartHistory, mode),
-    note: [baseNote, windowNote, scaleNote, sanityNote, sourceNote].filter(Boolean).join(" ")
+    note: [baseNote, windowNote, scaleNote, sanityNote, sourceNote, referenceNote]
+      .filter(Boolean)
+      .join(" ")
   };
+}
+
+function buildTrendReferenceLines(
+  thresholds?: ProbabilityThresholdInput
+): LineChartReferenceLine[] {
+  if (!thresholds) {
+    return [];
+  }
+  return [
+    {
+      value: thresholds.defend_p5d,
+      label: `防守线 ${formatPercentPrecise(thresholds.defend_p5d)}（5d）`,
+      color: "#b24335"
+    },
+    {
+      value: thresholds.hedge_p20d,
+      label: `对冲线 ${formatPercentPrecise(thresholds.hedge_p20d)}（20d）`,
+      color: "#ba6b11"
+    },
+    {
+      value: thresholds.prepare_p60d,
+      label: `准备线 ${formatPercentPrecise(thresholds.prepare_p60d)}（60d）`,
+      color: "#245ea8"
+    }
+  ].filter((line) => Number.isFinite(line.value) && line.value > 0);
 }
 
 function selectProbabilityTrendMode(history: AssessmentHistoryPoint[]): ProbabilityTrendMode {

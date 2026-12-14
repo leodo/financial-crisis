@@ -81,6 +81,7 @@ export default function AuditView({
         <section className="surface">
           <SurfaceHeader title="当前线上版本" icon={History} />
           <MetricGrid items={runtimeMetrics} />
+          <RuleBox label="页面定位">{auditContent.pageLeadNote}</RuleBox>
           <RuleBox label="审计说明">{auditNote}</RuleBox>
           <RuleBox label="当前评估方法">{methodSummary}</RuleBox>
         </section>

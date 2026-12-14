@@ -1,5 +1,7 @@
 import { BadgeInfo, Table2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { IndicatorRisk } from "../../types";
+import { readFocusFromLocation } from "../../navigation";
 import {
   DetailRows,
   GuideList,
@@ -12,7 +14,19 @@ import { indicatorsContent } from "./content";
 import { useIndicatorsViewModel } from "./useIndicatorsViewModel";
 
 export default function IndicatorsView({ indicators }: { indicators: IndicatorRisk[] }) {
+  // 批次 3 / 建议 9a：跨视图跳转携带 focus 时，高亮并滚动到对应指标行。
+  const [focusId] = useState(() => readFocusFromLocation());
   const { summaryMetrics, focusRows, tableRows } = useIndicatorsViewModel({ indicators });
+
+  useEffect(() => {
+    if (!focusId) {
+      return;
+    }
+    const row = document.getElementById(`indicator-row-${focusId}`);
+    if (row && typeof row.scrollIntoView === "function") {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [focusId]);
 
   return (
     <section className="workspace">
@@ -40,7 +54,11 @@ export default function IndicatorsView({ indicators }: { indicators: IndicatorRi
           note={indicatorsContent.tableNote}
         >
           {tableRows.map((risk) => (
-            <tr key={risk.id}>
+            <tr
+              className={focusId === risk.id ? "table-row-focus" : undefined}
+              id={`indicator-row-${risk.id}`}
+              key={risk.id}
+            >
               <StackedTableCell title={risk.indicatorTitle} details={risk.indicatorDetails} />
               <StackedTableCell title={risk.latestValueTitle} details={risk.latestValueDetail} />
               <StackedTableCell title={risk.basisTitle} details={risk.basisDetails} />

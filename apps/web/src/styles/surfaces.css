@@ -75,7 +75,7 @@
 .kicker {
   font-size: 12px;
   font-weight: 700;
-  color: #62707b;
+  color: #55636d;
   text-transform: uppercase;
 }
 
@@ -220,7 +220,7 @@
 }
 
 .operator-brief-card span {
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   font-weight: 800;
 }
@@ -323,7 +323,7 @@
 .signal-layer-meta small {
   display: block;
   margin-top: 6px;
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -367,7 +367,7 @@
 .metric-note {
   display: block;
   margin-top: 6px;
-  color: #62707b;
+  color: #55636d;
   font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -470,7 +470,7 @@
 }
 
 .number-audit-note {
-  color: #62707b;
+  color: #55636d;
   font-size: 11.5px;
   line-height: 1.5;
 }
@@ -577,7 +577,7 @@
 }
 
 .section-subhead span {
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   line-height: 1.4;
   text-align: right;
@@ -608,7 +608,7 @@
 
 .risk-horizon-summary span {
   display: block;
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   font-weight: 700;
 }
@@ -680,7 +680,7 @@
 
 .probability-tile span {
   display: block;
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
 }
 
@@ -792,7 +792,7 @@
 }
 
 .probability-raw {
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   line-height: 1.35;
 }
@@ -830,7 +830,7 @@
 .budget-note {
   display: block;
   margin-top: 0;
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -881,7 +881,7 @@
 .probability-diagnostics-summary-line span,
 .probability-chain span,
 .probability-gates > span {
-  color: #62707b;
+  color: #55636d;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -907,7 +907,7 @@
 }
 
 .probability-diagnostics summary small {
-  color: #62707b;
+  color: #55636d;
   font-size: 11px;
   line-height: 1.35;
 }
@@ -940,7 +940,7 @@
 }
 
 .probability-base-contributions > span {
-  color: #62707b;
+  color: #55636d;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -988,7 +988,7 @@
 }
 
 .probability-base-row b {
-  color: #62707b;
+  color: #55636d;
   font-size: 11px;
   font-weight: 700;
 }
@@ -1011,7 +1011,7 @@
 }
 
 .probability-gate-row small {
-  color: #62707b;
+  color: #55636d;
   font-size: 11px;
   line-height: 1.25;
   min-width: 0;
@@ -1057,7 +1057,7 @@
 
 .empty-copy {
   display: block;
-  color: #62707b;
+  color: #55636d;
   font-size: 12px;
   line-height: 1.55;
 }

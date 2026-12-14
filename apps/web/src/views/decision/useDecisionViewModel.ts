@@ -51,6 +51,42 @@ import {
   describeTimeBucket
 } from "./logic";
 import { buildWhyNowRiskDrivers } from "../shared/driverTiming";
+import { describeRecentPostureChange } from "../shared/postureChangeHistory";
+
+/**
+ * 建议 4：总风险分的"历史定位"一句话。
+ *
+ * 用已加载的 assessmentHistory（当前约 13 个月度点）在客户端计算样本分位。
+ * 必须同时标注样本量与窗口，避免把小样本分位说成"历史常态"。
+ * 注意：history 点只带 overall_score（无结构/触发分历史），因此结构分、
+ * 触发分的历史定位当前做不了——这是数据限制，不是实现偷懒。
+ */
+function buildOverallScoreHistoryPosition(
+  assessment: AssessmentSnapshot,
+  history: AssessmentHistoryPoint[]
+): string | null {
+  const current = assessment.scores.overall_score;
+  const prior = history
+    .filter((point) => point.as_of_date < assessment.as_of_date)
+    .sort((left, right) => left.as_of_date.localeCompare(right.as_of_date));
+  if (prior.length < 3) {
+    return null;
+  }
+
+  const below = prior.filter((point) => point.overall_score < current).length;
+  const percent = Math.round((below / prior.length) * 100);
+  const windowText = `${formatDate(prior[0].as_of_date)} ~ ${formatDate(
+    prior[prior.length - 1].as_of_date
+  )}`;
+  const positionCopy =
+    below === 0
+      ? "不高于该窗口内任何历史样本，处在样本低位"
+      : below === prior.length
+        ? `高于该窗口内全部 ${prior.length} 个历史样本`
+        : `高于该窗口内 ${prior.length} 个月度样本中的 ${below} 个（约 ${percent}%）`;
+
+  return `总风险 ${formatNumber(current)} 分，${positionCopy}。样本窗口 ${windowText}（共 ${prior.length} 个月度点，约一年），样本量小，仅供参考；这是样本分位，不是概率，也不代表未来分布。如需"过去十年"级别口径，需要后端提供更长评估历史。`;
+}
 
 function decisionHistoryEvidenceCopy(note: string) {
   return note
@@ -266,11 +302,19 @@ export function useDecisionViewModel({
   backtests: BacktestScenarioSummary[];
   indicators: IndicatorRisk[];
 }) {
-  const probabilityTrend = useMemo(() => buildProbabilityTrendModel(history), [history]);
+  const probabilityTrend = useMemo(
+    () => buildProbabilityTrendModel(history, method.runtime_thresholds),
+    [history, method]
+  );
   const recentChangeSummary = useMemo(
     () => buildRecentChangeSummary(assessment, history),
     [assessment, history]
   );
+  const overallScoreHistoryPosition = useMemo(
+    () => buildOverallScoreHistoryPosition(assessment, history),
+    [assessment, history]
+  );
+  const recentPostureChange = useMemo(() => describeRecentPostureChange(history), [history]);
   const layerScoreChart = useMemo(() => buildLayerScoreChart(assessment), [assessment]);
   const analogChart = useMemo(
     () => buildAnalogChart(assessment, backtests),
@@ -425,6 +469,8 @@ export function useDecisionViewModel({
   return {
     probabilityTrend,
     recentChangeSummary,
+    overallScoreHistoryPosition,
+    recentPostureChange,
     layerScoreChart,
     analogChart,
     currentRiskBand,

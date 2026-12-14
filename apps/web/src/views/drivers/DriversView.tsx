@@ -1,5 +1,6 @@
 import { BadgeInfo, Layers3, ShieldCheck, Siren } from "lucide-react";
 import type { AssessmentSnapshot, IndicatorRisk, PostureGuidance, RiskSnapshot } from "../../types";
+import { navigateToIndicatorFocus } from "../../navigation";
 import {
   DetailRows,
   DriverList,
@@ -47,7 +48,7 @@ export default function DriversView({
         <section className="surface">
           <SurfaceHeader title="近端风险驱动" icon={Siren} />
           {nearTermDrivers.length > 0 ? (
-            <DriverList rows={nearTermDrivers} />
+            <DriverList rows={nearTermDrivers} onSelectIndicator={navigateToIndicatorFocus} />
           ) : (
             <RuleBox label="当前状态">当前没有日频/周频近端高分驱动；先看结构背景和缓冲因素。</RuleBox>
           )}
@@ -55,7 +56,11 @@ export default function DriversView({
 
         <section className="surface">
           <SurfaceHeader title="缓冲因素" icon={ShieldCheck} />
-          <DriverList rows={assessment.top_relief_drivers} reverse />
+          <DriverList
+            rows={assessment.top_relief_drivers}
+            reverse
+            onSelectIndicator={navigateToIndicatorFocus}
+          />
         </section>
       </section>
 
@@ -65,7 +70,7 @@ export default function DriversView({
           月频、季频、年频或偏旧数据可以解释风险底色，但不代表今天刚出现触发；当前执行动作仍要看近端驱动、事件确认和数据新鲜度是否共振。
         </RuleBox>
         {backgroundDrivers.length > 0 ? (
-          <DriverList rows={backgroundDrivers} />
+          <DriverList rows={backgroundDrivers} onSelectIndicator={navigateToIndicatorFocus} />
         ) : (
           <RuleBox label="当前状态">当前没有需要单独标注的慢变量背景驱动。</RuleBox>
         )}

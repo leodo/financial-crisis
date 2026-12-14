@@ -1,0 +1,675 @@
+/* task-19 批次 1+2：统一风险芯片、阈值位置条、指标变化/分位位置条、历史定位与档位变化卡。
+   色板复用 surfaces.css 的 posture 四色：low=#5b6874 / mid=#245ea8 / high=#ba6b11 / critical=#b24335。 */
+
+/* 双类名提升优先级：芯片会被放进 .probability-tile span / .operational-status-card span /
+   .risk-horizon-summary span / .metric span 等上下文中，这些单类+元素选择器（0,1,1）
+   必须被芯片规则（0,2,0）压住。 */
+.risk-level-chip.risk-level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.risk-level-chip.risk-chip-low {
+  background: #eef1f3;
+  border-color: #d8dfe4;
+  color: #4c5b66;
+}
+
+.risk-level-chip.risk-chip-mid {
+  background: #eaf1fa;
+  border-color: #c9dcf1;
+  color: #245ea8;
+}
+
+.risk-level-chip.risk-chip-high {
+  background: #fdf1e3;
+  border-color: #f0d9bd;
+  color: #a05a0c;
+}
+
+.risk-level-chip.risk-chip-critical {
+  background: #fbe9e6;
+  border-color: #eecdc7;
+  color: #a73f31;
+}
+
+.risk-level-chip em.risk-chip-audit-mark {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid currentColor;
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* 顶栏主结论卡内芯片 */
+.operational-status-card .risk-level-chip {
+  justify-self: start;
+  margin: 1px 0;
+}
+
+/* hero 芯片行 */
+.hero-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 风险时距卡内芯片 */
+.risk-horizon-summary .risk-level-chip {
+  margin-top: 6px;
+}
+
+/* 概率卡 tile-head 芯片组 */
+.tile-head-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 阈值位置条 */
+.threshold-position-bar {
+  display: grid;
+  gap: 5px;
+}
+
+.threshold-bar-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  border: 1px solid #dde5ea;
+  background: #eef2f4;
+  overflow: visible;
+}
+
+.threshold-bar-bands {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.threshold-bar-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.threshold-bar-band-band-low {
+  background: rgba(91, 104, 116, 0.22);
+}
+
+.threshold-bar-band-band-prepare {
+  background: rgba(36, 94, 168, 0.28);
+}
+
+.threshold-bar-band-band-hedge {
+  background: rgba(186, 107, 17, 0.3);
+}
+
+.threshold-bar-band-band-defend {
+  background: rgba(178, 67, 53, 0.32);
+}
+
+.threshold-bar-threshold {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+  background: #26343d;
+  transform: translateX(-1px);
+}
+
+.threshold-bar-threshold-label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid #d5e1e8;
+  background: #ffffff;
+  color: #26343d;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.threshold-bar-cursor {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  border-radius: 2px;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(31, 45, 54, 0.35);
+  transform: translateX(-2px);
+}
+
+.threshold-bar-cursor-low {
+  background: #5b6874;
+}
+
+.threshold-bar-cursor-mid {
+  background: #245ea8;
+}
+
+.threshold-bar-cursor-high {
+  background: #ba6b11;
+}
+
+.threshold-bar-cursor-critical {
+  background: #b24335;
+}
+
+.threshold-bar-caption {
+  color: #55636d;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.threshold-position-bar[data-state="no-threshold"] .threshold-bar-track {
+  height: 8px;
+}
+
+/* 概率轨迹/风险时距区给位置条标签留出的上边距。
+   阈值线标签用 bottom:calc(100%+4px) 浮在轨道上方、会溢出容器约 25px，
+   上边距必须 >= 该溢出量，否则标签压住上方的框/文字。 */
+.probability-distance-summary + .threshold-position-bar,
+.risk-horizon-summary .threshold-position-bar {
+  margin-top: 28px;
+}
+
+/* 概率卡：位置条直接跟在黄框(.probability-reading-status)/警告框(.probability-model-warning)
+   后面，同样需要给浮起的阈值线标签留空间，避免遮挡框内文字。 */
+.probability-reading-status + .threshold-position-bar,
+.probability-model-warning + .threshold-position-bar {
+  margin-top: 28px;
+}
+
+.risk-horizon-summary .threshold-bar-threshold-label {
+  font-size: 10px;
+}
+
+/* 指标表：30d 变化箭头与分位位置条 */
+.indicator-change {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicator-change-up {
+  color: #9a4d12;
+}
+
+.indicator-change-down {
+  color: #14705e;
+}
+
+.indicator-change-flat {
+  color: #52616b;
+}
+
+.indicator-change-note {
+  color: #70808a;
+  font-weight: 600;
+}
+
+.percentile-bar {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: #e7edf1;
+  overflow: hidden;
+}
+
+.percentile-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.percentile-bar-fill.risk-chip-low {
+  background: #5b6874;
+  border: none;
+}
+
+.percentile-bar-fill.risk-chip-mid {
+  background: #245ea8;
+  border: none;
+}
+
+.percentile-bar-fill.risk-chip-high {
+  background: #ba6b11;
+  border: none;
+}
+
+.percentile-bar-fill.risk-chip-critical {
+  background: #b24335;
+  border: none;
+}
+
+/* 总风险分历史定位一句话 */
+.score-history-position {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #dce7ed;
+  border-radius: 8px;
+  background: #f8fbfd;
+  color: #46545e;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* 最近档位变化卡 */
+.change-insight-card-posture {
+  margin-bottom: 10px;
+  border-color: #bed8e6;
+  background: linear-gradient(135deg, #f0f7fc, #ffffff);
+}
+
+.change-insight-card-posture strong {
+  color: #1f4f61;
+  font-size: 15px;
+}
+
+/* 运营状态条：双维度 summary */
+.operational-status-head-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.operational-status-head-divider {
+  color: #9aa7b0;
+  font-weight: 600;
+}
+
+/* —— task-20 批次 3：跳转联动 / 行动清单 / 轨迹参考线 / 术语表 —— */
+
+/* 四问跳转按钮 + 快速跳转排 */
+.decision-answer-link {
+  margin-top: 7px;
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #245ea8;
+  cursor: pointer;
+}
+
+.decision-answer-link:hover {
+  text-decoration: underline;
+}
+
+.hero-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 2px;
+}
+
+.hero-quick-links button {
+  border: 1px solid #cdd8e0;
+  background: #f4f8fa;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #33566b;
+  cursor: pointer;
+}
+
+.hero-quick-links button:hover {
+  border-color: #245ea8;
+  color: #245ea8;
+}
+
+/* 驱动行 → 指标细项跳转 */
+.driver-link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  color: #1d4ed8;
+  cursor: pointer;
+  text-align: left;
+}
+
+.driver-link-button:hover {
+  text-decoration: underline;
+}
+
+/* 指标表 focus 高亮行 */
+.table-row-focus td {
+  background: #eef5fb;
+  box-shadow: inset 3px 0 0 #245ea8;
+}
+
+/* 本周行动清单聚合卡 */
+.action-checklist-surface {
+  border: 1px solid #c9d8e2;
+}
+
+.action-checklist-intro {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: #52616b;
+  line-height: 1.6;
+}
+
+.action-checklist-group {
+  border-top: 1px solid #e4eaee;
+  padding: 10px 0;
+}
+
+.action-checklist-group:first-of-type {
+  border-top: none;
+}
+
+.action-checklist-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.action-checklist-group-head strong {
+  font-size: 13.5px;
+  color: #1f3a4d;
+}
+
+.action-checklist-group-head button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #245ea8;
+  cursor: pointer;
+}
+
+.action-checklist-group-head button:hover {
+  text-decoration: underline;
+}
+
+.action-checklist-conditions {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #33454f;
+  line-height: 1.65;
+}
+
+.action-checklist-conditions li + li {
+  margin-top: 4px;
+}
+
+.action-checklist-footnote {
+  display: block;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: #55636d;
+}
+
+/* 概率轨迹参考线标签 */
+.simple-chart-reference-label {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* method 页术语对照表（默认收起） */
+.glossary-details {
+  padding: 12px 16px;
+}
+
+.glossary-details summary {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.glossary-details summary strong {
+  font-size: 13.5px;
+  color: #1f3a4d;
+}
+
+.glossary-details summary span {
+  font-size: 12px;
+  color: #55636d;
+}
+
+.glossary-details[open] summary {
+  margin-bottom: 10px;
+}
+
+/* —— task-21 批次 4：首屏合一 / 左列分组 / 折叠面板 / sticky 档位条 —— */
+
+/* hero 最近变化行（建议 10a，原 OperatorBrief"今日/本周"卡并入） */
+.hero-recent-changes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 10px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid #d7e0e6;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.hero-recent-change-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hero-recent-change-label {
+  font-size: 12px;
+  color: #55636d;
+}
+
+.hero-recent-change-item strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 升降色与 .metric strong.metric-value-* 同源（hero 行不在 .metric 上下文内，需单独作用域） */
+.hero-recent-change-item strong.metric-value-up {
+  color: #9a4d12;
+}
+
+.hero-recent-change-item strong.metric-value-down {
+  color: #14705e;
+}
+
+.hero-recent-change-item strong.metric-value-flat {
+  color: #42515a;
+}
+
+.hero-recent-change-link {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #245ea8;
+  cursor: pointer;
+}
+
+.hero-recent-change-link:hover {
+  text-decoration: underline;
+}
+
+/* 行动清单治理模式行（承接原 OperatorBrief 卡 4） */
+.action-checklist-governance {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: #55636d;
+}
+
+/* 左列分组簇标题（建议 10b，复用 SurfaceHeader 排版语言） */
+.group-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 18px 2px 10px;
+}
+
+.group-header:first-of-type {
+  margin-top: 0;
+}
+
+.group-header strong {
+  font-size: 14.5px;
+  color: #163e4b;
+  letter-spacing: 0.2px;
+}
+
+.group-header span {
+  font-size: 12.5px;
+  color: #55636d;
+}
+
+/* 默认折叠面板（建议 10c，Q2=不做状态记忆） */
+.collapsible-surface {
+  padding: 0;
+}
+
+.collapsible-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.collapsible-summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-summary-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.collapsible-summary-text strong {
+  font-size: 14px;
+  color: #163e4b;
+}
+
+.collapse-hint {
+  font-size: 11.5px;
+  color: #55636d;
+}
+
+.collapsible-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #245ea8;
+  cursor: pointer;
+}
+
+.collapsible-link:hover {
+  text-decoration: underline;
+}
+
+.collapsible-body {
+  padding: 0 16px 14px;
+}
+
+/* sticky 档位状态条（建议 9b，Q3=滚过首屏才出现；fixed 避免布局跳动） */
+.sticky-stage-bar {
+  position: fixed;
+  top: 0;
+  left: 248px;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #d7e0e6;
+  box-shadow: 0 2px 10px rgba(22, 62, 75, 0.1);
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.sticky-stage-bar.visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sticky-stage-date {
+  font-size: 12px;
+  color: #55636d;
+}
+
+.sticky-stage-back {
+  margin-left: auto;
+  border: 1px solid #cdd8e0;
+  background: #f4f8fa;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #33566b;
+  cursor: pointer;
+}
+
+.sticky-stage-back:hover {
+  border-color: #245ea8;
+  color: #245ea8;
+}
+
+@media (max-width: 1024px) {
+  .sticky-stage-bar {
+    left: 0;
+  }
+}

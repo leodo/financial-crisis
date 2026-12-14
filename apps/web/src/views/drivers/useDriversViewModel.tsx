@@ -7,6 +7,7 @@ import {
   timeBucketLabel
 } from "../../format";
 import type { AssessmentSnapshot, IndicatorRisk, PostureGuidance, RiskSnapshot } from "../../types";
+import { RiskLevelChip } from "../../components/RiskLevelChip";
 import type { MetricItem } from "../shared/panelHelpers";
 import {
   currentMvpRiskState,
@@ -81,10 +82,28 @@ export function useDriversViewModel({
     },
     {
       label: "执行结论",
-      value: auditOnly ? mvpRiskStateDisplayLabel(mvpState.label) : postureLabel(assessment.posture),
+      chip: auditOnly ? (
+        <RiskLevelChip
+          scale="posture"
+          level={mvpState.code === "observe" ? "normal" : mvpState.code}
+          label={mvpRiskStateDisplayLabel(mvpState.label)}
+          auditOnly
+          title="MVP 风险状态（参考态）"
+        />
+      ) : (
+        <RiskLevelChip
+          scale="posture"
+          level={assessment.posture}
+          label={postureLabel(assessment.posture)}
+          title="当前执行节奏档位"
+        />
+      ),
+      value: auditOnly
+        ? "规则层优先"
+        : timeBucketLabel(assessment.time_to_risk_bucket),
       hint: auditOnly
         ? "当前主结论先按 MVP 规则层解释；正式概率和 posture 只作背景参考。"
-        : timeBucketLabel(assessment.time_to_risk_bucket)
+        : "执行节奏与风险时距分开展示；节奏是结论，时距是窗口，均不等于自动交易信号。"
     }
   ];
 

@@ -15,6 +15,7 @@ import {
   unitLabel
 } from "../../format";
 import type { IndicatorRisk } from "../../types";
+import { RiskLevelChip, riskChipTier } from "../../components/RiskLevelChip";
 import type { DetailRowItem, MetricItem } from "../shared/panelHelpers";
 
 function formatValue(value: number | null | undefined, unit: string | null | undefined) {
@@ -98,6 +99,58 @@ function scoreInputDetails(risk: IndicatorRisk) {
   ];
 }
 
+/**
+ * 建议 7：30 天变化箭头/颜色。
+ * 注意口径：当前只有 change_30d 方向，没有历史指标快照（N1 数据需求），
+ * 因此用方向近似"升温/降温"，并在文案注明"不是升档/降档事件"。
+ */
+function change30dCell(risk: IndicatorRisk) {
+  if (risk.change_30d === null) {
+    return (
+      <span className="indicator-change indicator-change-flat">
+        30d → 无可比变化
+        <span className="indicator-change-note">缺历史可比点</span>
+      </span>
+    );
+  }
+
+  const value = risk.change_30d;
+  const direction = value > 0.05 ? "up" : value < -0.05 ? "down" : "flat";
+  const arrow = direction === "up" ? "↑" : direction === "down" ? "↓" : "→";
+  const word = direction === "up" ? "升温" : direction === "down" ? "降温" : "基本持平";
+
+  return (
+    <span className={`indicator-change indicator-change-${direction}`}>
+      {`30d ${arrow} ${formatNumber(value)}（${word}）`}
+      <span className="indicator-change-note">方向近似，不是升档/降档事件</span>
+    </span>
+  );
+}
+
+/** 建议 7：历史分位 0-100 微型位置条，按 level 着色（复用批次 1 芯片色阶）。 */
+function percentilePositionBar(risk: IndicatorRisk) {
+  if (risk.percentile === null) {
+    return (
+      <span className="indicator-change indicator-change-flat">
+        历史分位缺失
+        <span className="indicator-change-note">无法定位历史位置</span>
+      </span>
+    );
+  }
+
+  const tier = riskChipTier("riskLevel", risk.level);
+  const width = Math.min(100, Math.max(0, risk.percentile));
+
+  return (
+    <span className="percentile-bar" aria-hidden="true">
+      <span
+        className={`percentile-bar-fill risk-chip-${tier}`}
+        style={{ width: `${width}%` }}
+      />
+    </span>
+  );
+}
+
 export function useIndicatorsViewModel({ indicators }: { indicators: IndicatorRisk[] }) {
   const rows = [...indicators].sort((left, right) => right.score - left.score);
   const nearTermRows = rows
@@ -127,6 +180,13 @@ export function useIndicatorsViewModel({ indicators }: { indicators: IndicatorRi
       : humanizeNarrativeCopy(risk.indicator.display_name);
   };
 
+  const warmingCount = rows.filter(
+    (risk) => risk.change_30d !== null && risk.change_30d > 0.05
+  ).length;
+  const coolingCount = rows.filter(
+    (risk) => risk.change_30d !== null && risk.change_30d < -0.05
+  ).length;
+
   const summaryMetrics: MetricItem[] = [
     { label: "跟踪指标", value: `${rows.length}` },
     {
@@ -140,7 +200,7 @@ export function useIndicatorsViewModel({ indicators }: { indicators: IndicatorRi
     {
       label: "压力积累",
       value: `${stressRows.length}`,
-      hint: "60-75 分表示更像风险在积累，而不是已经进入极端高压。"
+      hint: `60-75 分表示更像风险在积累，而不是已经进入极端高压。其中 30 天升温 ${warmingCount} 个 / 降温 ${coolingCount} 个（按 change_30d 方向近似，不是升档/降档事件）。`
     },
     {
       label: "缺测/降级",
@@ -191,11 +251,17 @@ export function useIndicatorsViewModel({ indicators }: { indicators: IndicatorRi
     basisTitle: scoreInputTitle(risk),
     basisDetails: scoreInputDetails(risk),
     scoreTitle: formatNumber(risk.score),
-    scoreDetail: levelLabel(risk.level),
+    scoreDetail: (
+      <RiskLevelChip
+        scale="riskLevel"
+        level={risk.level}
+        label={levelLabel(risk.level)}
+        title="指标风险层级（L0-L4），颜色与全站风险档位一致"
+      />
+    ),
     percentileTitle:
-      risk.percentile !== null ? formatNumber(risk.percentile, "%") : "—",
-    percentileDetail:
-      risk.change_30d !== null ? `30d ${formatNumber(risk.change_30d)}` : "30d 无可比变化",
+      risk.percentile !== null ? `${formatNumber(risk.percentile, "%")} 分位` : "—",
+    percentileDetail: [percentilePositionBar(risk), change30dCell(risk)],
     qualityTitle: `指标级 ${qualityDetailLabel(risk.quality_grade)}`,
     qualityDetails: [
       sourceLabel(risk.indicator.default_source_id),
