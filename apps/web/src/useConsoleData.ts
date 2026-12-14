@@ -17,6 +17,7 @@ export interface ConsoleReadyData {
   acuteChannel: Awaited<ReturnType<typeof api.acuteChannel>>;
   stressBreadth: Awaited<ReturnType<typeof api.stressBreadth>>;
   conditionalBaseRates: Awaited<ReturnType<typeof api.conditionalBaseRates>>;
+  relativeVulnerability: Awaited<ReturnType<typeof api.relativeVulnerability>>;
   probabilityLadder: Awaited<ReturnType<typeof api.probabilityLadder>>;
   riskThresholds: Awaited<ReturnType<typeof api.riskAlertThresholds>>;
   assessmentHistory: Awaited<ReturnType<typeof api.assessmentHistory>>;
@@ -38,6 +39,7 @@ export interface ConsoleDataSnapshot {
   acuteChannel?: ConsoleReadyData["acuteChannel"];
   stressBreadth?: ConsoleReadyData["stressBreadth"];
   conditionalBaseRates?: ConsoleReadyData["conditionalBaseRates"];
+  relativeVulnerability?: ConsoleReadyData["relativeVulnerability"];
   probabilityLadder?: ConsoleReadyData["probabilityLadder"];
   riskThresholds?: ConsoleReadyData["riskThresholds"];
   assessmentHistory?: ConsoleReadyData["assessmentHistory"];
@@ -89,6 +91,11 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
   const conditionalBaseRates = useQuery({
     queryKey: ["conditional-base-rates"],
     queryFn: api.conditionalBaseRates,
+    ...liveQueryOptions
+  });
+  const relativeVulnerability = useQuery({
+    queryKey: ["relative-vulnerability"],
+    queryFn: api.relativeVulnerability,
     ...liveQueryOptions
   });
   const probabilityLadder = useQuery({
@@ -175,6 +182,7 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
     acuteChannel: acuteChannel.data,
     stressBreadth: stressBreadth.data,
     conditionalBaseRates: conditionalBaseRates.data,
+    relativeVulnerability: relativeVulnerability.data,
     probabilityLadder: probabilityLadder.data,
     riskThresholds: riskThresholds.data,
     assessmentHistory: assessmentHistory.data,
@@ -197,6 +205,7 @@ export function useConsoleData(requiredKeys: Array<keyof ConsoleReadyData>) {
     acuteChannel,
     stressBreadth,
     conditionalBaseRates,
+    relativeVulnerability,
     probabilityLadder,
     riskThresholds,
     assessmentHistory,

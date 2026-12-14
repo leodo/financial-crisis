@@ -117,6 +117,10 @@ pub fn router(state: Arc<AppState>) -> Router {
             axum::routing::get(handlers::conditional_base_rates),
         )
         .route(
+            "/api/assessment/relative-vulnerability",
+            axum::routing::get(handlers::relative_vulnerability),
+        )
+        .route(
             "/api/assessment/probability-ladder",
             axum::routing::get(handlers::probability_ladder),
         )

@@ -606,6 +606,10 @@ stress-breadth:
 conditional-base-rates:
     python ./scripts/conditional-base-rates.py --db data/fc-local.sqlite --out-json data/conditional-base-rates.json
 
+# 跨国相对脆弱度排名（四期工件）：BIS 覆盖经济体信贷/GDP 水平 z 值排序。
+relative-vulnerability:
+    python ./scripts/relative-vulnerability.py --out-json data/relative-vulnerability.json
+
 # 先刷新最新数据，再生成每日总结（推荐定时入口）。
 refresh-and-summary:
     cargo run -p fc-worker -- refresh latest-free --mvp-key-only --fast-lookback-days 14 --fred-chunk-days 15 --skip-world-bank
