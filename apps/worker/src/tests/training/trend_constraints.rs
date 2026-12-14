@@ -34,13 +34,18 @@ fn forward_crisis_raw_trend_family_caps_apply_on_supported_horizons() {
         60,
         ProbabilityTargetLabelMode::ForwardCrisis,
     );
-    assert_eq!(family_weights_60d[0], -1.74);
+    // 60d family-context bounds (constraints.rs): housing_starts min -0.40,
+    // vix_change_20d max 0.24, unemployment max 0.30; features without a 60d
+    // bound keep their raw weight. Updated 2026-12-14: the stale expectations
+    // predated the 60d housing/unemployment bounds added with the audited
+    // family-cap table.
+    assert_eq!(family_weights_60d[0], -0.40);
     assert_eq!(family_weights_60d[1], 0.24);
     assert_eq!(family_weights_60d[2], 0.44);
     assert_eq!(family_weights_60d[3], 1.04);
     assert_eq!(family_weights_60d[4], -0.64);
     assert_eq!(family_weights_60d[5], 1.40);
-    assert_eq!(family_weights_60d[6], 0.74);
+    assert_eq!(family_weights_60d[6], 0.30);
 
     let plain_feature_names = vec![
         "us_housing_starts_level".to_string(),
