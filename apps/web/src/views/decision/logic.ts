@@ -129,7 +129,7 @@ export function describeTimeBucket(bucket: AssessmentSnapshot["time_to_risk_buck
 }
 
 export function analogPhaseLabel(phase: string): string {
-  if (phase === "acute_window") return "接近爆发期";
+  if (phase === "acute_window") return "历史场景急性段";
   if (phase === "pre_break") return "压力升温期";
   return "结构积累期";
 }
