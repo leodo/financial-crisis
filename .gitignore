@@ -4,6 +4,8 @@
 .serena/
 
 target/
+target-agent14/
+tmp/
 
 node_modules/
 dist/
