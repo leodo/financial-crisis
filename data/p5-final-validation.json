@@ -1,0 +1,430 @@
+{
+ "generated_at": "2026-12-14",
+ "experiment": "#029 终验",
+ "design": {
+  "labels": "IMF WP/2026/094 Table A1（imf_lv_2025.csv，164 事件，borderline 3 个已排除）",
+  "cohort_rule": "起始年 y → 参考 (y-1)-Q4 → 正例 = episode 恰在 y 年起始（onset 队列）",
+  "exclusion": "参考时点已在危机中（episode 覆盖 [y-3, y-1]）的国家不进入该队列",
+  "year_range": [
+   1985,
+   2023
+  ],
+  "seed": 20261214,
+  "unmapped_countries": [
+   "Albania",
+   "Algeria",
+   "Angola",
+   "Armenia",
+   "Azerbaijan",
+   "Bangladesh",
+   "Belarus",
+   "Benin",
+   "Bolivia",
+   "Bosnia and Herzegovina",
+   "Bulgaria",
+   "Burkina Faso",
+   "Burundi",
+   "Cameroon",
+   "Cape Verde",
+   "Central African Republic",
+   "Chad",
+   "Costa Rica",
+   "Cote d'Ivoire",
+   "Croatia",
+   "Cyprus",
+   "Democratic Republic of Congo",
+   "Djibouti",
+   "Dominican Republic",
+   "Ecuador",
+   "Egypt",
+   "El Salvador",
+   "Equatorial Guinea",
+   "Eritrea",
+   "Estonia",
+   "Eswatini",
+   "Georgia",
+   "Germany",
+   "Ghana",
+   "Guinea",
+   "Guinea-Bissau",
+   "Guyana",
+   "Haiti",
+   "Iceland",
+   "Jamaica",
+   "Jordan",
+   "Kazakhstan",
+   "Kenya",
+   "Kuwait",
+   "Kyrgyz Republic",
+   "Latvia",
+   "Lebanon",
+   "Liberia",
+   "Lithuania",
+   "Madagascar",
+   "Mali",
+   "Mauritania",
+   "Moldova",
+   "Mongolia",
+   "Morocco",
+   "Mozambique",
+   "Nepal",
+   "Nicaragua",
+   "Niger",
+   "Nigeria",
+   "North Macedonia",
+   "Panama",
+   "Paraguay",
+   "Peru",
+   "Philippines",
+   "Republic of Congo",
+   "Romania",
+   "Senegal",
+   "Sierra Leone",
+   "Slovak Republic",
+   "Slovenia",
+   "Spain",
+   "Sri Lanka",
+   "São Tomé and Príncipe",
+   "Tajikistan",
+   "Tanzania",
+   "Togo",
+   "Tunisia",
+   "Uganda",
+   "Ukraine",
+   "Uruguay",
+   "Venezuela",
+   "Vietnam",
+   "Yemen",
+   "Zambia",
+   "Zimbabwe"
+  ]
+ },
+ "criteria": {
+  "P1_ci_lo_gt_0.5": {
+   "value": 0.565,
+   "pass": true
+  },
+  "P2_lead_ge_1mo": {
+   "structural": {
+    "min_months": 1,
+    "pass": true,
+    "note": "年级标签下参考时点严格早于起点年，结构性成立，不构成月级证据"
+   },
+   "table_a2_subset": {
+    "n": 12,
+    "median": 9,
+    "min": 9,
+    "max": 11,
+    "pass": true
+   }
+  },
+  "P3_loo_no_sign_flip": {
+   "pass": true,
+   "drop_one": {
+    "1991": 0.704,
+    "1997": 0.649,
+    "2007": 0.684,
+    "2008": 0.659
+   }
+  },
+  "P4_credit_growth_share_ge_85": {
+   "value": 1.0,
+   "pass": true
+  },
+  "F1_ci_lo_le_0.5": {
+   "pass": false
+  },
+  "F3_loo_sign_flip": {
+   "pass": false
+  }
+ },
+ "verdict_inputs": {
+  "primary": 0.676,
+  "ci": {
+   "lo": 0.565,
+   "hi": 0.745,
+   "median": 0.676
+  },
+  "perm_p": 0.003
+ },
+ "results": {
+  "credit_growth_3y": {
+   "cohorts": 4,
+   "pairs": 689,
+   "observations": 144,
+   "positives": 25,
+   "pooled_c": 0.676,
+   "ci_cohort": {
+    "lo": 0.565,
+    "hi": 0.745,
+    "median": 0.676
+   },
+   "perm_p": 0.003,
+   "cohort_win_share": 1.0,
+   "per_cohort": [
+    {
+     "year": 1991,
+     "n": 30,
+     "positives": 4,
+     "auc": 0.519
+    },
+    {
+     "year": 1997,
+     "n": 30,
+     "positives": 5,
+     "auc": 0.8
+    },
+    {
+     "year": 2007,
+     "n": 43,
+     "positives": 2,
+     "auc": 0.622
+    },
+    {
+     "year": 2008,
+     "n": 41,
+     "positives": 14,
+     "auc": 0.69
+    }
+   ],
+   "drop_one_cohort": {
+    "1991": 0.704,
+    "1997": 0.649,
+    "2007": 0.684,
+    "2008": 0.659
+   }
+  },
+  "gap_level": {
+   "cohorts": 4,
+   "pairs": 689,
+   "observations": 144,
+   "positives": 25,
+   "pooled_c": 0.713,
+   "ci_cohort": {
+    "lo": 0.632,
+    "hi": 0.739,
+    "median": 0.713
+   },
+   "perm_p": 0.001,
+   "cohort_win_share": 1.0,
+   "per_cohort": [
+    {
+     "year": 1991,
+     "n": 30,
+     "positives": 4,
+     "auc": 0.596
+    },
+    {
+     "year": 1997,
+     "n": 30,
+     "positives": 5,
+     "auc": 0.72
+    },
+    {
+     "year": 2007,
+     "n": 43,
+     "positives": 2,
+     "auc": 0.72
+    },
+    {
+     "year": 2008,
+     "n": 41,
+     "positives": 14,
+     "auc": 0.741
+    }
+   ],
+   "drop_one_cohort": {
+    "1991": 0.733,
+    "1997": 0.711,
+    "2007": 0.712,
+    "2008": 0.678
+   }
+  },
+  "credit_ratio": {
+   "cohorts": 4,
+   "pairs": 689,
+   "observations": 144,
+   "positives": 25,
+   "pooled_c": 0.74,
+   "ci_cohort": {
+    "lo": 0.677,
+    "hi": 0.763,
+    "median": 0.74
+   },
+   "perm_p": 0.001,
+   "cohort_win_share": 1.0,
+   "per_cohort": [
+    {
+     "year": 1991,
+     "n": 30,
+     "positives": 4,
+     "auc": 0.644
+    },
+    {
+     "year": 1997,
+     "n": 30,
+     "positives": 5,
+     "auc": 0.768
+    },
+    {
+     "year": 2007,
+     "n": 43,
+     "positives": 2,
+     "auc": 0.72
+    },
+    {
+     "year": 2008,
+     "n": 41,
+     "positives": 14,
+     "auc": 0.762
+    }
+   ],
+   "drop_one_cohort": {
+    "1991": 0.757,
+    "1997": 0.734,
+    "2007": 0.743,
+    "2008": 0.714
+   }
+  },
+  "composite": {
+   "cohorts": 4,
+   "pairs": 460,
+   "observations": 113,
+   "positives": 22,
+   "pooled_c": 0.652,
+   "ci_cohort": {
+    "lo": 0.588,
+    "hi": 0.679,
+    "median": 0.652
+   },
+   "perm_p": 0.0245,
+   "cohort_win_share": 1.0,
+   "per_cohort": [
+    {
+     "year": 1991,
+     "n": 23,
+     "positives": 3,
+     "auc": 0.583
+    },
+    {
+     "year": 1997,
+     "n": 23,
+     "positives": 4,
+     "auc": 0.592
+    },
+    {
+     "year": 2007,
+     "n": 34,
+     "positives": 2,
+     "auc": 0.656
+    },
+    {
+     "year": 2008,
+     "n": 33,
+     "positives": 13,
+     "auc": 0.685
+    }
+   ],
+   "drop_one_cohort": {
+    "1991": 0.662,
+    "1997": 0.664,
+    "2007": 0.652,
+    "2008": 0.61
+   }
+  }
+ },
+ "skipped": [
+  {
+   "year": 1988,
+   "n": 29,
+   "positives": 1,
+   "dropped_ongoing": 3
+  },
+  {
+   "year": 1989,
+   "n": 29,
+   "positives": 0,
+   "dropped_ongoing": 2
+  },
+  {
+   "year": 1990,
+   "n": 29,
+   "positives": 0,
+   "dropped_ongoing": 2
+  },
+  {
+   "year": 1992,
+   "n": 27,
+   "positives": 0,
+   "dropped_ongoing": 6
+  },
+  {
+   "year": 1993,
+   "n": 28,
+   "positives": 1,
+   "dropped_ongoing": 7
+  },
+  {
+   "year": 1994,
+   "n": 27,
+   "positives": 1,
+   "dropped_ongoing": 8
+  },
+  {
+   "year": 1995,
+   "n": 27,
+   "positives": 1,
+   "dropped_ongoing": 8
+  },
+  {
+   "year": 1996,
+   "n": 28,
+   "positives": 0,
+   "dropped_ongoing": 9
+  },
+  {
+   "year": 1998,
+   "n": 25,
+   "positives": 1,
+   "dropped_ongoing": 12
+  },
+  {
+   "year": 2000,
+   "n": 29,
+   "positives": 1,
+   "dropped_ongoing": 10
+  },
+  {
+   "year": 2001,
+   "n": 29,
+   "positives": 1,
+   "dropped_ongoing": 11
+  }
+ ],
+ "cohorts": [
+  {
+   "year": 1991,
+   "n": 30,
+   "positives": 4,
+   "dropped_ongoing": 3
+  },
+  {
+   "year": 1997,
+   "n": 30,
+   "positives": 5,
+   "dropped_ongoing": 8
+  },
+  {
+   "year": 2007,
+   "n": 43,
+   "positives": 2,
+   "dropped_ongoing": 0
+  },
+  {
+   "year": 2008,
+   "n": 41,
+   "positives": 14,
+   "dropped_ongoing": 2
+  }
+ ]
+}
