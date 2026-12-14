@@ -109,6 +109,10 @@ pub fn router(state: Arc<AppState>) -> Router {
             axum::routing::get(handlers::acute_channel),
         )
         .route(
+            "/api/assessment/stress-breadth",
+            axum::routing::get(handlers::stress_breadth),
+        )
+        .route(
             "/api/assessment/probability-ladder",
             axum::routing::get(handlers::probability_ladder),
         )

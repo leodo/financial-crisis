@@ -1,0 +1,75 @@
+.stress-breadth-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stress-breadth-empty {
+  color: var(--text-muted, #6b7280);
+}
+
+.stress-breadth-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stress-breadth-count {
+  font-weight: 600;
+}
+
+.stress-breadth-asof {
+  color: var(--text-muted, #6b7280);
+  font-size: 0.85em;
+}
+
+.stress-breadth-discipline {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--text-muted, #6b7280);
+}
+
+.stress-breadth-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.stress-breadth-table th,
+.stress-breadth-table td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.stress-breadth-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.85em;
+}
+
+.stress-breadth-chip.is-on {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.stress-breadth-chip.is-off {
+  background: rgba(107, 114, 128, 0.12);
+  color: #4b5563;
+}
+
+.stress-breadth-history p {
+  margin: 4px 0;
+}
+
+.stress-breadth-peaks {
+  color: var(--text-muted, #6b7280);
+  font-size: 0.9em;
+}
+
+.stress-breadth-footnote.is-muted {
+  color: var(--text-muted, #6b7280);
+  font-size: 0.85em;
+}

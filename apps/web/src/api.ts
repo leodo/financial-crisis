@@ -16,7 +16,8 @@ import type {
   RiskSnapshot,
   ServiceHealthResponse,
   AcuteChannelResponse,
-  ProbabilityLadderResponse
+  ProbabilityLadderResponse,
+  StressBreadthResponse
 } from "./types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -125,6 +126,7 @@ export const api = {
   dailySummary: () => getJson<DailySummaryResponse>("/api/assessment/daily-summary"),
   historyCurve: () => getJson<RiskCurveResponse>("/api/assessment/history-curve"),
   acuteChannel: () => getJson<AcuteChannelResponse>("/api/assessment/acute-channel"),
+  stressBreadth: () => getJson<StressBreadthResponse>("/api/assessment/stress-breadth"),
   probabilityLadder: () =>
     getJson<ProbabilityLadderResponse>("/api/assessment/probability-ladder"),
   researchAudit: () => getJson<ResearchAuditResponse>("/api/research/audit"),

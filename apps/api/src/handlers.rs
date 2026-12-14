@@ -15,6 +15,7 @@ mod history_curve;
 mod probability_ladder;
 mod research_audit;
 mod source_status;
+mod stress_breadth;
 
 pub(crate) use acute_channel::acute_channel;
 pub(crate) use daily_summary::daily_summary;
@@ -22,6 +23,7 @@ pub(crate) use history_curve::history_curve;
 pub(crate) use probability_ladder::probability_ladder;
 pub(crate) use research_audit::research_audit;
 pub(crate) use source_status::sources;
+pub(crate) use stress_breadth::stress_breadth;
 
 use crate::{
     data_source::{AssessmentHistoryBuildMode, ServingRuntimePurpose},
