@@ -147,25 +147,42 @@ pub(crate) fn build_feature_stat(
     rows: &[ProbabilityTrainingRow],
     feature_name: &str,
 ) -> ProbabilityFeatureStat {
-    let values = rows
+    // Task-13 fix: a missing feature value is *absence of data*, not an
+    // observed 0. Features that start after the training split begins (IG/CCC
+    // expanding percentiles from 1997-12, SOFR-based spreads from 2018-04,
+    // MOVE/bank-equity/auction series, staleness-guarded values) left rows
+    // without the key; counting those as 0 pulled the mean toward 0 and
+    // inflated the variance (e.g. IG pctile mean 27.4/std 35.6 instead of
+    // ~55/~31.6). Compute mean/std over observed values only. Rows without an
+    // observation keep receiving `fill_value` (= observed mean, z=0) in
+    // `normalized_features`, so the feature stays neutral on those rows
+    // instead of dragging the normalization statistics of the whole bundle.
+    // Features with full coverage are bit-for-bit unaffected.
+    let observed = rows
         .iter()
-        .map(|row| {
-            resolve_probability_feature_value(feature_name, &row.features).unwrap_or_default()
-        })
+        .filter_map(|row| resolve_probability_feature_value(feature_name, &row.features))
         .collect::<Vec<_>>();
-    let mean = values.iter().sum::<f64>() / values.len() as f64;
-    let variance = values
-        .iter()
-        .map(|value| {
-            let diff = value - mean;
-            diff * diff
-        })
-        .sum::<f64>()
-        / values.len() as f64;
+    let (mean, std_dev) = if observed.is_empty() {
+        // Degenerate case: no row observes the feature. Keep the neutral
+        // mean-0/z-0 behavior of the old all-zeros path (old std was 1e-6,
+        // which normalized to z=0 for every row as well).
+        (0.0, 1.0)
+    } else {
+        let mean = observed.iter().sum::<f64>() / observed.len() as f64;
+        let variance = observed
+            .iter()
+            .map(|value| {
+                let diff = value - mean;
+                diff * diff
+            })
+            .sum::<f64>()
+            / observed.len() as f64;
+        (mean, variance.sqrt().max(1e-6))
+    };
     ProbabilityFeatureStat {
         name: feature_name.to_string(),
         mean,
-        std_dev: variance.sqrt().max(1e-6),
+        std_dev,
         fill_value: mean,
     }
 }
@@ -182,7 +199,7 @@ fn initial_intercept(labels: &[f64], sample_weights: &[f64]) -> f64 {
     (clipped / (1.0 - clipped)).ln()
 }
 
-fn normalized_features(
+pub(crate) fn normalized_features(
     row: &ProbabilityTrainingRow,
     feature_stats: &[ProbabilityFeatureStat],
 ) -> Vec<f64> {

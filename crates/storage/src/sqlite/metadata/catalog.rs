@@ -4,8 +4,10 @@ mod upsert;
 use crate::StorageError;
 
 use super::super::{
-    boj_indicator_seeds, fred_indicator_seeds, gdelt_indicator_seeds, sec_event_indicator_seeds,
-    world_bank_indicator_seeds, SqliteStore, TREASURY_YIELD_DATASET_ID, WORLD_BANK_DATASET_ID,
+    boj_indicator_seeds, fred_indicator_seeds, gdelt_indicator_seeds, kaggle_indicator_seeds,
+    sec_event_indicator_seeds, treasury_auction_indicator_seeds, world_bank_indicator_seeds,
+    yahoo_indicator_seeds, SqliteStore, TREASURY_AUCTION_DATASET_ID, TREASURY_YIELD_DATASET_ID,
+    WORLD_BANK_DATASET_ID, YAHOO_CHART_DATASET_ID,
 };
 use seeds::{metadata_dataset_seeds, metadata_entity_seeds, metadata_source_seeds};
 
@@ -85,6 +87,37 @@ impl SqliteStore {
         for seed in gdelt_indicator_seeds() {
             let indicator = seed.indicator();
             self.upsert_indicator(&indicator).await?;
+        }
+
+        for seed in kaggle_indicator_seeds() {
+            let indicator = seed.indicator();
+            self.upsert_indicator(&indicator).await?;
+        }
+
+        for seed in yahoo_indicator_seeds() {
+            let indicator = seed.indicator();
+            self.upsert_indicator(&indicator).await?;
+            self.upsert_external_mapping(
+                &indicator.indicator_id,
+                "yahoo",
+                YAHOO_CHART_DATASET_ID,
+                seed.external_code,
+                seed.priority,
+            )
+            .await?;
+        }
+
+        for seed in treasury_auction_indicator_seeds() {
+            let indicator = seed.indicator();
+            self.upsert_indicator(&indicator).await?;
+            self.upsert_external_mapping(
+                &indicator.indicator_id,
+                "treasury_auction",
+                TREASURY_AUCTION_DATASET_ID,
+                seed.external_code,
+                seed.priority,
+            )
+            .await?;
         }
 
         Ok(())

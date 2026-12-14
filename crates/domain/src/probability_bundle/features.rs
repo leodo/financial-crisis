@@ -25,6 +25,45 @@ pub const FEATURE_US_BAA_10Y_SPREAD_ACCELERATION_20D: &str = "us_baa_10y_spread_
 pub const FEATURE_US_FED_FUNDS_LEVEL: &str = "us_fed_funds_level";
 pub const FEATURE_US_SOFR_EFFR_SPREAD_LEVEL: &str = "us_sofr_effr_spread_level";
 pub const FEATURE_US_SOFR_EFFR_SPREAD_CHANGE_20D: &str = "us_sofr_effr_spread_change_20d";
+/// SOFR minus the administered policy rate. Before 2021-07-28 the policy leg
+/// is IOER (us_liquidity_ioer); from 2021-07-29 it is IORB
+/// (us_liquidity_iorb), the FRED continuation of the same administered rate.
+/// The two series are spliced so the spread keeps real coverage across the
+/// IOER→IORB handover instead of freezing at the last common date.
+pub const FEATURE_US_SOFR_IOER_SPREAD_LEVEL: &str = "us_sofr_ioer_spread_level";
+pub const FEATURE_US_SAHM_RULE_BUILT: &str = "us_sahm_rule_built";
+// IG/CCC long-history background layer (task-5, Kaggle third-party harvest).
+// Governance: quality_score 70 (< FRED 92), kaggle_third_party_harvest flag,
+// background covariates only — never spliced with FRED rows under the same
+// indicator_id, and stale (None) once the source stops refreshing.
+pub const FEATURE_US_CREDIT_IG_OAS_PCTILE_EXPANDING: &str =
+    "us_credit_ig_oas_pctile_expanding";
+pub const FEATURE_US_CREDIT_CCC_OAS_PCTILE_EXPANDING: &str =
+    "us_credit_ccc_oas_pctile_expanding";
+pub const FEATURE_US_CREDIT_IG_OAS_STRESS_REGIME: &str = "us_credit_ig_oas_stress_regime";
+pub const FEATURE_US_CREDIT_CCC_OAS_STRESS_REGIME: &str = "us_credit_ccc_oas_stress_regime";
+// Stage-2 dimensions (task-14, data ingested by task-10/11/12). Each feature
+// starts after the training split begins (MOVE 2002-11, KBE 2005-11, KRE
+// 2006-06, XLF 1998-12, auctions 1994-09/1979-10), so they rely on the
+// task-13 normalization fix (missing rows masked at the observed mean).
+// Whether they enter the probability bundle is decided by the task-14
+// ablation; the dimension groups below exist for that ablation matrix.
+/// ICE BofA MOVE index (treasury-implied volatility, "bond VIX"), Yahoo ^MOVE.
+pub const FEATURE_US_MOVE_LEVEL: &str = "us_move_level";
+pub const FEATURE_US_MOVE_CHANGE_20D: &str = "us_move_change_20d";
+/// Bank/financial ETF relative strength vs SPY: 20-trading-day simple-return
+/// difference in percentage points (leg return minus SPY return over the same
+/// window). The 2023 SVB window reads ≈ −28pp for KRE−SPY.
+pub const FEATURE_US_KRE_SPY_RETURN_SPREAD_20D: &str = "us_kre_spy_return_spread_20d";
+pub const FEATURE_US_KBE_SPY_RETURN_SPREAD_20D: &str = "us_kbe_spy_return_spread_20d";
+pub const FEATURE_US_XLF_SPY_RETURN_SPREAD_20D: &str = "us_xlf_spy_return_spread_20d";
+/// Treasury auction demand/supply signals (event-type series made
+/// day-frequency safe): expanding percentile of bid-to-cover (low = weak
+/// demand, staleness-guarded) and the consecutive-weak-auction streak
+/// (auctions whose tail exceeds +2bp vs the CMT proxy).
+pub const FEATURE_US_AUCTION_BID_TO_COVER_PCTILE_EXPANDING: &str =
+    "us_auction_bid_to_cover_pctile_expanding";
+pub const FEATURE_US_AUCTION_TAIL_WEAK_STREAK: &str = "us_auction_tail_weak_streak";
 pub const FEATURE_US_NFCI_LEVEL: &str = "us_nfci_level";
 pub const FEATURE_US_NFCI_CHANGE_20D: &str = "us_nfci_change_20d";
 pub const FEATURE_US_STLFSI_LEVEL: &str = "us_stlfsi_level";
@@ -98,6 +137,13 @@ pub const FORMAL_PROBABILITY_BUNDLE_FEATURES: &[&str] = &[
     FEATURE_US_FED_FUNDS_LEVEL,
     FEATURE_US_SOFR_EFFR_SPREAD_LEVEL,
     FEATURE_US_SOFR_EFFR_SPREAD_CHANGE_20D,
+    FEATURE_US_SOFR_IOER_SPREAD_LEVEL,
+    FEATURE_US_SAHM_RULE_BUILT,
+    // task-13 verdict: the 4 us_credit_* (IG/CCC) features stay in the
+    // observation specs / dataset as a monitoring background layer but leave
+    // the probability bundle — after the normalization fix they are a uniform
+    // residual drag (v4/v5: removing them improves brier, logloss, ece and
+    // 20d separation simultaneously).
     FEATURE_US_NFCI_LEVEL,
     FEATURE_US_NFCI_CHANGE_20D,
     FEATURE_US_STLFSI_LEVEL,
@@ -127,7 +173,77 @@ pub const FORMAL_PROBABILITY_BUNDLE_FEATURES: &[&str] = &[
     FEATURE_US_STLFSI_PERCENTILE_10Y,
     FEATURE_US_USDJPY_LEVEL,
     FEATURE_US_USDJPY_CHANGE_20D,
+    // task-16 verdict: promote the two auction features from the task-14
+    // ablation (the phase2_auction arm) into the production bundle. Task-15's
+    // fixed-threshold re-evaluation made auction the only stage-2 dimension
+    // with a robust forward-warning gain (matched-false-alarm ew_hit +17.6%,
+    // 11/12 F1 dominance vs baseline); MOVE and bank stay monitoring-only.
+    // The production bundle is therefore 47 + 2 = 49 features.
+    FEATURE_US_AUCTION_BID_TO_COVER_PCTILE_EXPANDING,
+    FEATURE_US_AUCTION_TAIL_WEAK_STREAK,
 ];
+
+/// Stage-2 feature groups for the task-14 ablation. Each group is appended on
+/// top of the baseline list (FORMAL_PROBABILITY_BUNDLE_FEATURES, post-task-13:
+/// IG/CCC removed; post-task-16: auction promoted) to form one ablation arm.
+/// Because the auction group is now part of the production baseline, the
+/// `phase2_auction` arm resolves to the baseline itself and `phase2_all`
+/// effectively appends only MOVE + BANK on top of it.
+pub const PHASE2_MOVE_FEATURES: &[&str] = &[
+    FEATURE_US_MOVE_LEVEL,
+    FEATURE_US_MOVE_CHANGE_20D,
+];
+pub const PHASE2_BANK_RELATIVE_FEATURES: &[&str] = &[
+    FEATURE_US_KRE_SPY_RETURN_SPREAD_20D,
+    FEATURE_US_KBE_SPY_RETURN_SPREAD_20D,
+    FEATURE_US_XLF_SPY_RETURN_SPREAD_20D,
+];
+pub const PHASE2_AUCTION_FEATURES: &[&str] = &[
+    FEATURE_US_AUCTION_BID_TO_COVER_PCTILE_EXPANDING,
+    FEATURE_US_AUCTION_TAIL_WEAK_STREAK,
+];
+pub const PHASE2_FEATURES: &[&str] = &[
+    FEATURE_US_MOVE_LEVEL,
+    FEATURE_US_MOVE_CHANGE_20D,
+    FEATURE_US_KRE_SPY_RETURN_SPREAD_20D,
+    FEATURE_US_KBE_SPY_RETURN_SPREAD_20D,
+    FEATURE_US_XLF_SPY_RETURN_SPREAD_20D,
+    FEATURE_US_AUCTION_BID_TO_COVER_PCTILE_EXPANDING,
+    FEATURE_US_AUCTION_TAIL_WEAK_STREAK,
+];
+
+/// Resolve the training feature list for a feature-set variant.
+/// `None`, `"production"`, or `"baseline"` is the default production list —
+/// post-task-16 this is the 49-feature bundle (47 base + the promoted auction
+/// pair). `"production"` is the explicit task-16 spelling; `"baseline"` is kept
+/// as an alias for the task-14 ablation tooling.
+/// `phase2_move`, `phase2_bank`, `phase2_auction`, and `phase2_all` append the
+/// matching stage-2 group(s) on top of the baseline; since auction is now part
+/// of the baseline, `phase2_auction` resolves to the baseline and `phase2_all`
+/// appends only MOVE + BANK. Returns `None` for unknown variants so callers
+/// can fail loudly instead of silently training the wrong feature set.
+pub fn formal_probability_bundle_features_for_variant(
+    variant: Option<&str>,
+) -> Option<Vec<&'static str>> {
+    let base: Vec<&'static str> = FORMAL_PROBABILITY_BUNDLE_FEATURES.iter().copied().collect();
+    let with_group = |group: &[&'static str]| {
+        let mut features = base.clone();
+        for feature in group {
+            if !features.contains(feature) {
+                features.push(*feature);
+            }
+        }
+        features
+    };
+    match variant.unwrap_or("production") {
+        "production" | "baseline" => Some(base),
+        "phase2_move" => Some(with_group(PHASE2_MOVE_FEATURES)),
+        "phase2_bank" => Some(with_group(PHASE2_BANK_RELATIVE_FEATURES)),
+        "phase2_auction" => Some(with_group(PHASE2_AUCTION_FEATURES)),
+        "phase2_all" => Some(with_group(PHASE2_FEATURES)),
+        _ => None,
+    }
+}
 
 pub const PROBABILITY_BUNDLE_FEATURES: &[&str] = TRANSITIONAL_PROBABILITY_BUNDLE_FEATURES;
 pub const INTERACTION_TAIL_DERIVED_FEATURES: &[&str] = &[

@@ -174,6 +174,12 @@ fn print_help() {
   cargo run -p fc-worker -- backfill treasury-yield [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--indicator ID] [--external-code CODE]
       Fetch U.S. Treasury yield curve observations into SQLite. No API key required.
 
+  cargo run -p fc-worker -- backfill treasury-auction [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--indicator ID] [--external-code CODE]
+      Fetch U.S. Treasury FiscalData auction results (bid-to-cover) and derived auction tails (vs FRED CMT proxies) into SQLite. No API key required.
+
+  cargo run -p fc-worker -- backfill yahoo [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--indicator ID] [--external-code CODE]
+      Fetch Yahoo Finance daily closes for MOVE (^MOVE) and bank/financial ETFs (KBE/KRE/XLF/SPY) into SQLite. Requires HTTPS_PROXY when Yahoo is blocked (mainland China direct access returns 403).
+
   cargo run -p fc-worker -- backfill world-bank [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--indicator ID] [--external-code CODE]
       Fetch World Bank annual macro indicators into SQLite. No API key required.
 

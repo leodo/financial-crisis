@@ -10,10 +10,33 @@ pub(crate) fn transitional_feature_names() -> Vec<String> {
 }
 
 pub(crate) fn formal_feature_names() -> Vec<String> {
-    crate::FORMAL_PROBABILITY_BUNDLE_FEATURES
-        .iter()
-        .map(|feature| (*feature).to_string())
-        .collect()
+    // task-14 ablation: FC_FORMAL_FEATURE_SET selects the training feature
+    // list. Unset = the production set (post-task-13: IG/CCC removed;
+    // post-task-16: the auction pair promoted in, i.e. 49 features).
+    // Known variants: production | baseline | phase2_move | phase2_bank |
+    // phase2_auction | phase2_all. An unknown value falls back to the
+    // production set with a warning (the resolved count is echoed in the
+    // training log's "features=N").
+    let variant = std::env::var("FC_FORMAL_FEATURE_SET").ok();
+    let features = match fc_domain::formal_probability_bundle_features_for_variant(
+        variant.as_deref(),
+    ) {
+        Some(features) => features,
+        None => {
+            eprintln!(
+                "warning: unknown FC_FORMAL_FEATURE_SET={:?}; falling back to the baseline feature list",
+                variant
+            );
+            crate::FORMAL_PROBABILITY_BUNDLE_FEATURES.to_vec()
+        }
+    };
+    if let Some(variant) = variant {
+        eprintln!(
+            "FC_FORMAL_FEATURE_SET={variant} -> {} base features (task-14 ablation arm)",
+            features.len()
+        );
+    }
+    features.into_iter().map(|feature| feature.to_string()).collect()
 }
 
 pub(crate) fn pipeline_features_from_snapshot(

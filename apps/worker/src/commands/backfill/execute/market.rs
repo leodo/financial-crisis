@@ -3,11 +3,13 @@ use std::env;
 use anyhow::{bail, Context, Result};
 use fc_ingestion::{
     BojConnector, BojDataset, Connector, FredConnector, FredGraphCsvConnector,
-    TreasuryYieldCurveConnector, WorldBankConnector,
+    TreasuryAuctionConnector, TreasuryYieldCurveConnector, WorldBankConnector,
+    YahooChartConnector,
 };
 use fc_storage::{
-    BOJ_FX_DATASET_ID, BOJ_MONEY_MARKET_DATASET_ID, FRED_DATASET_ID, TREASURY_YIELD_DATASET_ID,
-    WORLD_BANK_DATASET_ID,
+    BOJ_FX_DATASET_ID, BOJ_MONEY_MARKET_DATASET_ID, FRED_DATASET_ID,
+    TREASURY_AUCTION_DATASET_ID, TREASURY_YIELD_DATASET_ID, WORLD_BANK_DATASET_ID,
+    YAHOO_CHART_DATASET_ID,
 };
 
 use super::super::options::{
@@ -61,6 +63,42 @@ pub(crate) async fn backfill_treasury_yield_with_options(options: BackfillOption
         TREASURY_YIELD_DATASET_ID,
         options,
         "Treasury yield",
+    )
+    .await
+}
+
+pub(crate) async fn backfill_treasury_auction_with_options(options: BackfillOptions) -> Result<()> {
+    let store = open_seeded_store().await?;
+    let mappings = store.load_treasury_auction_mappings().await?;
+    if mappings.is_empty() {
+        bail!("no Treasury auction mappings found; run `just db-seed` first");
+    }
+
+    let connector = TreasuryAuctionConnector::new();
+    backfill_mappings(
+        &connector,
+        mappings,
+        TREASURY_AUCTION_DATASET_ID,
+        options.with_default_chunk_days(1_826),
+        "Treasury auction",
+    )
+    .await
+}
+
+pub(crate) async fn backfill_yahoo_with_options(options: BackfillOptions) -> Result<()> {
+    let store = open_seeded_store().await?;
+    let mappings = store.load_yahoo_mappings().await?;
+    if mappings.is_empty() {
+        bail!("no Yahoo mappings found; run `just db-seed` first");
+    }
+
+    let connector = YahooChartConnector::new();
+    backfill_mappings(
+        &connector,
+        mappings,
+        YAHOO_CHART_DATASET_ID,
+        options.with_default_chunk_days(3_650),
+        "Yahoo chart",
     )
     .await
 }

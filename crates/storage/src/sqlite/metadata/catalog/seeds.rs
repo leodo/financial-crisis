@@ -1,7 +1,8 @@
 use super::super::super::{
     BOJ_FX_DATASET_ID, BOJ_MONEY_MARKET_DATASET_ID, FRED_DATASET_ID, GDELT_DOC_DATASET_ID,
-    SEC_EVENTS_DATASET_ID, SEC_SUBMISSIONS_DATASET_ID, TREASURY_YIELD_DATASET_ID,
-    WORLD_BANK_DATASET_ID,
+    KAGGLE_CREDIT_SPREADS_DATASET_ID, SEC_EVENTS_DATASET_ID, SEC_SUBMISSIONS_DATASET_ID,
+    TREASURY_AUCTION_DATASET_ID, TREASURY_YIELD_DATASET_ID, WORLD_BANK_DATASET_ID,
+    YAHOO_CHART_DATASET_ID,
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -46,7 +47,7 @@ pub(super) struct MetadataEntitySeed {
     pub(super) metadata_json: &'static str,
 }
 
-pub(super) fn metadata_source_seeds() -> [MetadataSourceSeed; 6] {
+pub(super) fn metadata_source_seeds() -> [MetadataSourceSeed; 9] {
     [
         MetadataSourceSeed {
             source_id: "fred",
@@ -149,10 +150,60 @@ pub(super) fn metadata_source_seeds() -> [MetadataSourceSeed; 6] {
             production_allowed: false,
             enabled: true,
         },
+        MetadataSourceSeed {
+            source_id: "kaggle",
+            display_name: "Kaggle Corporate Credit Spreads Dataset",
+            source_type: "third_party_harvested_timeseries",
+            official_url: "https://www.kaggle.com/datasets/waelelghazzawi/corporate-credit-spreads-rating-migration",
+            documentation_url: "https://www.kaggle.com/datasets/waelelghazzawi/corporate-credit-spreads-rating-migration",
+            access_method: "api_download",
+            auth_required: false,
+            auth_secret_ref: None,
+            rate_limit_policy_json: r#"{"policy":"static_csv_download","note":"One-off CC0 dataset download; no API cadence. Persist the CSV locally under data/kaggle-credit-spreads/ and treat as a long-history background layer only."}"#,
+            license_note: "CC0 1.0 Public Domain (Kaggle dataset by Wael El Ghazzawi).",
+            commercial_use_status: "public_domain",
+            production_allowed: true,
+            enabled: true,
+        },
+        MetadataSourceSeed {
+            source_id: "yahoo",
+            display_name: "Yahoo Finance chart API",
+            source_type: "market_data_aggregator",
+            official_url: "https://finance.yahoo.com/",
+            documentation_url: "https://query1.finance.yahoo.com/v8/finance/chart/",
+            access_method: "rest_json",
+            auth_required: false,
+            auth_secret_ref: None,
+            rate_limit_policy_json:
+                r#"{"policy":"public_chart_api","note":"Unofficial v8 chart endpoint; browser user agent required; mainland China access needs an HTTPS proxy; cache locally and keep a conservative cadence."}"#,
+            license_note:
+                "Unofficial Yahoo Finance chart data for indices and ETFs (ICE BofA MOVE via ^MOVE, KBE/KRE/XLF/SPY). No vintage fields.",
+            commercial_use_status: "review_required",
+            production_allowed: true,
+            enabled: true,
+        },
+        MetadataSourceSeed {
+            source_id: "treasury_auction",
+            display_name: "U.S. Treasury FiscalData auctions",
+            source_type: "government_timeseries",
+            official_url: "https://api.fiscaldata.treasury.gov/",
+            documentation_url:
+                "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query",
+            access_method: "rest_api",
+            auth_required: false,
+            auth_secret_ref: None,
+            rate_limit_policy_json:
+                r#"{"policy":"public_rest_api","note":"No API key; paginate at 100 rows per page; cache locally."}"#,
+            license_note:
+                "Official U.S. Treasury FiscalData auctions_query API. Auction tails derived against FRED CMT proxies.",
+            commercial_use_status: "public_official",
+            production_allowed: true,
+            enabled: true,
+        },
     ]
 }
 
-pub(super) fn metadata_dataset_seeds() -> [MetadataDatasetSeed; 8] {
+pub(super) fn metadata_dataset_seeds() -> [MetadataDatasetSeed; 11] {
     [
         MetadataDatasetSeed {
             dataset_id: FRED_DATASET_ID,
@@ -256,6 +307,45 @@ pub(super) fn metadata_dataset_seeds() -> [MetadataDatasetSeed; 8] {
             supports_vintage: false,
             expected_latency_seconds: 86_400,
             config_version: "gdelt_doc_seed_v1_20260531",
+            enabled: true,
+        },
+        MetadataDatasetSeed {
+            dataset_id: KAGGLE_CREDIT_SPREADS_DATASET_ID,
+            source_id: "kaggle",
+            display_name: "Kaggle corporate credit spreads long-history CSV",
+            frequency_set_json: r#"["daily"]"#,
+            region_set_json: r#"["us"]"#,
+            supports_backfill: true,
+            supports_incremental: true,
+            supports_vintage: false,
+            expected_latency_seconds: 86_400,
+            config_version: "kaggle_credit_spreads_seed_v1_20261212",
+            enabled: true,
+        },
+        MetadataDatasetSeed {
+            dataset_id: YAHOO_CHART_DATASET_ID,
+            source_id: "yahoo",
+            display_name: "Yahoo Finance daily chart closes",
+            frequency_set_json: r#"["daily"]"#,
+            region_set_json: r#"["us"]"#,
+            supports_backfill: true,
+            supports_incremental: true,
+            supports_vintage: false,
+            expected_latency_seconds: 86_400,
+            config_version: "yahoo_chart_seed_v1_20261212",
+            enabled: true,
+        },
+        MetadataDatasetSeed {
+            dataset_id: TREASURY_AUCTION_DATASET_ID,
+            source_id: "treasury_auction",
+            display_name: "Treasury auction results and derived tails",
+            frequency_set_json: r#"["daily"]"#,
+            region_set_json: r#"["us"]"#,
+            supports_backfill: true,
+            supports_incremental: true,
+            supports_vintage: false,
+            expected_latency_seconds: 86_400,
+            config_version: "treasury_auction_seed_v1_20261212",
             enabled: true,
         },
     ]

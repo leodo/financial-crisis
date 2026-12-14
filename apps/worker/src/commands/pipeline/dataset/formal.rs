@@ -399,6 +399,496 @@ mod tests {
 
     use super::{apply_formal_topology_repairs, protected_context_topology_repair_target};
 
+    /// task-15: fixed-threshold re-evaluation of the task-14 five-arm ablation.
+    ///
+    /// Loads the exact evaluation rows the task-14 training used, scores them with
+    /// each arm's stored bundle (`score_probability_horizon_bundle`; we use the
+    /// `calibrated_probability` field = main head + calibration, which is what the
+    /// eval-JSON regime separation was computed on), then recomputes the
+    /// threshold-dependent decision metrics (early-warning / normal hit rate,
+    /// precision, recall, F1) on a common threshold sweep so the threshold-repair
+    /// selection effect is removed. Writes tmp/task15-fixed-threshold-results.json.
+    #[tokio::test]
+    async fn task15_fixed_threshold_reeval() {
+        let workspace_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let db_path = workspace_root.join("data").join("fc-local.sqlite");
+        let bundle_dir = workspace_root
+            .join("artifacts")
+            .join("research")
+            .join("model-bundles")
+            .join("generated");
+        let out_path = workspace_root.join("tmp").join("task15-fixed-threshold-results.json");
+
+        if !db_path.exists() || !bundle_dir.exists() {
+            eprintln!("task15: prerequisites missing, skipping");
+            return;
+        }
+
+        // 1. Load the exact evaluation rows the task-14 training used (primary + aux,
+        //    topology repairs applied). Row features are the full materialized set, so
+        //    every arm's bundle can score from this single load.
+        let options = crate::commands::pipeline::PipelineTrainOptions::parse(&[
+            "--model-shape".to_string(),
+            "family_hybrid_v1".to_string(),
+            "--dataset-key".to_string(),
+            "formal_v4_main_1990_daily:20261212T152153".to_string(),
+            "--aux-dataset-key".to_string(),
+            "formal_v1_ext_stress_1990_daily:20261212T152224".to_string(),
+            "--aux-dataset-key".to_string(),
+            "formal_v1_ext_acute_pre1990:20261212T152327".to_string(),
+        ])
+        .expect("parse train options");
+        let store = fc_storage::SqliteStore::connect(&db_path)
+            .await
+            .expect("open sqlite store");
+        let input = crate::commands::pipeline::load_probability_training_input(&store, &options)
+            .await
+            .expect("load formal training input");
+        let evaluation_rows = &input.evaluation_rows;
+        eprintln!("task15: evaluation rows = {}", evaluation_rows.len());
+
+        let horizon_days = 20u32;
+        let arms: [(&str, &str); 5] = [
+            ("baseline", "us_formal_family_hybrid_20261212T152347"),
+            ("move", "us_formal_family_hybrid_20261212T152639"),
+            ("bank", "us_formal_family_hybrid_20261212T152924"),
+            ("auction", "us_formal_family_hybrid_20261212T153203"),
+            ("all", "us_formal_family_hybrid_20261212T153455"),
+        ];
+        let thresholds = [
+            0.10f64, 0.12, 0.14, 0.153, 0.16, 0.17, 0.177, 0.18, 0.19, 0.20, 0.22, 0.25,
+        ];
+
+        let mut arms_out = serde_json::Map::new();
+        for (arm_name, release_id) in arms {
+            let bundle_path = bundle_dir.join(format!("{release_id}.json"));
+            let text = std::fs::read_to_string(&bundle_path)
+                .unwrap_or_else(|e| panic!("read {bundle_path:?}: {e}"));
+            let bundle: fc_domain::ProbabilityBundle = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("parse {bundle_path:?}: {e}"));
+            let horizon = bundle
+                .horizons
+                .iter()
+                .find(|h| h.horizon_days == horizon_days)
+                .unwrap_or_else(|| panic!("no {horizon_days}d horizon in {release_id}"));
+
+            let mut calibrated: Vec<f64> = Vec::with_capacity(evaluation_rows.len());
+            let mut regime_codes: Vec<u8> = Vec::with_capacity(evaluation_rows.len());
+            let mut labels: Vec<f64> = Vec::with_capacity(evaluation_rows.len());
+            for row in evaluation_rows {
+                let score = fc_domain::score_probability_horizon_bundle(horizon, &row.features);
+                calibrated.push(score.calibrated_probability);
+                regime_codes.push(match row.regime_for_horizon(horizon_days) {
+                    crate::ProbabilityTrainingRegime::Normal => 0,
+                    crate::ProbabilityTrainingRegime::PositiveWindow => 1,
+                    crate::ProbabilityTrainingRegime::PreWarningBuffer => 2,
+                    crate::ProbabilityTrainingRegime::InCrisis => 3,
+                    crate::ProbabilityTrainingRegime::PostCrisisCooldown => 4,
+                });
+                labels.push(row.label_for_horizon(
+                    crate::ProbabilityTargetLabelMode::ForwardCrisis,
+                    horizon_days,
+                ));
+            }
+
+            // Regime codes: 0=normal 1=positive_window 2=pre_warning_buffer 3=in_crisis 4=cooldown.
+            let regime_names = [
+                "normal",
+                "positive_window",
+                "pre_warning_buffer",
+                "in_crisis",
+                "post_crisis_cooldown",
+            ];
+
+            // Threshold-independent regime separation on calibrated probabilities.
+            let mut regime_sum = [0.0f64; 5];
+            let mut regime_cnt = [0usize; 5];
+            for (i, &code) in regime_codes.iter().enumerate() {
+                regime_sum[code as usize] += calibrated[i];
+                regime_cnt[code as usize] += 1;
+            }
+            let avg = |idx: usize| -> f64 {
+                if regime_cnt[idx] > 0 {
+                    regime_sum[idx] / regime_cnt[idx] as f64
+                } else {
+                    0.0
+                }
+            };
+            let normal_avg = avg(0);
+            let lift = |idx: usize| -> f64 {
+                if normal_avg > 0.0 {
+                    avg(idx) / normal_avg
+                } else {
+                    0.0
+                }
+            };
+            let mut regime_counts = serde_json::Map::new();
+            for (idx, name) in regime_names.iter().enumerate() {
+                regime_counts.insert(name.to_string(), serde_json::json!(regime_cnt[idx]));
+            }
+            let regime_separation = serde_json::json!({
+                "normal_avg": normal_avg,
+                "pw_lift": lift(1),
+                "ew_lift_pre_warning_buffer": lift(2),
+                "in_crisis_lift": lift(3),
+                "cooldown_lift": lift(4),
+                "regime_counts": regime_counts,
+            });
+
+            // Threshold sweep of the decision metrics on calibrated probabilities.
+            let actual_positives = labels.iter().filter(|l| **l >= 0.5).count();
+            let mut sweep = Vec::new();
+            for &thr in &thresholds {
+                let (
+                    mut ew_rows,
+                    mut ew_hits,
+                    mut normal_rows,
+                    mut normal_hits,
+                    mut pw_rows,
+                    mut pw_hits,
+                    mut ic_rows,
+                    mut ic_hits,
+                    mut pp,
+                    mut tp,
+                ) = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                for (i, &code) in regime_codes.iter().enumerate() {
+                    let hit = calibrated[i] >= thr;
+                    match code {
+                        0 => {
+                            normal_rows += 1;
+                            if hit {
+                                normal_hits += 1;
+                            }
+                        }
+                        1 => {
+                            pw_rows += 1;
+                            if hit {
+                                pw_hits += 1;
+                            }
+                        }
+                        2 => {
+                            ew_rows += 1;
+                            if hit {
+                                ew_hits += 1;
+                            }
+                        }
+                        3 => {
+                            ic_rows += 1;
+                            if hit {
+                                ic_hits += 1;
+                            }
+                        }
+                        _ => {}
+                    }
+                    if hit {
+                        pp += 1;
+                        if labels[i] >= 0.5 {
+                            tp += 1;
+                        }
+                    }
+                }
+                let precision = if pp > 0 { tp as f64 / pp as f64 } else { 0.0 };
+                let recall = if actual_positives > 0 {
+                    tp as f64 / actual_positives as f64
+                } else {
+                    0.0
+                };
+                let f1 = if precision + recall > 0.0 {
+                    2.0 * precision * recall / (precision + recall)
+                } else {
+                    0.0
+                };
+                sweep.push(serde_json::json!({
+                    "threshold": thr,
+                    "ew_hit_rate": if ew_rows > 0 { ew_hits as f64 / ew_rows as f64 } else { 0.0 },
+                    "ew_hits": ew_hits, "ew_rows": ew_rows,
+                    "normal_hit_rate": if normal_rows > 0 { normal_hits as f64 / normal_rows as f64 } else { 0.0 },
+                    "normal_hits": normal_hits, "normal_rows": normal_rows,
+                    "pw_hit_rate": if pw_rows > 0 { pw_hits as f64 / pw_rows as f64 } else { 0.0 },
+                    "pw_hits": pw_hits, "pw_rows": pw_rows,
+                    "in_crisis_hit_rate": if ic_rows > 0 { ic_hits as f64 / ic_rows as f64 } else { 0.0 },
+                    "precision": precision, "recall": recall, "f1": f1,
+                    "predicted_positives": pp, "true_positives": tp, "actual_positives": actual_positives,
+                }));
+            }
+
+            arms_out.insert(
+                arm_name.to_string(),
+                serde_json::json!({
+                    "release_id": release_id,
+                    "decision_threshold": horizon.decision_threshold,
+                    "calibration_present": horizon.calibration.is_some(),
+                    "overlay_count": horizon.family_overlays.len(),
+                    "regime_separation": regime_separation,
+                    "sweep": sweep,
+                }),
+            );
+            eprintln!(
+                "task15: scored arm {arm_name} (calibration={}, overlays={})",
+                horizon.calibration.is_some(),
+                horizon.family_overlays.len()
+            );
+        }
+
+        let out = serde_json::json!({
+            "evaluation_row_count": evaluation_rows.len(),
+            "horizon_days": horizon_days,
+            "note": "calibrated_probability = main-head + calibration (matches eval-JSON regime separation). Decision-metric sweep computed on the evaluation split at fixed thresholds.",
+            "arms": arms_out,
+        });
+        std::fs::write(&out_path, serde_json::to_string_pretty(&out).expect("serialize"))
+            .expect("write results");
+        eprintln!("task15: wrote {}", out_path.display());
+    }
+
+    /// task-16: production activation validation — matched-false-alarm basis.
+    ///
+    /// Scores the incumbent T022437, the task-14 baseline (47) + auction (49)
+    /// arms, and the NEW production candidate (49; release id read from
+    /// tmp/task16-train-summary.json) on the SAME evaluation rows (the
+    /// production_v7 dataset), computing the threshold-independent regime
+    /// separation and the fixed-threshold decision sweep. The production
+    /// candidate vs T022437 comparison on this common basis drives the
+    /// activation decision.
+    ///
+    /// Caveat: T022437's bundle was trained on the macroprior_v2 feature
+    /// caliber, so scoring it on production_v7 rows is an approximation (the
+    /// normalization lineage differs); tmp/task16-validate.mjs cross-checks its
+    /// regime_separation against its stored eval JSON. Writes
+    /// tmp/task16-matched-fa-results.json.
+    #[tokio::test]
+    async fn task16_production_validation() {
+        let workspace_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let db_path = workspace_root.join("data").join("fc-local.sqlite");
+        let bundle_dir = workspace_root
+            .join("artifacts")
+            .join("research")
+            .join("model-bundles")
+            .join("generated");
+        let summary_path = workspace_root.join("tmp").join("task16-train-summary.json");
+        let out_path = workspace_root.join("tmp").join("task16-matched-fa-results.json");
+
+        if !db_path.exists() || !bundle_dir.exists() || !summary_path.exists() {
+            eprintln!("task16: prerequisites missing, skipping");
+            return;
+        }
+        let summary: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&summary_path).expect("read summary"))
+                .expect("parse summary");
+        let release_field = summary["release"].as_str().unwrap_or("");
+        if release_field.is_empty() || release_field == "?" {
+            eprintln!("task16: production release id missing, skipping");
+            return;
+        }
+        let main_key = summary["main_key"].as_str().expect("main_key");
+        let stress_key = summary["stress_key"].as_str().expect("stress_key");
+        let acute_key = summary["acute_key"].as_str().expect("acute_key");
+
+        let options = crate::commands::pipeline::PipelineTrainOptions::parse(&[
+            "--model-shape".to_string(),
+            "family_hybrid_v1".to_string(),
+            "--dataset-key".to_string(),
+            main_key.to_string(),
+            "--aux-dataset-key".to_string(),
+            stress_key.to_string(),
+            "--aux-dataset-key".to_string(),
+            acute_key.to_string(),
+        ])
+        .expect("parse train options");
+        let store = fc_storage::SqliteStore::connect(&db_path)
+            .await
+            .expect("open sqlite store");
+        let input = crate::commands::pipeline::load_probability_training_input(&store, &options)
+            .await
+            .expect("load formal training input");
+        let evaluation_rows = &input.evaluation_rows;
+        eprintln!("task16: evaluation rows = {}", evaluation_rows.len());
+
+        let horizon_days = 20u32;
+        let models: Vec<(&str, String)> = vec![
+            ("T022437", "us_formal_family_hybrid_20261212T022437".to_string()),
+            ("baseline47", "us_formal_family_hybrid_20261212T152347".to_string()),
+            ("auction49", "us_formal_family_hybrid_20261212T153203".to_string()),
+            ("production", release_field.to_string()),
+        ];
+        let thresholds = [
+            0.10f64, 0.12, 0.14, 0.153, 0.16, 0.17, 0.177, 0.18, 0.19, 0.20, 0.22, 0.25,
+        ];
+        let regime_names = [
+            "normal",
+            "positive_window",
+            "pre_warning_buffer",
+            "in_crisis",
+            "post_crisis_cooldown",
+        ];
+
+        let mut models_out = serde_json::Map::new();
+        for (model_name, release_id) in &models {
+            let bundle_path = bundle_dir.join(format!("{release_id}.json"));
+            let text = std::fs::read_to_string(&bundle_path)
+                .unwrap_or_else(|e| panic!("read {bundle_path:?}: {e}"));
+            let bundle: fc_domain::ProbabilityBundle = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("parse {bundle_path:?}: {e}"));
+            let horizon = bundle
+                .horizons
+                .iter()
+                .find(|h| h.horizon_days == horizon_days)
+                .unwrap_or_else(|| panic!("no {horizon_days}d horizon in {release_id}"));
+
+            let mut calibrated: Vec<f64> = Vec::with_capacity(evaluation_rows.len());
+            let mut regime_codes: Vec<u8> = Vec::with_capacity(evaluation_rows.len());
+            let mut labels: Vec<f64> = Vec::with_capacity(evaluation_rows.len());
+            for row in evaluation_rows {
+                let score = fc_domain::score_probability_horizon_bundle(horizon, &row.features);
+                calibrated.push(score.calibrated_probability);
+                regime_codes.push(match row.regime_for_horizon(horizon_days) {
+                    crate::ProbabilityTrainingRegime::Normal => 0,
+                    crate::ProbabilityTrainingRegime::PositiveWindow => 1,
+                    crate::ProbabilityTrainingRegime::PreWarningBuffer => 2,
+                    crate::ProbabilityTrainingRegime::InCrisis => 3,
+                    crate::ProbabilityTrainingRegime::PostCrisisCooldown => 4,
+                });
+                labels.push(row.label_for_horizon(
+                    crate::ProbabilityTargetLabelMode::ForwardCrisis,
+                    horizon_days,
+                ));
+            }
+
+            let mut regime_sum = [0.0f64; 5];
+            let mut regime_cnt = [0usize; 5];
+            for (i, &code) in regime_codes.iter().enumerate() {
+                regime_sum[code as usize] += calibrated[i];
+                regime_cnt[code as usize] += 1;
+            }
+            let avg = |idx: usize| -> f64 {
+                if regime_cnt[idx] > 0 {
+                    regime_sum[idx] / regime_cnt[idx] as f64
+                } else {
+                    0.0
+                }
+            };
+            let normal_avg = avg(0);
+            let lift = |idx: usize| -> f64 {
+                if normal_avg > 0.0 {
+                    avg(idx) / normal_avg
+                } else {
+                    0.0
+                }
+            };
+            let mut regime_counts = serde_json::Map::new();
+            for (idx, name) in regime_names.iter().enumerate() {
+                regime_counts.insert(name.to_string(), serde_json::json!(regime_cnt[idx]));
+            }
+            let regime_separation = serde_json::json!({
+                "normal_avg": normal_avg,
+                "pw_lift": lift(1),
+                "ew_lift_pre_warning_buffer": lift(2),
+                "in_crisis_lift": lift(3),
+                "cooldown_lift": lift(4),
+                "regime_counts": regime_counts,
+            });
+
+            let actual_positives = labels.iter().filter(|l| **l >= 0.5).count();
+            let mut sweep = Vec::new();
+            for &thr in &thresholds {
+                let (
+                    mut ew_rows,
+                    mut ew_hits,
+                    mut normal_rows,
+                    mut normal_hits,
+                    mut pw_rows,
+                    mut pw_hits,
+                    mut ic_rows,
+                    mut ic_hits,
+                    mut pp,
+                    mut tp,
+                ) = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                for (i, &code) in regime_codes.iter().enumerate() {
+                    let hit = calibrated[i] >= thr;
+                    match code {
+                        0 => {
+                            normal_rows += 1;
+                            if hit {
+                                normal_hits += 1;
+                            }
+                        }
+                        1 => {
+                            pw_rows += 1;
+                            if hit {
+                                pw_hits += 1;
+                            }
+                        }
+                        2 => {
+                            ew_rows += 1;
+                            if hit {
+                                ew_hits += 1;
+                            }
+                        }
+                        3 => {
+                            ic_rows += 1;
+                            if hit {
+                                ic_hits += 1;
+                            }
+                        }
+                        _ => {}
+                    }
+                    if hit {
+                        pp += 1;
+                        if labels[i] >= 0.5 {
+                            tp += 1;
+                        }
+                    }
+                }
+                let precision = if pp > 0 { tp as f64 / pp as f64 } else { 0.0 };
+                let recall = if actual_positives > 0 {
+                    tp as f64 / actual_positives as f64
+                } else {
+                    0.0
+                };
+                let f1 = if precision + recall > 0.0 {
+                    2.0 * precision * recall / (precision + recall)
+                } else {
+                    0.0
+                };
+                sweep.push(serde_json::json!({
+                    "threshold": thr,
+                    "ew_hit_rate": if ew_rows > 0 { ew_hits as f64 / ew_rows as f64 } else { 0.0 },
+                    "ew_hits": ew_hits, "ew_rows": ew_rows,
+                    "normal_hit_rate": if normal_rows > 0 { normal_hits as f64 / normal_rows as f64 } else { 0.0 },
+                    "normal_hits": normal_hits, "normal_rows": normal_rows,
+                    "pw_hit_rate": if pw_rows > 0 { pw_hits as f64 / pw_rows as f64 } else { 0.0 },
+                    "pw_hits": pw_hits, "pw_rows": pw_rows,
+                    "in_crisis_hit_rate": if ic_rows > 0 { ic_hits as f64 / ic_rows as f64 } else { 0.0 },
+                    "precision": precision, "recall": recall, "f1": f1,
+                    "predicted_positives": pp, "true_positives": tp, "actual_positives": actual_positives,
+                }));
+            }
+
+            models_out.insert(
+                model_name.to_string(),
+                serde_json::json!({
+                    "release_id": release_id,
+                    "decision_threshold": horizon.decision_threshold,
+                    "calibration_present": horizon.calibration.is_some(),
+                    "overlay_count": horizon.family_overlays.len(),
+                    "regime_separation": regime_separation,
+                    "sweep": sweep,
+                }),
+            );
+            eprintln!("task16: scored {model_name} ({release_id})");
+        }
+
+        let out = serde_json::json!({
+            "evaluation_row_count": evaluation_rows.len(),
+            "horizon_days": horizon_days,
+            "note": "task-16 production activation validation. production candidate + T022437 + task-14 baseline47/auction49 scored on the SAME production_v7 evaluation rows. T022437 trained on macroprior_v2 caliber -> approximation; cross-check its regime_separation against its eval JSON.",
+            "models": models_out,
+        });
+        std::fs::write(&out_path, serde_json::to_string_pretty(&out).expect("serialize"))
+            .expect("write results");
+        eprintln!("task16: wrote {}", out_path.display());
+    }
+
     fn topology_repair_row(
         as_of_date: &str,
         action_episode_phase: &str,

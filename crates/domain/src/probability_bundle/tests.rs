@@ -23,6 +23,120 @@ fn interaction_tail_transform_appends_derived_features() {
 }
 
 #[test]
+fn formal_probability_bundle_drops_credit_background_features() {
+    // task-13 verdict: the 4 us_credit_* features leave the probability
+    // bundle (they stay in the observation specs / dataset as a monitoring
+    // background layer).
+    for feature_name in [
+        FEATURE_US_CREDIT_IG_OAS_PCTILE_EXPANDING,
+        FEATURE_US_CREDIT_CCC_OAS_PCTILE_EXPANDING,
+        FEATURE_US_CREDIT_IG_OAS_STRESS_REGIME,
+        FEATURE_US_CREDIT_CCC_OAS_STRESS_REGIME,
+    ] {
+        assert!(
+            !FORMAL_PROBABILITY_BUNDLE_FEATURES.contains(&feature_name),
+            "{feature_name} must not be in the probability bundle"
+        );
+    }
+}
+
+#[test]
+fn stage2_feature_variant_resolver_builds_ablation_arms() {
+    // Default (None), explicit "production" (task-16 spelling), and the
+    // "baseline" alias all resolve to the production list.
+    let baseline = formal_probability_bundle_features_for_variant(None).unwrap();
+    assert_eq!(
+        baseline,
+        FORMAL_PROBABILITY_BUNDLE_FEATURES.to_vec(),
+        "None variant must resolve to the production baseline"
+    );
+    assert_eq!(
+        formal_probability_bundle_features_for_variant(Some("production")).unwrap(),
+        baseline
+    );
+    assert_eq!(
+        formal_probability_bundle_features_for_variant(Some("baseline")).unwrap(),
+        baseline
+    );
+
+    // Each phase-2 arm appends exactly its dimension's features.
+    let move_arm = formal_probability_bundle_features_for_variant(Some("phase2_move")).unwrap();
+    assert_eq!(move_arm.len(), baseline.len() + PHASE2_MOVE_FEATURES.len());
+    for feature_name in PHASE2_MOVE_FEATURES {
+        assert!(move_arm.contains(feature_name));
+    }
+    let bank_arm = formal_probability_bundle_features_for_variant(Some("phase2_bank")).unwrap();
+    assert_eq!(
+        bank_arm.len(),
+        baseline.len() + PHASE2_BANK_RELATIVE_FEATURES.len()
+    );
+    for feature_name in PHASE2_BANK_RELATIVE_FEATURES {
+        assert!(bank_arm.contains(feature_name));
+    }
+    // task-16: auction is now part of the production baseline, so the
+    // phase2_auction arm resolves to the baseline itself.
+    let auction_arm =
+        formal_probability_bundle_features_for_variant(Some("phase2_auction")).unwrap();
+    assert_eq!(auction_arm, baseline);
+    for feature_name in PHASE2_AUCTION_FEATURES {
+        assert!(baseline.contains(feature_name));
+        assert!(auction_arm.contains(feature_name));
+    }
+    // phase2_all appends the remaining stage-2 groups (MOVE + BANK) on top of
+    // the baseline; the auction group is already present in the baseline.
+    let all_arm = formal_probability_bundle_features_for_variant(Some("phase2_all")).unwrap();
+    assert_eq!(
+        all_arm.len(),
+        baseline.len() + PHASE2_MOVE_FEATURES.len() + PHASE2_BANK_RELATIVE_FEATURES.len()
+    );
+    for feature_name in PHASE2_FEATURES {
+        assert!(all_arm.contains(feature_name));
+    }
+
+    // Unknown variants fail loudly instead of silently training the baseline.
+    assert_eq!(
+        formal_probability_bundle_features_for_variant(Some("phase2_typo")),
+        None
+    );
+}
+
+#[test]
+fn formal_production_bundle_is_49_features_with_auction_and_without_monitoring_groups() {
+    // task-16: the production bundle is the task-13 E4 base (47) plus the two
+    // promoted auction features = 49. MOVE / bank stay monitoring-only and the
+    // IG/CCC credit background features stay out of the bundle.
+    let production = formal_probability_bundle_features_for_variant(None).unwrap();
+    assert_eq!(production.len(), 49);
+    assert_eq!(production, FORMAL_PROBABILITY_BUNDLE_FEATURES.to_vec());
+    for feature_name in PHASE2_AUCTION_FEATURES {
+        assert!(
+            production.contains(feature_name),
+            "{feature_name} must be in the production bundle"
+        );
+    }
+    for feature_name in PHASE2_MOVE_FEATURES
+        .iter()
+        .chain(PHASE2_BANK_RELATIVE_FEATURES.iter())
+    {
+        assert!(
+            !production.contains(feature_name),
+            "{feature_name} must stay monitoring-only (not in the production bundle)"
+        );
+    }
+    for feature_name in [
+        FEATURE_US_CREDIT_IG_OAS_PCTILE_EXPANDING,
+        FEATURE_US_CREDIT_CCC_OAS_PCTILE_EXPANDING,
+        FEATURE_US_CREDIT_IG_OAS_STRESS_REGIME,
+        FEATURE_US_CREDIT_CCC_OAS_STRESS_REGIME,
+    ] {
+        assert!(
+            !production.contains(&feature_name),
+            "{feature_name} must not be in the production bundle"
+        );
+    }
+}
+
+#[test]
 fn formal_probability_features_include_systemic_trend_inputs() {
     for feature_name in [
         FEATURE_US_VIX_CHANGE_20D,

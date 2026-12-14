@@ -18,6 +18,9 @@ pub const WORLD_BANK_DATASET_ID: &str = "world_bank_country_indicators";
 pub const SEC_SUBMISSIONS_DATASET_ID: &str = "sec_company_submissions";
 pub const SEC_EVENTS_DATASET_ID: &str = "sec_filing_events";
 pub const GDELT_DOC_DATASET_ID: &str = "gdelt_doc_timeline";
+pub const KAGGLE_CREDIT_SPREADS_DATASET_ID: &str = "kaggle_credit_spreads";
+pub const YAHOO_CHART_DATASET_ID: &str = "yahoo_chart_daily";
+pub const TREASURY_AUCTION_DATASET_ID: &str = "treasury_auction_results";
 
 mod feature_snapshots;
 mod formal_datasets;
@@ -47,8 +50,9 @@ use rows::{
     map_historical_replay_run_row, map_model_release_row, map_prediction_snapshot_row,
 };
 use seeds::{
-    boj_indicator_seeds, fred_indicator_seeds, gdelt_indicator_seeds, sec_event_indicator_seeds,
-    world_bank_indicator_seeds,
+    boj_indicator_seeds, fred_indicator_seeds, gdelt_indicator_seeds, kaggle_indicator_seeds,
+    sec_event_indicator_seeds, treasury_auction_indicator_seeds, world_bank_indicator_seeds,
+    yahoo_indicator_seeds,
 };
 
 const SQLITE_INIT_SQL: &str = include_str!("../../../migrations/sqlite/0001_init.sql");
@@ -146,7 +150,8 @@ impl SqliteStore {
         }
         let options = SqliteConnectOptions::new()
             .filename(database_path)
-            .create_if_missing(true);
+            .create_if_missing(true)
+            .busy_timeout(std::time::Duration::from_secs(30));
         Self::connect_options(options).await
     }
 

@@ -214,5 +214,41 @@ pub(super) fn fred_indicator_seeds() -> Vec<FredIndicatorSeed> {
             external_code: "M2SL",
             priority: 100,
         },
+        FredIndicatorSeed {
+            indicator_id: "us_liquidity_iorb",
+            display_name: "IORB 准备金余额利率",
+            dimension: RiskDimension::LiquidityFunding,
+            description:
+                "Interest on Reserve Balances，美联储对银行准备金余额支付的利率，货币市场利率的锚。",
+            unit: "percent",
+            frequency: Frequency::Daily,
+            risk_direction: RiskDirection::RisingFastIsRiskier,
+            external_code: "IORB",
+            priority: 100,
+        },
+        FredIndicatorSeed {
+            indicator_id: "us_liquidity_ioer",
+            display_name: "IOER 超额准备金利率",
+            dimension: RiskDimension::LiquidityFunding,
+            description:
+                "Interest on Excess Reserves，美联储对超额准备金支付的利率，IORB 的前身（2021-07 后由 IORB 接替）。",
+            unit: "percent",
+            frequency: Frequency::Daily,
+            risk_direction: RiskDirection::RisingFastIsRiskier,
+            external_code: "IOER",
+            priority: 90,
+        },
+        FredIndicatorSeed {
+            indicator_id: "us_macro_sahm_rule",
+            display_name: "Sahm 规则指标",
+            dimension: RiskDimension::MacroFragility,
+            description:
+                "Sahm Rule Recession Indicator（实时数据 SAHMREALTIME）。失业率 3 月移动均值较过去 12 个月最低 3 月移动均值上升超过 0.5 个百分点时触发。",
+            unit: "percent",
+            frequency: Frequency::Monthly,
+            risk_direction: RiskDirection::HigherIsRiskier,
+            external_code: "SAHMREALTIME",
+            priority: 100,
+        },
     ]
 }
